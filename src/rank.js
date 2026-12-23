@@ -23,7 +23,7 @@ function saveRanks(which=['a','s','now']){
  if(demo)return;for(const w of which)unsaved.add(w);
  return saving=saving||(async()=>{
   try{while(unsaved.size&&!demo){const W=[...unsaved];unsaved.clear();await tx(['ranks'],'readwrite',t=>{const o=t.objectStore('ranks');for(const w of W)w==='now'?ses?o.put(ses,'now'):o.delete('now'):o.put(RK[w],w)});tell('ranks')}}
-  catch(e){console.warn(e);kept='none';say('This browser wouldn\'t save your ranking. Private windows often block saving.')}
+  catch(e){console.warn(e);kept='none';$('rankMsg').textContent='This browser won\'t save your ranking. Private windows often block saving.'}
   saving=null;
  })();
 }
@@ -76,12 +76,13 @@ function rough(k){
 // take items out of the ranking, with what was said about them
 function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>{const L=a.slice(1);return [L.slice(0,a[0]).filter(x=>!X.has(same(k,x))).length,...L.filter(x=>!X.has(same(k,x)))]}).filter(a=>a.length>2&&(a[0]>0||a.length===3))}
 
-// ---------- the ranking panel ----------
-const rk={open:false,tapped:[],now:null,pick:null,note:''};
-const kindOf=()=>state.tab==='s'?'s':'a',unit=(k,n)=>many(n,k==='s'?'song':'release');
+// ---------- the ranking view: a window of its own over the page ----------
+const rk={open:false,tapped:[],now:null,pick:null,q:'',last:0,ahead:[]};
+const kindOf=()=>state.tab==='s'?'s':'a',unit=(k,n)=>many(n,k==='s'?'song':'release'),still=matchMedia('(prefers-reduced-motion:reduce)');
 function rankPanel(open){
- if(open===rk.open)return;rk.open=open;$('rank').classList.toggle('hide',!open);$('rankBtn').setAttribute('aria-expanded',open);rk.tapped=[];rk.done=null;
- if(open){panel(false);handPanel(false);funPanel('');rk.pick=null;rankDraw();$('rank').scrollIntoView({block:'start'})}else $('rankBody').innerHTML='';
+ if(open===rk.open)return;rk.open=open;rk.done=null;const d=$('rank');
+ if(!open){$('rankBody').innerHTML='';$('rankMsg').textContent='';for(const g of d.querySelectorAll('.fly'))g.remove();d.close();return}
+ panel(false);handPanel(false);funPanel('');rk.pick=null;d.showModal();rankDraw();if(!$('rankBody').querySelector('.ask'))$('rankBody').focus({preventScroll:true});d.scrollTop=0;
 }
 const filtered=()=>state.when.size||state.type.size||state.from.size||state.score.size||state.q.trim();
 // what could be ranked: the list on show, or saved albums when nothing is filtered
@@ -93,57 +94,112 @@ function groups(){
  return G;
 }
 const often=k=>k==='s'?(a,b)=>(SC.s[b.i]||0)-(SC.s[a.i]||0)||b.q-a.q||a.o-b.o:(a,b)=>mineN(b)-mineN(a)||(SC.a[b.i]||0)-(SC.a[a.i]||0)||a.o-b.o;
+const upNext=(k,g)=>g.L.filter(x=>!RI[k].has(x.i)).sort(often(k)).slice(0,rk.size);
 function rankDraw(){
  if(!rk.open)return;
  const b=$('rankBody');let z=null;
- if(rk.done){b.innerHTML=doneHTML(rk.done);return}
- if(ses&&rk.going)z=rk.now=where(ses);
+ if(!rk.done&&ses&&rk.going)z=rk.now=where(ses);
  if(z&&z.step==='done'){finishSitting(z);return}
- b.innerHTML=z?stepHTML(z):startHTML();
- if(z)b.querySelector('.ask').focus({preventScroll:true});
+ const was=z&&spots(),q=z?z.step+(z.g?z.g.join(' '):z.id):'',fresh=q!==rk.q;if(z&&fresh){rk.tapped=[];rk.q=q}
+ $('rank').dataset.on=z?'ask':rk.done?'done':'start';$('rankX').title=z?'Save and close':'Close';$('rankX').setAttribute('aria-label',$('rankX').title);
+ b.innerHTML=rk.done?doneHTML(rk.done):z?stepHTML(z):startHTML();
+ if(z){b.querySelector('.ask').focus({preventScroll:true});if(fresh)$('rank').scrollTop=0;moveAll(was,fresh);if(z.step==='feel')loadAhead()}
 }
+// the next few covers, so that there's no wait after a tap
+function loadAhead(){
+ if(!covers)return;const said=new Set(ses.ev.map(e=>e[1]));
+ rk.ahead=ses.ids.filter(x=>!said.has(x)&&item(ses.k,x)).slice(1,4).map(x=>{const r=ses.k==='s'?A[item('s',x).al]||{}:item('a',x),i=new Image();if(r.im)i.src=picURL(r.im,2);return i});
+}
+
+// ---------- movement: covers travel from where they were to where they went. Answers never wait for it ----------
+const spots=()=>{const m=new Map();for(const e of $('rankBody').querySelectorAll('[data-at]')){const r=e.getBoundingClientRect();if(r.width)m.set(e.dataset.at,r)}return m};
+function moveAll(was,fresh){
+ const b=$('rankBody'),d=$('rank'),t=performance.now(),quick=t-rk.last<160;rk.last=t;for(const g of d.querySelectorAll('.fly'))g.remove();
+ if(still.matches||quick||!b.animate)return;
+ const ease='cubic-bezier(.2,.8,.2,1)',from=(a,r)=>'translate('+(a.left-r.left)+'px,'+(a.top-r.top)+'px) scale('+a.width/r.width+')';let n=0;
+ for(const e of b.querySelectorAll('[data-at]')){
+  const at=e.dataset.at,sort=at[0],id=at.slice(1),r=e.getBoundingClientRect(),a=was.get(at),src=fresh&&was.get('c'+id);if(!r.width)continue;
+  if(sort==='c'){if(fresh&&!a)(e.closest('.card')||e).animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,delay:40*n++,easing:ease,fill:'backwards'});continue}
+  if(src){ // off the stage and into the strip
+   const g=e.cloneNode(true);g.removeAttribute('data-at');g.className='fly';Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});d.append(g);
+   e.animate([{opacity:0},{opacity:0}],{duration:300});g.animate([{transform:from(src,r)},{transform:'none'}],{duration:300,easing:'cubic-bezier(.45,0,.15,1)'}).onfinish=()=>g.remove();
+  }else if(a){if(Math.abs(a.left-r.left)>1)e.animate([{transform:'translateX('+(a.left-r.left)+'px)'},{transform:'none'}],{duration:240,easing:ease})}
+  else e.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:200,easing:ease});
+ }
+}
+
 function startHTML(){
  const k=kindOf(),G=groups();if(!G.some(g=>g.id===rk.pick&&g.L.length))rk.pick=(G.find(g=>g.L.length)||G[0]).id;
  const g=G.find(g=>g.id===rk.pick),fresh=g.L.filter(x=>!RI[k].has(x.i)).length,sizes=[10,25,50,100].filter(n=>n<fresh);sizes.push(fresh);
  if(!sizes.includes(rk.size))rk.size=sizes.includes(25)?25:fresh;
- const have=RI[k].size,ro=have?rough(k):0;let h='';
- if(ses){const w=where(ses);h+='<div class="paused"><p><b>You\'re partway through</b> '+esc(ses.name)+', '+many(w.taps,'tap')+' in.</p><div class="acts"><button type="button" class="solid" data-do="go">Carry on</button><button type="button" data-do="drop">Drop it</button></div></div>'}
+ const have=RI[k].size,ro=have?rough(k):0;let h='<div class="kinds" role="group" aria-label="What to rank">'+[['a','Releases'],['s','Songs']].map(([t,n])=>'<button type="button" data-do="kind" data-k="'+t+'" aria-pressed="'+(t===k)+'">'+n+'</button>').join('')+'</div>',W=[];
+ if(ses){const w=where(ses);W=ses.ids.map(x=>item(ses.k,x)).filter(Boolean);h+='<div class="paused"><p><b>You\'re partway through</b> '+esc(ses.name)+', '+many(w.taps,'tap')+' in.</p><div class="acts"><button type="button" class="solid" data-do="go">Carry on</button><button type="button" data-do="drop">Drop it</button></div></div>'}
  if(have)h+='<p class="rh"><b>'+unit(k,have)+' ranked.</b> <button type="button" class="ln" data-do="show">Show my ranking</button>'+(ro&&!ses?' <button type="button" class="ln" data-do="settle">Settle '+many(ro,'rough spot')+'</button>':'')+' <button type="button" class="ln" data-do="clear">Start over</button></p>'+(ro&&!ses?'<p class="small">A rough spot is two neighbors that were placed by estimate and never compared.</p>':'');
- if(ses)return h;
- h+='<fieldset class="pick"><legend>'+(k==='s'?'Which songs?':'Which releases?')+'</legend>'+G.map(x=>'<label class="check"><input type="radio" name="grp" value="'+x.id+'"'+(x.id===rk.pick?' checked':'')+(x.L.length?'':' disabled')+'><span>'+(x.id==='show'?'The list below: ':'')+esc(x.id==='show'?x.name:x.name[0].toUpperCase()+x.name.slice(1))+' <small>'+num(x.L.length)+'</small></span></label>').join('')+
-  (k==='a'?'<label class="check"><input type="checkbox" id="rkSingles"'+(rk.singles?' checked':'')+'><span>Include singles</span></label>':'')+'</fieldset>';
- if(!fresh)return h+'<p>'+(g.L.length?'Everything in there is ranked already.':'There\'s nothing in there to rank.')+'</p>';
- return h+'<fieldset class="pick row2"><legend>How many this time?</legend>'+sizes.map((n,i)=>'<label class="chip"><input type="radio" name="size" value="'+n+'"'+(n===rk.size?' checked':'')+'><span>'+(i===sizes.length-1?'All '+num(n):n)+'</span></label>').join('')+'</fieldset>'+
-  '<p class="small">'+(rk.size<fresh?'It starts with the ones '+(k==='s'?'you scored highest or put in the most playlists':'you have the most songs from')+'. ':'')+'About '+num(guessTaps(k,rk.size))+' taps for an exact order. You can stop at any point and keep what you have.</p><div class="acts"><button type="button" class="solid" data-do="start">Start ranking</button></div>';
+ if(!ses){
+  h+='<fieldset class="pick"><legend>'+(k==='s'?'Which songs?':'Which releases?')+'</legend>'+G.map(x=>'<label class="check"><input type="radio" name="grp" value="'+x.id+'"'+(x.id===rk.pick?' checked':'')+(x.L.length?'':' disabled')+'><span>'+(x.id==='show'?'The list you filtered: ':'')+esc(x.id==='show'?x.name:x.name[0].toUpperCase()+x.name.slice(1))+' <small>'+num(x.L.length)+'</small></span></label>').join('')+
+   (k==='a'?'<label class="check"><input type="checkbox" id="rkSingles"'+(rk.singles?' checked':'')+'><span>Include singles</span></label>':'')+'</fieldset>';
+  W=upNext(k,g);
+  if(!fresh)h+='<p>'+(g.L.length?'Everything in there is ranked already.':'There\'s nothing in there to rank.')+'</p>';
+  else h+='<fieldset class="pick row2"><legend>How many this time?</legend>'+sizes.map((n,i)=>'<label class="chip"><input type="radio" name="size" value="'+n+'"'+(n===rk.size?' checked':'')+'><span>'+(i===sizes.length-1?'All '+num(n):n)+'</span></label>').join('')+'</fieldset>'+
+   '<p class="small">About '+num(guessTaps(k,rk.size))+' taps for an exact order, and you can stop at any point.'+(rk.size<fresh?' It starts with the ones '+(k==='s'?'you scored highest or put in the most playlists':'you have the most songs from')+'.':'')+'</p><div class="acts"><button type="button" class="solid go" data-do="start">Start ranking</button></div>';
+ }
+ return '<div class="setup"><div>'+h+'</div>'+(W.length?'<div class="crate" aria-hidden="true">'+W.slice(0,16).map(x=>cover(k,x,1)).join('')+'</div>':'')+'</div>';
 }
-const bigCard=(k,id,j,no)=>{const x=item(k,id),r=k==='s'?A[x.al]||{}:x;return '<button type="button" class="card'+(no?' on':'')+'" data-c="'+j+'" aria-pressed="'+!!no+'">'+cover(k,x)+(no?'<b class="no">'+no+'</b>':'')+'<span class="cn">'+esc(x.n)+'</span><span class="ca">'+esc(x.a)+'</span><span class="cy">'+(k==='s'?esc(x.an):[r.y>0?r.y:'',typeOf(r).replace('?','')].filter(Boolean).join(', '))+'</span></button>'};
-const cover=(k,x)=>{const r=k==='s'?A[x.al]||{}:x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},1)};
+const cover=(k,x,big=1)=>{const r=k==='s'?A[x.al]||{}:x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},big)};
+const spot=(sort,k,id,big)=>'<span class="at" data-at="'+esc(sort+id)+'">'+cover(k,item(k,id),big)+'</span>';
+const bigCard=(k,id,j,no)=>{const x=item(k,id);return '<button type="button" class="card'+(no?' on':'')+'" data-c="'+j+'"'+(no===null?'':' aria-pressed="'+!!no+'"')+'>'+spot('c',k,id,2)+(no?'<b class="no">'+no+'</b>':'')+'<span class="cn">'+esc(x.n)+'</span><span class="ca">'+esc(x.a)+'</span></button>'};
+
+// the feelings given so far, and roughly how many taps are left in all
+function piles(z){const P={l:[],f:[],n:[]};for(const e of ses.ev)if(e[0]==='t'&&item(ses.k,same(ses.k,e[1])))P[e[2]].push(same(ses.k,e[1]));return P}
+function tapsLeft(z){
+ const k=ses.k,P=piles(z),open=z.step==='feel'?z.ids.length-z.done:0,from=z.t?TK.indexOf(z.t):0;let c=open;
+ TK.forEach((t,i)=>{
+  if(i<from||ses.mode==='settle'&&i!==from)return;
+  const n=P[t].length+open*[.45,.35,.2][i],base=RK[k][t].filter(x=>item(k,x)&&!z.ids.includes(x)).length,halve=Math.ceil(Math.log2(base+1)),join=base?(n<=EXACT?n:ANCHORS)*halve:0,m=Math.round(n);
+  if(i===from&&z.step==='sort')c+=Math.max(1,Math.round(sortTaps(z.n)*z.open/Math.max(1,z.n-1)))+join;
+  else if(i===from&&z.step==='join')c+=z.left+(z.n-z.placed-1)*z.left;
+  else c+=(base&&n<=EXACT?0:sortTaps(m))+join;
+ });
+ return Math.max(1,Math.round(c));
+}
+// the order as it stands: what this feeling's list would be if the sitting ended now, without what hasn't been compared yet
+function soFar(z){
+ const k=ses.k,w=where({...ses,ev:[...ses.ev,['f']]}),heard=new Set(RI[k].keys()),skip=z.step==='join'?z.g[0]:null;
+ for(const a of w.out.log)for(const x of a.slice(1))heard.add(x);
+ return w.out[z.t].filter(x=>item(k,x)&&x!==skip&&heard.has(x));
+}
+function stripHTML(z){const L=soFar(z);return '<div class="strip">'+(L.length?'<span>Best so far</span>'+L.slice(0,12).map(x=>spot('s',ses.k,x,1)).join(''):'')+'</div>'}
+// everything that isn't the question itself waits in here
+function moreHTML(z){
+ const k=ses.k,opt=(d,t,x='')=>'<button type="button" data-do="'+d+'"'+x+'>'+t+'</button>',x=z.step==='feel'&&item(k,z.id);
+ return '<details class="opts"><summary aria-label="More options" title="More options"><i></i><i></i><i></i></summary><div>'+(x?opt('aside',ses.mode==='again'?'Take it out of my ranking':'Leave this one out')+(demo?'':link(noPage(x)?'https://open.spotify.com/search/'+encodeURIComponent(x.n+' '+x.a):'https://open.spotify.com/'+(k==='s'?'track/':'album/')+x.i,'Open in Spotify')):opt('enough','Good enough, move on',' data-g="'+(z.step==='sort'?'s':'j')+z.t+'"'))+
+  (ses.ev.length&&z.ids.length>1?opt('finish','Finish now'):'')+opt('later','Save and close')+'<p>Keys: '+(x?'1, 2 or 3':z.g.length===2?'left, right, or T for too close':'1 to '+z.g.length+', then Enter')+'. Backspace undoes.</p></div></details>';
+}
+// a title that takes a second line gets the room from its cover
+const long=(n,phone,wide)=>(n>phone?' lp':'')+(n>wide?' lw':'');
 function stepHTML(z){
- const k=ses.k,T=z.t?TIER[z.t][0]:'';let q,body,bar=0,note='',more='';
+ const k=ses.k,n=z.ids.length,undo='<button type="button" class="quiet" data-do="undo"'+(ses.ev.length||rk.tapped.length?'':' disabled')+'>Undo</button>';let q,body,cls,note='',foot=undo;
  if(z.step==='feel'){
-  const x=item(k,z.id),sc=SC[k][z.id],hint=sc?sc>=7?'l':sc>=4?'f':'n':'',n=z.ids.length;
-  q='How do you feel about this one?';bar=z.done/n;note=n>1?(z.done+1)+' of '+num(n)+', then you\'ll put them in order':'';
-  body='<div class="feel">'+cover(k,x)+'<div><p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='s'&&x.an?', from '+esc(x.an):'')+(k==='a'&&x.y>0?', '+x.y:'')+'</p>'+(demo?'':'<p>'+link(noPage(x)?'https://open.spotify.com/search/'+encodeURIComponent(x.n+' '+x.a):'https://open.spotify.com/'+(k==='s'?'track/':'album/')+x.i,'Open in Spotify')+'</p>')+
-   '</div><div class="fb"><div class="tiers">'+TK.map((t,i)=>'<button type="button" data-t="'+t+'"'+(hint===t?' class="hint"':'')+'>'+TIER[t][0]+'</button>').join('')+'</div>'+(hint?'<p class="small">You scored it '+sc+' by hand, so '+TIER[hint][0]+' is outlined. That score stays saved.</p>':'')+'<button type="button" class="ln" data-do="aside">'+(ses.mode==='again'?'Take it out of my ranking':'Leave this one out')+'</button></div></div>';
+  const x=item(k,z.id),sc=SC[k][z.id],hint=sc?sc>=7?'l':sc>=4?'f':'n':'';
+  q='How do you feel about this one?';note=n>1?(z.done+1)+' of '+num(n):'';cls='feeling'+long(x.n.length,27,54);
+  body=spot('c',k,z.id,2)+'<p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='a'&&x.y>0?', '+x.y:'')+'</p><div class="tiers">'+TK.map(t=>'<button type="button" data-t="'+t+'" class="'+t+(hint===t?' hint':'')+'"'+(hint===t?' title="You scored it '+sc+' by hand"':'')+'>'+TIER[t][0]+'</button>').join('')+'</div>';
  }else if(z.g.length===2){
-  q='Which one do you like more?';
-  body='<div class="duel">'+z.g.map((id,j)=>bigCard(k,id,j,0)).join('')+'</div><div class="mid"><button type="button" data-do="tie">Too close to call</button></div>';
+  q='Which one do you like more?';cls='duel'+long(Math.max(...z.g.map(i=>item(k,i).n.length)),99,34);body=z.g.map((id,j)=>bigCard(k,id,j,null)).join('');foot+='<button type="button" class="quiet" data-do="tie">Too close to call</button>';
  }else{
   const m=z.g.length,tp=rk.tapped.slice();if(tp.length===m-1)tp.push(z.g.findIndex((_,j)=>!tp.includes(j)));
-  q='Tap them in order, your favorite first';
-  body='<div class="six">'+z.g.map((id,j)=>bigCard(k,id,j,tp.indexOf(j)+1)).join('')+'</div><div class="mid"><button type="button" class="solid" data-do="next"'+(tp.length?'':' disabled')+'>Next</button>'+(rk.tapped.length?'<button type="button" class="ln" data-do="untap">Clear these</button>':'')+'<span class="small" role="status">'+(tp.length&&tp.length<m?'The ones you leave go below the ones you tapped.':'')+'</span></div>';
+  q='Tap them in order, favorite first';cls='six m'+m;body=z.g.map((id,j)=>bigCard(k,id,j,tp.indexOf(j)+1)).join('');foot+='<button type="button" class="solid" data-do="next"'+(tp.length?'':' disabled')+'>Next</button>';
  }
- if(z.step==='sort'){const total=Math.max(sortTaps(z.n),1);bar=1-z.open/Math.max(1,z.n-1);const left=Math.max(1,Math.round(total*z.open/(z.n-1)));note=T+': putting '+num(z.n)+' in order, about '+many(left,'tap')+' to an exact order';more='s'+z.t}
- if(z.step==='join'){bar=z.placed/z.n;const y=item(k,z.g[0]);note=T+': finding where '+(z.n===1?esc(y.n)+' goes':'these fit in your list')+', about '+many(z.left+(z.n-z.placed-1)*z.left,'tap')+' to go';more='j'+z.t}
- return '<div class="ask" tabindex="-1" role="group" aria-label="'+q+'"><h3>'+q+'</h3><div class="track"><i style="width:'+Math.round(bar*100)+'%"></i></div><p class="small nt">'+note+'</p>'+body+
-  '<div class="ctl"><button type="button" class="ln" data-do="undo"'+(ses.ev.length||rk.tapped.length?'':' disabled')+'>Undo</button>'+(more?'<button type="button" class="ln" data-do="enough" data-g="'+more+'">Good enough, move on</button>':'')+(ses.ev.length&&z.ids.length>1?'<button type="button" class="ln" data-do="finish">Finish now</button>':'')+'<button type="button" class="ln" data-do="later">Save and close</button></div></div>';
+ if(z.t)note='About '+many(tapsLeft(z),'tap')+' to go';
+ return '<div class="ask" tabindex="-1" role="group" aria-label="'+q+'"><div class="qh"><h3>'+q+'</h3><p class="nt">'+note+'</p></div><div class="stage '+cls+'">'+body+'</div><div class="foot">'+foot+'</div>'+(z.t?stripHTML(z):'')+moreHTML(z)+'</div>';
 }
 function doneHTML(d){
- const {k,ids}=d,one=ids.length===1,L=ids.map(x=>[x,RI[k].get(x)]).filter(x=>x[1]).sort((a,b)=>a[1].no-b[1].no),ro=rough(k);
- return '<div class="ask" tabindex="-1"><h3>'+(one&&L.length?esc(item(k,ids[0]).n)+' is number '+num(L[0][1].no)+' of '+num(RI[k].size):L.length?unit(k,L.length)+' ranked':'Nothing was ranked')+'</h3>'+
-  (L.length?'<ol class="top">'+L.slice(0,5).map(([x,r])=>'<li><span>'+num(r.no)+'.</span>'+sleeve(k==='s'?{...A[item(k,x).al],n:item(k,x).n,a:item(k,x).a}:item(k,x))+'<span><b>'+esc(item(k,x).n)+'</b><br>'+esc(item(k,x).a)+'</span><span class="pt">'+r.score.toFixed(1)+'</span></li>').join('')+'</ol>'+(L.length>5?'<p class="small">And '+num(L.length-5)+' more.</p>':''):'')+
-  (ro?'<p class="small">'+many(ro,'spot')+' in your list '+(ro===1?'is':'are')+' still by estimate. You can settle '+(ro===1?'it':'them')+' whenever you like.</p>':'')+
-  '<div class="acts"><button type="button" class="solid" data-do="show">Show my ranking</button><button type="button" data-do="more">'+(ses?'Back to '+esc(ses.name):'Rank more')+'</button></div></div>';
+ const {k,ids}=d,one=ids.length===1,L=ids.map(x=>[x,RI[k].get(x)]).filter(x=>x[1]),ro=rough(k),all=[...RI[k]].sort((a,b)=>a[1].no-b[1].no),new_=new Set(ids);let h='';
+ const tile=([x,r],i,cls='')=>{const y=item(k,x);return '<li class="'+cls+'" style="--i:'+i+'">'+cover(k,y,2)+'<b class="no">'+num(r.no)+'</b><span class="cap"><span><b>'+esc(y.n)+'</b><small>'+esc(y.a)+'</small></span><b class="pt">'+r.score.toFixed(1)+'</b></span></li>'};
+ if(one&&L.length){const no=L[0][1].no,s=Math.max(0,Math.min(no-3,all.length-5));h='<ol class="near">'+all.slice(s,s+5).map((q,i)=>tile(q,Math.abs(q[1].no-no),q[1].no===no?'me':'')).join('')+'</ol>'}
+ else if(L.length)h='<ol class="top n'+Math.min(9,all.length)+'">'+all.slice(0,9).map((q,i)=>tile(q,i,'t'+(i+1))).join('')+'</ol>';
+ return '<div class="ask fin" tabindex="-1"><div class="qh"><h3>'+(one&&L.length?esc(item(k,ids[0]).n)+' is number '+num(L[0][1].no)+' of '+num(RI[k].size):L.length?unit(k,L.length)+' ranked':'Nothing was ranked')+'</h3>'+(!one&&L.length?'<p class="nt">'+(all.length>9?'Your top 9'+(all.length>L.length?' of '+num(all.length):''):'')+'</p>':'')+'</div>'+h+
+  '<div class="end"><div class="acts">'+(L.length?'<button type="button" class="solid" data-do="chart">Make a chart</button><button type="button" data-do="show">Show my ranking</button>':'')+'<button type="button" data-do="more">'+(ses?'Back to '+esc(ses.name):'Rank more')+'</button></div>'+
+  (ro?'<p class="small">'+many(ro,'spot')+' in your list '+(ro===1?'is':'are')+' still by estimate. You can settle '+(ro===1?'it':'them')+' whenever you like.</p>':'')+'</div></div>';
 }
 async function finishSitting(z){
  const k=ses.k,R=RK[k];rk.done={k,ids:z.placed};if(ses.mode==='again')unrank(k,ses.ids);for(const t of TK)R[t]=z.out[t];R.log=[...R.log,...z.out.log];R.at=new Date().toISOString();
@@ -153,24 +209,24 @@ function sitDown(s){rk.done=null;rk.going=true;rk.tapped=[];ses={ev:[],mode:'new
 // one item, from its row in the list
 function rankOne(k,id){
  const x=item(k,id);if(!x)return;
- const old=ses&&ses.ids.length===1?ses.prev:ses;sitDown({k,name:x.n,ids:[id],prev:old||null,mode:RI[k].has(id)?'again':'new'});rk.open?rankDraw():rankPanel(true);$('rank').scrollIntoView({block:'start'});
+ const old=ses&&ses.ids.length===1?ses.prev:ses;sitDown({k,name:x.n,ids:[id],prev:old||null,mode:RI[k].has(id)?'again':'new'});rk.open?rankDraw():rankPanel(true);
 }
 function say2(e){ses.ev.push(e);rk.tapped=[];rankDraw();if(ses)saveRanks(['now'])}
 function rankDo(what,b){
  const k=kindOf(),z=rk.now;
- if(what==='start'){const g=groups().find(g=>g.id===rk.pick),L=g.L.filter(x=>!RI[k].has(x.i)).sort(often(k)).slice(0,rk.size);sitDown({k,name:g.name,ids:L.map(x=>x.i)});rankDraw()}
+ if(what==='start'){const g=groups().find(g=>g.id===rk.pick),L=upNext(k,g);sitDown({k,name:g.name,ids:L.map(x=>x.i)});rankDraw()}
  else if(what==='go'){rk.going=true;rankDraw()}
+ else if(what==='kind'){set({tab:b.dataset.k});$('rankBody').querySelector('[data-k='+b.dataset.k+']').focus({preventScroll:true})}
  else if(what==='drop'){if(confirm('Drop this sitting? What you\'ve tapped in it goes, and your finished ranking stays.')){ses=ses.prev||null;rk.going=false;saveRanks(['now']);rankDraw()}}
  else if(what==='settle'){const ids=TK.flatMap(t=>RK[k][t]).filter(x=>item(k,x));sitDown({k,name:'your rough spots',ids,mode:'settle'});rankDraw()}
  else if(what==='clear'){if(confirm('Clear your whole '+(k==='s'?'song':'release')+' ranking? Scores you gave by hand stay. This can\'t be undone.')){RK[k]=noRanks()[k];if(ses&&ses.k===k)ses=null;rk.going=false;placeAll();saveRanks();rankDraw();render(true)}}
- else if(what==='show'){const kk=rk.done?rk.done.k:k;rankPanel(false);set({tab:kk,q:'',...none(),score:new Set(['ranked']),sort:'score',ssort:'score'});$('count').scrollIntoView({block:'center'})}
+ else if(what==='show'||what==='chart'){const kk=rk.done?rk.done.k:k;rankPanel(false);set({tab:kk,q:'',...none(),score:new Set(['ranked']),sort:'score',ssort:'score'});if(what==='chart'){fun.chart.from='top';funPanel('chart')}else $('count').scrollIntoView({block:'center'})}
  else if(what==='more'){rk.done=null;rk.going=!!ses;rankDraw()}
  else if(what==='later'){rk.going=false;rankPanel(false)}
  else if(what==='aside')say2(['x',z.id]);
  else if(what==='tie')say2(['a',0,...z.g]);
  else if(what==='enough')say2(['g',b.dataset.g]);
  else if(what==='finish')say2(['f']);
- else if(what==='untap'){rk.tapped=[];rankDraw()}
  else if(what==='undo'){if(rk.tapped.length)rk.tapped.pop();else ses.ev.pop();rankDraw();saveRanks(['now'])}
  else if(what==='next'){const t=rk.tapped,rest=z.g.map((_,j)=>j).filter(j=>!t.includes(j)),L=[...t,...rest].map(j=>z.g[j]);say2(['a',rest.length<2?L.length:t.length,...L])}
 }
@@ -180,15 +236,18 @@ function tapCard(j){
  const i=rk.tapped.indexOf(j);if(i>=0)rk.tapped.splice(i,1);else if(rk.tapped.length<z.g.length-1)rk.tapped.push(j);
  rankDraw();$('rankBody').querySelector('[data-c="'+j+'"]').focus({preventScroll:true});
 }
-$('rankBtn').onclick=()=>rankPanel(!rk.open);
-$('rankX').onclick=()=>{rk.going=false;rankPanel(false);$('rankBtn').focus({preventScroll:true})};
-$('rankBody').onclick=e=>{const b=e.target.closest('[data-do],[data-c],[data-t]');if(!b||b.disabled)return;if(b.dataset.c)tapCard(+b.dataset.c);else if(b.dataset.t)say2(['t',rk.now.id,b.dataset.t]);else rankDo(b.dataset.do,b)};
+$('rankBtn').onclick=()=>rankPanel(true);
+$('rankX').onclick=()=>rankDo('later');
+$('rank').onclose=()=>{if(rk.open)rankDo('later')}; // Escape
+const moreOpen=()=>$('rankBody').querySelector('.opts[open]');
+$('rank').oncancel=e=>{const o=moreOpen();if(o&&e.target===$('rank')){e.preventDefault();o.open=false;o.firstChild.focus()}};
+$('rankBody').onclick=e=>{const o=moreOpen();if(o&&!o.contains(e.target))o.open=false;const b=e.target.closest('[data-do],[data-c],[data-t]');if(!b||b.disabled)return;if(b.dataset.c)tapCard(+b.dataset.c);else if(b.dataset.t)say2(['t',rk.now.id,b.dataset.t]);else rankDo(b.dataset.do,b)};
 $('rankBody').onchange=e=>{const t=e.target;if(t.name==='grp')rk.pick=t.value;else if(t.name==='size')rk.size=+t.value;else if(t.id==='rkSingles')rk.singles=t.checked;const n=t.name,v=t.value,i=t.id;rankDraw();const f=i?$(i):$('rankBody').querySelector('[name="'+n+'"][value="'+v+'"]');if(f)f.focus({preventScroll:true})};
-$('rankBody').onkeydown=e=>{
+$('rank').onkeydown=e=>{
  if(!rk.going||!rk.now||e.ctrlKey||e.metaKey||e.altKey)return;const z=rk.now,n=+e.key,c=e.key.toLowerCase(),btn=e.target.closest('button,a');let hit=true;
  if(z.step==='feel'&&n>=1&&n<=3)say2(['t',z.id,TK[n-1]]);
  else if(z.g&&n>=1&&n<=z.g.length)tapCard(n-1);
- else if(z.g&&z.g.length===2&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))tapCard(e.key==='ArrowLeft'?0:1);
+ else if(z.g&&z.g.length===2&&/^Arrow/.test(e.key))tapCard(/Left|Up/.test(e.key)?0:1);
  else if(z.g&&z.g.length===2&&c==='t')rankDo('tie');
  else if(z.g&&z.g.length>2&&e.key==='Enter'&&rk.tapped.length&&(!btn||btn.dataset.c))rankDo('next');
  else if(c==='u'||e.key==='Backspace'){if(ses.ev.length||rk.tapped.length)rankDo('undo')}

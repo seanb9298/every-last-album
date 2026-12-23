@@ -732,11 +732,11 @@ function handPanel(open){
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 const INKS=[['#1ed760','#0b5d2a'],['#f4b6c2','#b3202c'],['#f2542d','#ffd9b0'],['#2b4bd8','#a9d3ff'],['#f7d84a','#d8441f'],['#0b5d2a','#f3e7c9'],['#6d3bb8','#f4b6c2'],['#0f8f8a','#f7d84a'],['#e9e4d6','#2b4bd8'],['#a3214f','#f7a13d']];
-const picURL=(im,big)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(big?'/250x250':'/56x56')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851');
+const picURL=(im,big)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(big===2?'/500x500':big?'/250x250':'/56x56')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+(big===2?im:im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851'));
 // a drawn sleeve with the release's first letter; the real cover sits on top once it has loaded
 const sleeve=(r,big)=>{
  const h=hash(r.n+r.a),[a,b]=INKS[h%INKS.length],l=[...(r.n||'?').trim()][0]||'?';
- return '<span class="sl s'+(h>>>8)%6+'" style="--a:'+a+';--b:'+b+'" aria-hidden="true"><i>'+esc(l.toUpperCase())+'</i>'+(r.im&&covers?'<img alt="" loading="lazy" decoding="async" src="'+esc(picURL(r.im,big))+'"'+(big?'':' srcset="'+esc(picURL(r.im))+' 1x, '+esc(picURL(r.im,1))+' 2x"')+'>':'')+'</span>';
+ return '<span class="sl s'+(h>>>8)%6+'" style="--a:'+a+';--b:'+b+'" aria-hidden="true"><i>'+esc(l.toUpperCase())+'</i>'+(r.im&&covers?'<img alt=""'+(big===2?'':' loading="lazy"')+' decoding="async" src="'+esc(picURL(r.im,big))+'"'+(big?'':' srcset="'+esc(picURL(r.im))+' 1x, '+esc(picURL(r.im,1))+' 2x"')+'>':'')+'</span>';
 };
 document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('.sl img'))e.target.remove()},true);
 let wallKey='';

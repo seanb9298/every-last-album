@@ -23,7 +23,7 @@
    <p id="facts" class="facts"></p>
    <div class="acts">
     <button type="button" class="solid" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
-    <button type="button" id="rankBtn" aria-expanded="false" aria-controls="rank">Rank</button>
+    <button type="button" id="rankBtn" aria-haspopup="dialog">Rank</button>
     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add an album</button>
     <button type="button" id="saveBtn" class="hide">Save a backup</button>
    </div>
@@ -69,10 +69,11 @@
  <div id="handOut"></div>
 </div></section>
 
-<section class="panel hide" id="rank" aria-labelledby="rankH"><div class="wrap">
- <div class="rt"><h2 id="rankH">Rank by comparing</h2><button type="button" id="rankX">Close</button></div>
- <div id="rankBody"></div>
-</div></section>
+<dialog id="rank" aria-labelledby="rankH">
+ <h2 id="rankH">Rank by comparing</h2><button type="button" id="rankX" data-do="later" aria-label="Close"></button>
+ <p id="rankMsg" role="status"></p>
+ <div id="rankBody" tabindex="-1"></div>
+</dialog>
 
 <section class="panel hide" id="fun" aria-labelledby="funH"><div class="wrap">
  <div class="rt"><h2 id="funH"></h2><button type="button" id="funX">Close</button></div>
@@ -115,12 +116,12 @@
    <p>A playlist is matched by its name, so one you've renamed on Spotify counts as new here.</p>
   </details>
   <details><summary>How ranking works</summary>
-   <p>First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
+   <p>First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
    <p>The score comes from its place in your list. Love it runs from 10 down to 6.7, It's fine from 6.6 to 3.4, and Not for me from 3.3 to 1. Placing something new can move the scores around it a little.</p>
    <p>Songs and releases are two separate lists. Albums, EPs and compilations rank together, and a filter still shows you the best EPs or the best of 2026 in order. Singles are left out unless you include them, since you can rank the song.</p>
    <p>Rank one small group at a time if you like. When a new group joins your list, a few comparisons show where it belongs and the rest are placed in between by estimate. Those are the "rough spots", and you can settle them later.</p>
    <p>A score you gave by hand is never changed. A ranked row shows its ranking score, and the one you gave comes back if you take it out of the ranking.</p>
-   <p>With a keyboard: 1 to 6 to pick, Enter for Next, T for too close, U to undo.</p>
+   <p>With a keyboard: 1 to 6 to pick, the arrow keys to choose one of two, Enter for Next, T for too close, Backspace to undo, and Escape to save and close.</p>
   </details>
   <details><summary>Charts and comparing with a friend</summary>
    <p><b>Make a chart</b> draws a grid of covers from whatever your filters show, so 2026 plus your highest scores gives you your best of 2026. The picture is made in your browser.</p>
