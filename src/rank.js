@@ -220,7 +220,7 @@ function rankDo(what,b){
  else if(what==='drop'){if(confirm('Drop this sitting? What you\'ve tapped in it goes, and your finished ranking stays.')){ses=ses.prev||null;rk.going=false;saveRanks(['now']);rankDraw()}}
  else if(what==='settle'){const ids=TK.flatMap(t=>RK[k][t]).filter(x=>item(k,x));sitDown({k,name:'your rough spots',ids,mode:'settle'});rankDraw()}
  else if(what==='clear'){if(confirm('Clear your whole '+(k==='s'?'song':'release')+' ranking? Scores you gave by hand stay. This can\'t be undone.')){RK[k]=noRanks()[k];if(ses&&ses.k===k)ses=null;rk.going=false;placeAll();saveRanks();rankDraw();render(true)}}
- else if(what==='show'||what==='chart'){const kk=rk.done?rk.done.k:k;rankPanel(false);set({tab:kk,q:'',...none(),score:new Set(['ranked']),sort:'score',ssort:'score'});if(what==='chart'){fun.chart.from='top';funPanel('chart')}else $('count').scrollIntoView({block:'center'})}
+ else if(what==='show'||what==='chart'){const kk=rk.done?rk.done.k:k;rankPanel(false);set({tab:kk,q:'',...none(),score:new Set(['yes']),sort:'score',ssort:'score'});if(what==='chart'){fun.chart.from='top';funPanel('chart')}else $('count').scrollIntoView({block:'center'})}
  else if(what==='more'){rk.done=null;rk.going=!!ses;rankDraw()}
  else if(what==='later'){rk.going=false;rankPanel(false)}
  else if(what==='aside')say2(['x',z.id]);

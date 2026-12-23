@@ -1,6 +1,6 @@
 # Every Last Album
 
-A one-page website that turns Exportify files into a list of someone's Spotify library that they can sort, filter, score and export. It runs entirely in the visitor's browser.
+A one-page website that turns Exportify files into a list of someone's Spotify library that they can sort, filter, rank and export. It runs entirely in the visitor's browser.
 
 ## Putting it online
 

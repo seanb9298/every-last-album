@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><!-- HIDDEN FROM SEARCH while testing. Delete this line and run node build.js when people should find the site. -->
 <meta name="referrer" content="no-referrer">
-<title>Every Last Album: your Spotify Library, sorted and scored</title>
-<meta name="description" content="Turn your Exportify files into one list of every album, EP and single in your library. Sort it, filter it and score it. Everything stays in your browser.">
+<title>Every Last Album: your Spotify Library, sorted and ranked</title>
+<meta name="description" content="Turn your Exportify files into one list of every album, EP and single in your library. Sort it, filter it and rank it. Everything stays in your browser.">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231ed760' d='M0 0h32v32H0z'/%3E%3Cpath d='M4 9h9l2-4h9l2 4h2v19H4z'/%3E%3Cpath fill='%231ed760' d='M8 15h16v3H8z'/%3E%3C/svg%3E">
 <style>%CSS%</style>
@@ -19,7 +19,7 @@
  <div class="wrap">
   <h1><span class="h1a">Every Last Album</span> <span class="line"><span class="tape" id="tape">all of them</span></span></h1>
   <div class="intro">
-   <p id="lede">One list of every album, EP and single in your Spotify library, to sort, filter and score.</p>
+   <p id="lede">One list of every album, EP and single in your Spotify library, to sort, filter and rank.</p>
    <p id="facts" class="facts"></p>
    <div class="acts">
     <button type="button" class="solid" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
@@ -88,7 +88,7 @@
  <select id="sort" aria-label="Sort by"></select>
  <details class="dd" id="ddType"><summary>Type</summary><div class="menu"></div></details>
  <details class="dd" id="ddFrom"><summary>From</summary><div class="menu"></div></details>
- <details class="dd" id="ddScore"><summary>Score</summary><div class="menu"></div></details>
+ <details class="dd" id="ddScore"><summary>Ranking</summary><div class="menu"></div></details>
 </div></div>
 
 <main class="wrap">
@@ -102,30 +102,30 @@
  <section class="about">
   <h2>Good to know</h2>
   <details><summary>Where your data stays</summary>
-   <p>Your list and scores are kept in this browser, on this device. The page has no account, no server that receives your files, and no trackers. Your browser is told to block it from sending data anywhere, apart from the things below.</p>
+   <p>Your list and ranking are kept in this browser, on this device. The page has no account, no server that receives your files, and no trackers. Your browser is told to block it from sending data anywhere, apart from the things below.</p>
    <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of albums you add by name load from Deezer's.</p>
    <p><label class="check"><input type="checkbox" id="covers" checked> Load covers</label></p>
-   <p><b>Missing types</b> are looked up on Deezer only if you press the button for it. Deezer then gets the titles and artists of the releases being checked, but not your scores, your playlists or anything from your Spotify account.</p>
+   <p><b>Missing types</b> are looked up on Deezer only if you press the button for it. Deezer then gets the titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account.</p>
    <p><b>Add an album</b> sends Deezer what you type there.</p>
-   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, scores, rankings, the types and dates found, and albums you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
+   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, any scores you gave by hand, the types and dates found, and albums you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
    <p><button type="button" id="wipe">Delete everything from this browser</button></p>
   </details>
   <details><summary>Keeping it up to date</summary>
-   <p>Saved a few albums? In Exportify, press <b>Export</b> next to that one row and add the file here. New things are added, things you've removed on Spotify are taken out, and the rest stays as it is. Your scores stay even for a release that leaves, so they're there if it comes back.</p>
-   <p>For one or two albums, <b>Add an album</b> is quicker. It finds the album by name and adds it to this list only, not to Spotify. If the same release later arrives in a file, the two become one row and keep the score. You can remove an album you added yourself, and a file never removes it.</p>
+   <p>Saved a few albums? In Exportify, press <b>Export</b> next to that one row and add the file here. New things are added, things you've removed on Spotify are taken out, and the rest stays as it is. A release that leaves keeps its place in your ranking, so it's there if it comes back.</p>
+   <p>For one or two albums, <b>Add an album</b> is quicker. It finds the album by name and adds it to this list only, not to Spotify. If the same release later arrives in a file, the two become one row and keep their place in your ranking. You can remove an album you added yourself, and a file never removes it.</p>
    <p>A playlist is matched by its name, so one you've renamed on Spotify counts as new here.</p>
   </details>
   <details><summary>How ranking works</summary>
-   <p>First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
+   <p>Press <b>Rank</b> beside a row to place just that one, or <b>Rank</b> at the top of the page to do a whole group. First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
    <p>The score comes from its place in your list. Love it runs from 10 down to 6.7, It's fine from 6.6 to 3.4, and Not for me from 3.3 to 1. Placing something new can move the scores around it a little.</p>
    <p>Songs and releases are two separate lists. Albums, EPs and compilations rank together, and a filter still shows you the best EPs or the best of 2026 in order. Singles are left out unless you include them, since you can rank the song.</p>
    <p>Rank one small group at a time if you like. When a new group joins your list, a few comparisons show where it belongs and the rest are placed in between by estimate. Those are the "rough spots", and you can settle them later.</p>
-   <p>A score you gave by hand is never changed. A ranked row shows its ranking score, and the one you gave comes back if you take it out of the ranking.</p>
+   <p>This page used to let you score a row by hand. Any scores you gave are still saved, in your backup and in the CSV too. They show in gray until you rank that row, and hint at which feeling to pick. To list them, use Ranking, then Scored by hand.</p>
    <p>With a keyboard: 1 to 6 to pick, the arrow keys to choose one of two, Enter for Next, T for too close, Backspace to undo, and Escape to save and close.</p>
   </details>
   <details><summary>Charts and comparing with a friend</summary>
    <p><b>Make a chart</b> draws a grid of covers from whatever your filters show, so 2026 plus your highest scores gives you your best of 2026. The picture is made in your browser.</p>
-   <p><b>Compare with a friend</b> works by swapping files, with no accounts. Your file holds the title, artist, year and score of what you've scored or ranked, and your name if you type one. It doesn't hold your playlists or the rest of your library. Send it however you like.</p>
+   <p><b>Compare with a friend</b> works by swapping files, with no accounts. Your file holds the title, artist, year and score of what you've ranked or scored by hand, and your name if you type one. It doesn't hold your playlists or the rest of your library. Send it however you like.</p>
    <p>Their file is matched to yours by Spotify's own ID first, then by the same title and artist from about the same year. The match figure is how often you'd both pick the same one out of two.</p>
   </details>
   <details><summary>Exporting a list</summary>

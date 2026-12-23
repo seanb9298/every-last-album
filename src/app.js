@@ -72,7 +72,7 @@ async function load(){
 }
 
 // ---------- sample library: every artist, album and song here is invented ----------
-// album, artist, year, tracks, songs liked, saved, score, songs as [title, seconds, score]
+// album, artist, year, tracks, songs liked, saved, how much it's liked, songs as [title, seconds, how much it's liked]
 const SAMPLE=[
 ['Harbour of Paper Boats','The Glass Otters',2024,11,6,1,9,[['Tin Lighthouse',214,10],['Low Tide Telephone',251]]],
 ['Kettle Season','Marrow and Finch',2021,10,4,1,8,[['Steam on the Window',198,8]]],
@@ -98,12 +98,14 @@ const SAMPLE=[
 ['Winter at the Roller Rink','Tomasin Vale Quartet',1979,8,3,1,8,[['Eight Wheels',331]]]];
 function enterDemo(){
  demo=true;realSC=SC;realRK=RK;realSes=ses;RK=noRanks();ses=null;SC={a:{},s:{}};A={};S={};meta={};let so=0;const p=n=>String(n).padStart(2,'0');
- SAMPLE.forEach(([n,a,y,k,c,sv,sc,songs],i)=>{
+ SAMPLE.forEach(([n,a,y,k,c,sv,,songs],i)=>{
   const id='sample'+i,pl=i%4===1;
   A[id]={i:id,n,a,y,k,c,q:pl?songs.length:0,pn:pl?['Sunday kitchen']:[],o:i+1,s:!!sv,rd:y+'-'+p(i*5%12+1)+'-'+p(i*7%27+2),ad:'2026-'+p(12-(i>>1))+'-'+(28-i)};
-  if(sc)SC.a[id]=sc;
-  songs.forEach(([t,d,x],j)=>{const t0=id+'t'+j;S[t0]={i:t0,n:t,a,al:id,an:n,d,b:0,o:++so,lk:1,q:0,ad:A[id].ad};if(x)SC.s[t0]=x});
+  songs.forEach(([t,d],j)=>{const t0=id+'t'+j;S[t0]={i:t0,n:t,a,al:id,an:n,d,b:0,o:++so,lk:1,q:0,ad:A[id].ad}});
  });
+ // the sample's own ranking, with some left to rank
+ const best=(k,L)=>{for(const [id,v] of L.filter(x=>x[1]===5||x[1]>8).sort((a,b)=>b[1]-a[1]))RK[k][v>8?'l':'f'].push(id)};
+ best('a',SAMPLE.map((x,i)=>['sample'+i,x[6]]));best('s',SAMPLE.flatMap((x,i)=>x[7].map((y,j)=>['sample'+i+'t'+j,y[2]])));
 }
 function leaveDemo(){if(!demo)return;demo=false;A={};S={};SC=realSC||{a:{},s:{}};RK=realRK||noRanks();ses=realSes;realRK=realSes=null;rk.going=false;rk.done=null}
 
@@ -648,7 +650,7 @@ async function findTypes(){
    const f=await lookUp(r);F[id]=f;batch.push([id,f]);look.left--;if(f.t&&needsType(r))look.types++;
    if(batch.length>=50)await flush();
    lookBar();
-   const box=$('list').querySelector('.rel .sc[data-i="'+id+'"]');if(box)box.closest('.row').querySelector('.ty').innerHTML=typeCell(r); // the row on screen, without redrawing the list
+   const box=$('list').querySelector('.rel .sc[data-rs="'+id+'"]');if(box)box.closest('.row').querySelector('.ty').innerHTML=typeCell(r); // the row on screen, without redrawing the list
   }};
   await Promise.all(Array.from({length:10},work));
  }catch(e){if(e.message!=='stopped'){console.warn(e);look.trouble=e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer stopped answering. Check your connection, or try again in a few minutes.'}look.stop=true}
@@ -780,14 +782,14 @@ function view(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
  const v=Object.values(songs?S:A).filter(x=>{
   const r=songs?A[x.al]||{}:x;
-  if(state.score.size&&!(state.score.has(scoreOf(k0,x.i)?'yes':'no')||state.score.has('ranked')&&RI[k0].has(x.i))||!fromOk(x,r,songs))return false;
+  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs))return false;
   if(!typeOk(typeOf(r))||!whenOk(r.y))return false;
   return !q||low(x.n+' '+x.a+' '+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
  const M=songs?SS:AS,k=songs?state.ssort:state.sort;
  return v.sort((M[k]||M.recent)[1]);
 }
-const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<select class="sc'+(v?' on':'')+'" data-k="'+k+'" data-i="'+esc(id)+'" aria-label="Score for '+esc(name)+'">'+['',1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(n===v?' selected':'')+'>'+(n||'–')+'</option>').join('')+'<option value="r">Rank it</option></select>'};
+const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<button type="button" class="sc'+(v?' by':'')+'" data-k="'+k+'" data-rs="'+esc(id)+'"'+(v?' title="You gave this '+v+' out of 10 by hand. Press to rank it."':'')+' aria-label="Rank '+esc(name)+(v?', which you gave '+v+' by hand':'')+'">'+(v||'Rank')+'</button>'};
 const link=(u,n)=>demo?esc(n):'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';
 const tag=(t,title)=>'<span class="tag"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
 const vers=r=>(r.ids||[]).filter(x=>!x.startsWith('z:')).length;
@@ -815,7 +817,7 @@ function bins(){
  const ys=Object.keys(yc).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
  $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'">'+y+' <small>'+num(yc[y])+'</small></button>').join('');
 }
-const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Scored',ranked:'In my ranking',no:'Not scored'};
+const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
 const ORDER={when:(a,b)=>txt(b.slice(1),a.slice(1)),type:(a,b)=>Object.keys(TYPES).indexOf(a)-Object.keys(TYPES).indexOf(b)};
 const picked=f=>[...state[f]].sort(ORDER[f]);
@@ -830,7 +832,7 @@ function menus(){
  };
  fill('ddType','type','Type',[['',Object.entries(TYPES)]]);
  fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?state.tab==='a'&&Object.values(A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
- fill('ddScore','score','Score',[['',Object.entries(SCORE)]]);
+ const by=Object.keys(SC[state.tab]).length;fill('ddScore','score','Ranking',[['',Object.entries(SCORE).filter(([k])=>k!=='hand'||by||state.score.has(k))]]);
 }
 function render(quiet){
  placeAll();
@@ -902,8 +904,7 @@ $('yearRow').onclick=e=>{
  if(w.has(v)){w.delete(v);if(![...w].some(x=>x[0]==='y'&&'d'+decade(x.slice(1))===d))w.add(d)}else{w.delete(d);w.add(v)}
  set({when:w});$('yearRow').querySelector('[data-w="'+v+'"]').focus({preventScroll:true});
 };
-$('more').onclick=()=>{const n=state.shown;state.shown+=PAGE;render();const x=$('list').children[n],f=x&&x.querySelector('a,select');if(f)f.focus({preventScroll:true})};
-$('list').onchange=e=>{const t=e.target;if(!t.matches('.sc'))return;if(t.value==='r'){t.value=SC[t.dataset.k][t.dataset.i]||'';rankOne(t.dataset.k,t.dataset.i);return}const {k,i}=t.dataset,v=Number(t.value)||0;if(v)SC[k][i]=v;else delete SC[k][i];t.classList.toggle('on',!!v);putScores([[k,i,v]])};
+$('more').onclick=()=>{const n=state.shown;state.shown+=PAGE;render();const x=$('list').children[n],f=x&&x.querySelector('a,button');if(f)f.focus({preventScroll:true})};
 const readCovers=()=>{try{return localStorage.getItem('every-last-album.covers')!=='off'}catch(e){return true}};covers=readCovers();
 $('covers').checked=covers;$('covers').onchange=e=>{covers=e.target.checked;try{localStorage.setItem('every-last-album.covers',covers?'on':'off')}catch(x){}render()};
 let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='no'}catch(e){}
@@ -924,7 +925,7 @@ if(chan)chan.onmessage=async e=>{
  if(e.data==='lib'){await load();if(pending&&!pending.backup)preview();else if(!pending)panel(false);render()}
  else if(e.data==='ranks'){try{const [r,now]=await readRanks();if(demo){realRK=r;realSes=now}else{RK=r;ses=now;if(!ses)rk.going=false;rankDraw();render(true)}}catch(x){}}
  else if(e.data==='finds'){try{Object.assign(F,await readAll('finds'));render(true)}catch(x){}}
- else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;if(!document.activeElement.matches('.sc'))render()}}catch(x){}}
+ else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;render(true)}}catch(x){}}
 };
 (async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.')})();
 })();
