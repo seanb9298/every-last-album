@@ -16,13 +16,23 @@ function chartName(k,best){
  if(else_&&filters)return filters[0].toUpperCase()+filters.slice(1);
  return best?one?'My best '+(ty?ty+' ':'')+'of '+one:'My top '+(ty||'albums'):one?(ty?ty[0].toUpperCase()+ty.slice(1)+' of ':'')+one:'My '+(ty||'library');
 }
+// why there's no ranking to use, in the words of the filters: "Nothing from 1997 is ranked yet."
+function unranked(k){
+ const w=[...state.when].sort(),ty=[...state.type],named=!state.q.trim()&&!state.from.size&&!state.score.size&&w.length<3&&!w.includes('none')&&ty.length<2&&ty[0]!=='none';
+ if(!filtered())return 'You haven\'t ranked any '+(k==='s'?'songs':'releases')+' yet.';if(!named)return 'Nothing in this list is ranked yet.';
+ const from=w.length?' from '+w.map(x=>x[0]==='d'?'the '+x.slice(1)+'s':x.slice(1)).join(' or '):'';
+ return ty.length&&k==='a'?'No '+small(TYPES[ty[0]])+from+' are ranked yet.':ty.length?'No songs'+from+' on '+small(TYPES[ty[0]])+' are ranked yet.':'Nothing'+from+' is ranked yet.';
+}
+// open the ranking on what the filters show
+function rankThese(){const k=kindOf(),v=view();if(k==='a'&&v.length&&!v.some(r=>!r.h&&!/^Single/.test(typeOf(r))))rk.singles=true;rankPanel(true);if(filtered()&&!ses){rk.pick='show';rankDraw()}}
 function chartDraw(){
  const c=fun.chart,{k,v,top}=chartList(),best=c.from?c.from==='top'&&top.length>0:top.length>0,L=best?top:v,b=$('funBody');
  if(!L.length){b.innerHTML='<p>There\'s nothing in the list below to put in a chart. Clear the filters and try again.</p>';return}
  if(c.title===null||c.auto===c.title)c.title=c.auto=chartName(k,best);
- const use=L.slice(0,c.n*c.n),chip=(name,val,txt,on)=>'<label class="chip"><input type="radio" name="'+name+'" value="'+val+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>',tick=(id,txt,on)=>'<label class="check"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>';
+ const use=L.slice(0,c.n*c.n),chip=(name,val,txt,on,off)=>'<label class="chip"><input type="radio" name="'+name+'" value="'+val+'"'+(on?' checked':'')+(off?' disabled aria-describedby="cWhy"':'')+'><span>'+txt+'</span></label>',tick=(id,txt,on)=>'<label class="check"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>';
  b.innerHTML='<div class="chart"><div>'+
-  '<fieldset class="pick row2"><legend>Which ones?</legend>'+chip('cfrom','top',k==='s'?'My highest scores':'My highest scores',best)+chip('cfrom','list','The list below, in its order',!best)+'</fieldset>'+
+  '<fieldset class="pick row2" aria-describedby="cWhy"><legend>Which ones?</legend>'+chip('cfrom','top','My highest ranked',best,!top.length)+chip('cfrom','list','The list below, in its order',!best)+'</fieldset>'+
+  '<p class="why" id="cWhy">'+(!top.length?unranked(k)+' <button type="button" class="ln" data-fun-do="rank">Rank these</button>':top.length<c.n*c.n&&top.length<v.length?num(top.length)+' of these '+many(v.length,k==='s'?'song':'release')+(top.length===1?' is':' are')+' ranked. <button type="button" class="ln" data-fun-do="rank">Rank more</button>':'')+'</p>'+
   '<fieldset class="pick row2"><legend>How many?</legend>'+[3,4,5,6,10].map(n=>chip('cn',n,n+' by '+n,n===c.n)).join('')+'</fieldset>'+
   '<p class="pick"><label for="cTitle"><b>Title</b></label><br><input type="text" id="cTitle" maxlength="60" value="'+esc(c.title)+'"></p>'+
   '<div class="pick">'+tick('cTitles','List the names beside the covers',c.titles)+tick('cNums','Number the covers',c.nums)+tick('cSign','Add “Every Last Album” at the bottom',c.sign)+'</div>'+
@@ -87,11 +97,11 @@ function pickDraw(){
  const left=L.filter(x=>!fun.skip.has(x.i)).sort((a,b)=>txt(when(a)||'~',when(b)||'~'));
  let x=left.find(x=>x.i===fun.pick);
  if(!x){const old=left.slice(0,Math.max(10,Math.ceil(left.length/4)));x=old[Math.floor(Math.random()*old.length)];fun.pick=x?x.i:null}
- if(!x){b.innerHTML='<p>'+(L.length?'That\'s all of them for now.':filtered()?'Nothing in the list below is a '+what+' without a score. Try other filters.':'Every '+what+' you have has a score or a place in your ranking.')+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
+ if(!x){b.innerHTML='<p>'+(L.length?'That\'s all of them for now.':view().some(x=>!x.h&&(k==='s'?x.lk:x.s))?'Every '+what+(filtered()?' in the list below':' you have')+' is ranked already, and this only picks ones you haven\'t ranked.'+(filtered()?' Try other filters.':''):'This picks from your '+what+'s, and there are none '+(filtered()?'in the list below. Try other filters.':'in your library.'))+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
  const d=when(x),day=d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{year:'numeric',month:'long'}):'',u=noPage(x)?'https://open.spotify.com/search/'+encodeURIComponent(x.n+' '+x.a):'https://open.spotify.com/'+(k==='s'?'track/':'album/')+x.i;
  b.innerHTML='<div class="feel">'+cover(k,x)+'<div><p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='s'?x.an?', from '+esc(x.an):'':x.y>0?', '+x.y:'')+'</p><p>'+(day?'You '+(k==='s'?'liked':'saved')+' it in '+day+' and never ranked it.':'You never ranked it.')+'</p></div>'+
   '<div class="fb"><div class="acts">'+(demo?'':'<a class="btn solid" href="'+esc(u)+'" target="_blank" rel="noopener">Open in Spotify</a>')+'<button type="button" data-fun-do="place">Rank it</button><button type="button" data-fun-do="skip">Not now</button></div>'+
-  '<p class="small">From '+many(left.length,what)+(filtered()?' in the list below':'')+' without a score, mostly the ones you\'ve had longest.</p></div></div>';
+  '<p class="small">From '+many(left.length,what)+(filtered()?' in the list below':'')+' you haven\'t ranked, mostly the ones you\'ve had longest.</p></div></div>';
 }
 const when=x=>x.sa||x.ad||'';
 
@@ -124,7 +134,7 @@ function match(B){let same=0,n=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.le
 function friendDraw(){
  const b=$('funBody'),f=fun.friend,mine=['a','s'].map(k=>Object.values(k==='s'?S:A).filter(x=>scoreOf(k,x.i)).length);
  if(!f){
-  b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>Rank or score something first, and you can save a file with only that in it.</p>')+'</div>'+
+  b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>You haven\'t ranked anything yet. Once you have, you can save a file with only that in it.</p><div class="acts"><button type="button" class="solid" data-fun-do="rank">Rank something</button></div>')+'</div>'+
    '<div><h3>2. Open theirs</h3><p>They make one here too, from their own library, and send it to you.</p><div class="acts"><label class="btn solid" for="fFile">Choose their file</label><input type="file" id="fFile" class="vh" accept=".json,application/json"></div><p class="small">Their file is only read to compare. It isn\'t saved, and nothing in your library or scores changes.</p><p id="fNote" role="alert"></p></div></div>';return}
  const who=esc(f.name||'your friend'),Who=who[0]===who[0].toUpperCase()?who:who[0].toUpperCase()+who.slice(1);
  const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
@@ -151,7 +161,7 @@ function showFriend(f){funPanel('friend');fun.friend=f;friendDraw()}
 for(const b of document.querySelectorAll('[data-fun]'))b.onclick=()=>funPanel(fun.mode===b.dataset.fun?'':b.dataset.fun);
 $('funX').onclick=()=>{const b=document.querySelector('[data-fun="'+fun.mode+'"]');funPanel('');if(b)b.focus({preventScroll:true})};
 $('funBody').onclick=e=>{
- const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();
+ const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}
  if(w==='skip'){fun.skip.add(fun.pick);fun.pick=null;pickDraw();const n=$('funBody').querySelector('[data-fun-do]');if(n)$('funBody').querySelector('[data-fun-do=skip],[data-fun-do]').focus({preventScroll:true})}
  else if(w==='again'){fun.skip.clear();pickDraw()}
  else if(w==='place'){const id=fun.pick;funPanel('');rankOne(k,id)}

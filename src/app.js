@@ -730,6 +730,7 @@ function handPanel(open){
 }
 
 //%RANK%
+//%MOVE%
 //%EXTRAS%
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
@@ -772,50 +773,58 @@ const typeOk=t=>!state.type.size||state.type.has(t.replace('?','')||'none');
 const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&!!r.s||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
 const low=x=>String(x||'').toLowerCase(),artist=x=>low(x).replace(/^the /,'');
 const coll=new Intl.Collator(undefined,{numeric:true}),az=coll.compare;
-const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>scoreOf('a',b.i)-scoreOf('a',a.i)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
+// ranked ones by place, then the ones that only have a score given by hand
+const byPlace=(k,a,b)=>{const p=RI[k].get(a.i),q=RI[k].get(b.i);return p&&q?p.no-q.no:p?-1:q?1:(SC[k][b.i]||0)-(SC[k][a.i]||0)};
+const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('a',a,b)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
 const tk=r=>({Album:0,EP:1,Compilation:2,Single:3,'Single?':3}[typeOf(r)]??4);
 const sd=s=>day(A[s.al]||{});
-const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>scoreOf('s',b.i)-scoreOf('s',a.i)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
+const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('s',a,b)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
 const FLIP={dateDesc:'dateAsc',long:'short',fast:'slow'};
 let filters='',has={plays:false,bpm:false},qT=0; // qT: a search still being typed
-function view(){
+const yearOf=x=>(state.tab==='s'?A[x.al]||{}:x).y;
+// everything the filters let through, apart from the dates, which the tabs count
+function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
- const v=Object.values(songs?S:A).filter(x=>{
+ return Object.values(songs?S:A).filter(x=>{
   const r=songs?A[x.al]||{}:x;
-  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs))return false;
-  if(!typeOk(typeOf(r))||!whenOk(r.y))return false;
+  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
   return !q||low(x.n+' '+x.a+' '+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
- const M=songs?SS:AS,k=songs?state.ssort:state.sort;
- return v.sort((M[k]||M.recent)[1]);
+}
+function view(L=undated()){
+ const songs=state.tab==='s',M=songs?SS:AS,k=songs?state.ssort:state.sort;
+ return L.filter(x=>whenOk(yearOf(x))).sort((M[k]||M.recent)[1]);
 }
 const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<button type="button" class="sc'+(v?' by':'')+'" data-k="'+k+'" data-rs="'+esc(id)+'"'+(v?' title="You gave this '+v+' out of 10 by hand. Press to rank it."':'')+' aria-label="Rank '+esc(name)+(v?', which you gave '+v+' by hand':'')+'">'+(v||'Rank')+'</button>'};
 const link=(u,n)=>demo?esc(n):'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';
 const tag=(t,title)=>'<span class="tag"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
 const vers=r=>(r.ids||[]).filter(x=>!x.startsWith('z:')).length;
-const relRow=(r,rk)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+sleeve(r)+
- '<div class="m"><div class="nm">'+(rk?'<span class="rk">'+rk+'.</span>':'')+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
+const placeCell=(id,name,no,of)=>'<div class="pc">'+(no?'<span class="grip" aria-hidden="true" title="Drag to move"></span><input class="pn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="6" data-id="'+esc(id)+'" value="'+no+'" aria-label="Place of '+esc(name)+', '+no+' of '+of+'. Type another number to move it">':'')+'</div>';
+const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve(r)+
+ '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
-const songRow=(s,rk)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'"><div class="m"><div class="nm">'+(rk?'<span class="rk">'+rk+'.</span>':'')+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+esc(s.an)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+esc(s.an)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
-function headings(songs){
+function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
  $('head').className='head '+(songs?'song'+(has.bpm?' bpm':''):'rel'+(has.plays?' plays':''));
- $('head').innerHTML=songs?'<span>'+b('name','Song')+b('artist','Artist')+'</span>'+b('album','Release')+b('dateDesc','Released')+b('long','Length')+(has.bpm?b('fast','BPM'):'')+b('score','Score')
-  :'<span></span><span>'+b('name','Release')+b('artist','Artist')+'</span>'+b('dateDesc','Released')+b('type','Type')+b('mine','Your songs')+(has.plays?b('plays','Plays'):'')+b('score','Score');
+ $('head').innerHTML=(placing?'<span>Place</span>':'')+(songs?'<span>'+b('name','Song')+b('artist','Artist')+'</span>'+b('album','Release')+b('dateDesc','Released')+b('long','Length')+(has.bpm?b('fast','BPM'):'')+b('score','Score')
+  :'<span></span><span>'+b('name','Release')+b('artist','Artist')+'</span>'+b('dateDesc','Released')+b('type','Type')+b('mine','Your songs')+(has.plays?b('plays','Plays'):'')+b('score','Score'));
 }
-// decade dividers count releases, whatever else is filtered
-function bins(){
- const yc={};let none=0;const R=Object.values(A);
- for(const r of R)r.y>0?yc[r.y]=(yc[r.y]||0)+1:none++;
- const dc={};for(const y in yc){const d=decade(y);dc[d]=(dc[d]||0)+yc[y]}
+// Decade and year tabs. Each number is what the list would show with only that tab picked and every other filter as it is.
+// Which tabs there are doesn't depend on the filters, so the row stays put.
+function bins(L){
+ const yc={},there={};let none=0,undatedAny=false;
+ for(const x of Object.values(state.tab==='s'?S:A)){const y=yearOf(x);y>0?there[y]=1:undatedAny=true}
+ for(const x of L){const y=yearOf(x);y>0?yc[y]=(yc[y]||0)+1:none++}
+ const dc={},decades=[...new Set(Object.keys(there).map(decade))].sort((a,b)=>b-a);for(const y in yc)dc[decade(y)]=(dc[decade(y)]||0)+yc[y];
  const w=state.when,open=new Set([...w].map(x=>x==='none'?x:'d'+decade(x.slice(1))));
- const b=(v,n,c)=>'<button type="button" data-w="'+v+'" aria-pressed="'+(v?open.has(v):!w.size)+'"><b>'+n+'</b><small>'+num(c)+'</small></button>';
+ const b=(v,n,c)=>'<button type="button" data-w="'+v+'" aria-pressed="'+(v?open.has(v):!w.size)+'"'+(c?'':' class="zero"')+'><b>'+n+'</b><small>'+num(c)+'</small></button>';
  const left=$('bin').scrollLeft;
- $('bin').innerHTML=b('','All',R.length)+Object.keys(dc).sort((a,b)=>b-a).map(d=>b('d'+d,d+'s',dc[d])).join('')+(none?b('none','No date',none):'');
+ $('bin').innerHTML=b('','All',L.length)+decades.map(d=>b('d'+d,d+'s',dc[d]||0)).join('')+(undatedAny?b('none','No date',none):'');
  $('bin').scrollLeft=left;
- const ys=Object.keys(yc).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
- $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'">'+y+' <small>'+num(yc[y])+'</small></button>').join('');
+ const ys=Object.keys(there).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
+ $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'"'+(yc[y]?'':' class="zero"')+'>'+y+' <small>'+num(yc[y]||0)+'</small></button>').join('');
 }
 const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
@@ -838,7 +847,7 @@ function render(quiet){
  placeAll();
  const songs=state.tab==='s',R=Object.values(A),T=Object.values(S);
  has={plays:R.some(r=>r.p),bpm:T.some(s=>s.b)};
- wall();bins();lookBar();
+ const L=undated();wall();bins(L);lookBar();
  const fs=['when','type','from','score'],all1=fs.flatMap(f=>picked(f).map(v=>[f,v])),busy=all1.length>0||!!state.q.trim();
  const some=(f,unit)=>{const p=picked(f);return p.length>2?p.length+' '+unit:p.map(v=>f==='from'&&v[0]==='l'&&v[1]===':'?word(f,v):small(word(f,v))).join(' + ')};
  filters=[some('when',[...state.when].every(v=>v[0]==='d')?'decades':[...state.when].every(v=>v[0]==='y')?'years':'dates'),some('type','types'),some('from','sources'),some('score',''),state.q.trim()&&'“'+state.q.trim().slice(0,24)+'”'].filter(Boolean).join(' / ');$('tape').textContent=filters||'all '+num(songs?T.length:R.length)+(songs?' songs':' of them');const tl=$('tape').textContent.length;$('tape').className='tape'+(tl>44?' longer':tl>24?' long':'');
@@ -848,13 +857,13 @@ function render(quiet){
  $('tabA').setAttribute('aria-pressed',!songs);$('tabS').setAttribute('aria-pressed',songs);
  menus();songs?opts($('sort'),SS,state.ssort,has.bpm?[]:['fast','slow']):opts($('sort'),AS,state.sort,has.plays?[]:['plays']);
 if($('q').value!==state.q&&!qT)$('q').value=state.q;
- headings(songs);
- const v=view(),all=songs?T.length:R.length,rank=(songs?state.ssort:state.sort)==='score',what=songs?'song':'release';
+ const v=view(L),all=songs?T.length:R.length,rank=(songs?state.ssort:state.sort)==='score',what=songs?'song':'release';
  $('count').textContent=v.length===all?many(all,what):num(v.length)+' of '+many(all,what);
  $('reset').classList.toggle('hide',!busy);
- let no=0;
+ let no=0;const k0=songs?'s':'a',of=rank?v.filter(x=>RI[k0].has(x.i)).length:0;headings(songs,of>0);$('list').classList.toggle('placing',of>0);$('head').classList.toggle('placing',of>0);
+ $('moveHint').innerHTML=!rank||!v.length||of===1?'':!of?unranked(k0)+' <button type="button" class="ln" id="rankThese">Rank these</button>':of<RI[k0].size?'Type a new number or drag to move something. The numbers count only what\'s shown here.':'Type a new number or drag to move something.';if(!rank)moveNote('');
  $('ddOut').classList.toggle('hide',!v.length);if(!quiet)$('outNote').textContent='';
- $('list').innerHTML=v.slice(0,state.shown).map(x=>(songs?songRow:relRow)(x,rank&&scoreOf(songs?'s':'a',x.i)?++no:0)).join('')||'<li class="empty">'+(all?'Nothing matches those filters.':'Nothing here yet.')+'</li>';
+ $('list').innerHTML=v.slice(0,state.shown).map(x=>(songs?songRow:relRow)(x,of?placeCell(x.i,x.n,RI[k0].has(x.i)?++no:0,of):'')).join('')||'<li class="empty">'+(all?'Nothing matches those filters.':'Nothing here yet.')+'</li>';
  const more=v.length-state.shown;$('more').classList.toggle('hide',more<=0);$('more').textContent='Show '+num(Math.min(PAGE,more))+' more';
 }
 const set=o=>{say('');Object.assign(state,o,{shown:PAGE});render()};
@@ -892,6 +901,7 @@ $('ddOut').onclick=async e=>{
 };
 $('picks').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=[...$('picks').children].indexOf(b);flip(b.dataset.f,b.dataset.v,false);($('picks').children[n]||$('picks').lastElementChild||$('q')).focus({preventScroll:true})};
 $('reset').onclick=()=>{clearTimeout(qT);qT=0;set({q:'',...none()});$('q').focus({preventScroll:true})};
+$('moveHint').onclick=e=>{if(e.target.id==='rankThese')rankThese()};
 $('head').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,f=state.tab==='s'?'ssort':'sort';set({[f]:state[f]===k&&FLIP[k]?FLIP[k]:k});$('head').querySelector('[data-s="'+k+'"]').focus()};
 // a decade tab adds or removes the whole decade; picking years inside it narrows it to those years
 $('bin').onclick=e=>{

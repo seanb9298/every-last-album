@@ -14,7 +14,8 @@ Everything in this repository becomes visible to everyone once it's public, incl
 
 - `docs/` is what goes online: `index.html` (the whole site) and the font's license.
 - `src/` holds the parts. After a change, run `node build.js` to remake `docs/index.html`.
-- In `src/`, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
+- `node tests/engine.js` checks the ranking parts that need no page.
+- In `src/`, `move.js` is moving something in the ranking by hand, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
 - `tests/` checks the built page in Chromium with made-up files:
 
       npm i playwright @sparticuz/chromium jszip

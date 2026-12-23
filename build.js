@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const src=f=>fs.readFileSync(path.join(__dirname,'src',f));
 const part=f=>src(f).toString().trim().replace(/\nif\(typeof module.*$/,'');
-const js=src('app.js').toString().trim().replace('//%SORT%',()=>part('sort.js')).replace('//%RANK%',()=>part('rank.js')).replace('//%EXTRAS%',()=>part('extras.js')),boot=src('boot.js').toString().trim(),font='data:font/woff2;base64,'+src('archivo.woff2').toString('base64');
+const js=src('app.js').toString().trim().replace('//%SORT%',()=>part('sort.js')).replace('//%RANK%',()=>part('rank.js')).replace('//%MOVE%',()=>part('move.js')).replace('//%EXTRAS%',()=>part('extras.js')),boot=src('boot.js').toString().trim(),font='data:font/woff2;base64,'+src('archivo.woff2').toString('base64');
 const sha=s=>"'sha256-"+crypto.createHash('sha256').update(s).digest('base64')+"'";
 // boot.js then tightens this: only the sealed lookup frame may load anything from Deezer
 const csp=["default-src 'none'","script-src "+sha(boot)+' '+sha(js)+' https://api.deezer.com',"style-src 'unsafe-inline'","img-src https://i.scdn.co https://cdn-images.dzcdn.net data:","font-src data:","frame-src 'self' file:","base-uri 'none'","form-action 'none'"].join('; ');

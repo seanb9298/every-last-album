@@ -4,7 +4,7 @@ const linksOf=a=>{const L=a.slice(1),n=a[0],P=[];for(let i=0;i<Math.max(n,1);i++
 class Sort{
  // ids: what to sort. answers: everything said so far. keep: true when ids already stand in an order worth keeping where nothing says otherwise
  constructor(ids,answers,keep,size=6){
-  const n=this.n=ids.length;this.ids=ids;this.size=size;this.at=new Map(ids.map((x,i)=>[x,i]));this.seen=new Int32Array(n);this.pair=new Map();
+  const n=this.n=ids.length;this.ids=ids;this.size=size;this.keep=keep;this.at=new Map(ids.map((x,i)=>[x,i]));this.seen=new Int32Array(n);this.pair=new Map();
   for(const a of answers){for(const x of a.slice(1))if(this.at.has(x))this.seen[this.at.get(x)]++;
    for(const [p,q,sure] of linksOf(a)){const x=this.at.get(p),y=this.at.get(q);if(x===undefined||y===undefined)continue;const k=this.key(x,y);this.pair.delete(k);this.pair.set(k,[x,y,sure])}} // the latest word on a pair counts
   const P=[...this.pair.values()].filter(p=>p[2]),start=Float64Array.from(ids,(_,i)=>keep&&n>1?1-2*i/(n-1):0);
@@ -25,7 +25,7 @@ class Sort{
  // an order that agrees with every answer, the strongest first where the answers leave a choice. Answers that go round in a circle are cut at the strongest.
  arrange(P){
   const n=this.n,deg=new Int32Array(n),out=this.out=Array.from({length:n},()=>[]);for(const [a,b] of P){out[a].push(b);deg[b]++}
-  const by=Array.from({length:n},(_,i)=>i).sort((a,b)=>this.v[b]-this.v[a]||a-b),pos=new Int32Array(n);by.forEach((x,i)=>pos[x]=i);
+  const by=Array.from({length:n},(_,i)=>i);if(!this.keep)by.sort((a,b)=>this.v[b]-this.v[a]||a-b);const pos=new Int32Array(n);by.forEach((x,i)=>pos[x]=i);
   const open=[],put=x=>{let lo=0,hi=open.length;while(lo<hi){const m=(lo+hi)>>1;pos[open[m]]>pos[x]?lo=m+1:hi=m}open.splice(lo,0,x)}; // the best is last
   for(const x of by)if(!deg[x])put(x);
   const done=new Uint8Array(n),order=this.order=[];let from=0;

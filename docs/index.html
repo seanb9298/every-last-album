@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+f7WyQMRSt7fcAbsQqZe0s23K0iEhC8o6G1yLR1IM0w=' 'sha256-C2sokic4abV+lLNtTLulx4Ls/Ffo22ROvItl6OwRlfM=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://cdn-images.dzcdn.net data:; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
-<script data-main="'sha256-C2sokic4abV+lLNtTLulx4Ls/Ffo22ROvItl6OwRlfM='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+f7WyQMRSt7fcAbsQqZe0s23K0iEhC8o6G1yLR1IM0w=' 'sha256-9lEb0h/9WFYXTDvpeLg5+GAj4lvSXtK3vKvAqkkehXM=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://cdn-images.dzcdn.net data:; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
+<script data-main="'sha256-9lEb0h/9WFYXTDvpeLg5+GAj4lvSXtK3vKvAqkkehXM='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
 // Deezer answers with a script, so that script only ever runs in the frame, which can't reach this page's data or storage.
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
@@ -71,6 +71,7 @@ h1{margin:0;font-weight:800;font-stretch:62%;font-size:clamp(50px,10.5vw,132px);
 .bin::-webkit-scrollbar{display:none}
 .bin button{flex:1 0 82px;flex-direction:column;align-items:flex-start;gap:0;min-height:62px;padding:8px 10px 6px;border:0;border-radius:7px 7px 0 0;background:#f3f5f1;color:var(--k);line-height:1.1;margin-top:12px;outline-offset:-5px;--ring:#0b0b0b;box-shadow:inset 0 5px 0 var(--edge,#0b0b0b26);transition:translate .15s,padding .15s}
 .bin b{font-weight:800;font-stretch:68%;font-size:23px}
+.bin .zero:not([aria-pressed=true]){opacity:.55}.years .zero:not([aria-pressed=true]){opacity:.6}
 .bin small{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .bin button[aria-pressed=true]{background:var(--g);margin-top:0;min-height:74px;--edge:#0b5d2a}
 @media(hover:hover){.bin button:hover{text-decoration:none;background:#fff}.bin button[aria-pressed=true]:hover{background:var(--g)}}
@@ -196,7 +197,7 @@ button.rs{width:62px;min-height:44px;padding:0;border-radius:4px;background:var(
 .chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 40px;align-items:start}.chart .pick:first-child{margin-top:0}.prev canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;object-position:top left}
 input[type=text]{width:100%;max-width:420px;min-height:44px;margin-top:4px;border:1.5px solid var(--mute);border-radius:4px;background:var(--bg);padding:0 14px;font-size:16px}
 .btn{text-decoration:none}.vh{position:absolute;opacity:0;width:1px;height:1px}.acts:focus-within>.btn[for]{outline:3px solid var(--ring);outline-offset:2px}
-#funBody h3{margin:0 0 6px;font-size:20px}#funBody h4{margin:18px 0 2px;font-size:16px}#funBody p{margin:0 0 8px;max-width:70ch}#funBody .acts{margin:14px 0 10px}#fNote{color:var(--ink);font-weight:650}#funBody p.pick{margin-top:14px}
+.chip input:disabled+span{opacity:.5;border-style:dashed}#funBody .why{margin:8px 0 0}#funBody .why:empty{display:none}.why .ln,#moveHint .ln{min-height:32px;display:inline}#funBody h3{margin:0 0 6px;font-size:20px}#funBody h4{margin:18px 0 2px;font-size:16px}#funBody p{margin:0 0 8px;max-width:70ch}#funBody .acts{margin:14px 0 10px}#fNote{color:var(--ink);font-weight:650}#funBody p.pick{margin-top:14px}
 .big{font-size:20px}.big b{font-size:64px;line-height:1;font-stretch:62%;font-weight:800}.fs{border-top:3px solid var(--ink);padding-top:14px;margin-top:18px}
 .vsl{list-style:none;margin:0;padding:0;max-width:600px}.vsl li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.3;overflow-wrap:anywhere}.vs{display:grid;justify-items:end;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;max-width:130px}.vs b{color:var(--ink);font-size:17px}.vsl a{color:inherit}
 .tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
@@ -225,7 +226,14 @@ main{padding-bottom:48px}
 .yr,.ct,.du,.bp,.pl{font-variant-numeric:tabular-nums;line-height:1.25}.row small{display:block;color:var(--mute);font-size:13px}
 .ty,.du,.bp{color:var(--mute);font-size:15px}
 .tag{display:inline-block;font-weight:500;font-size:13px;line-height:1.3;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-inline-start:6px;vertical-align:1px;white-space:nowrap}
-.rk{font-weight:800;margin-inline-end:6px;color:var(--link)}
+.pc{display:flex;align-items:center;min-height:44px}input.pn{flex:1 1 auto;width:44px;min-width:0;height:44px;min-height:0;margin:0;border:1.5px solid transparent;border-radius:4px;background:none;padding:0;font-weight:800;font-size:17px;text-align:center;font-variant-numeric:tabular-nums;color:var(--link)}input.pn:hover{border-color:var(--line)}input.pn:focus{border-color:var(--ink);background:var(--card);color:var(--ink)}
+.grip{flex:none;width:22px;height:44px;cursor:grab;touch-action:none;opacity:.5}.grip::before{content:"";display:block;width:10px;height:17px;margin:13px 6px;background:radial-gradient(circle at 2px 2px,var(--mute) 1.7px,transparent 2.1px) 0 0/7px 7px}.grip:hover{opacity:1}
+.placing.rel,.placing .rel{grid-template-columns:74px 56px minmax(0,1fr) 84px 96px 112px 68px}.placing.rel.plays,.placing .rel.plays{grid-template-columns:74px 56px minmax(0,1fr) 84px 96px 112px 64px 68px}
+.placing.song,.placing .song{grid-template-columns:74px minmax(0,1.3fr) minmax(0,1fr) 84px 56px 68px}.placing.song.bpm,.placing .song.bpm{grid-template-columns:74px minmax(0,1.3fr) minmax(0,1fr) 84px 56px 48px 68px}
+.held{position:relative;z-index:3;background:var(--card);box-shadow:0 6px 24px #0004;pointer-events:none}.above{box-shadow:inset 0 3px 0 var(--link)}.under{box-shadow:inset 0 -3px 0 var(--link)}.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.landed{animation:land 1.6s}@keyframes land{0%,45%{background:color-mix(in srgb,var(--g) 28%,transparent)}}
+#moveHint:empty{display:none}#moveHint{margin:0 0 10px;max-width:none}
+.moved{position:fixed;z-index:20;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:min(620px,100vw - 32px);display:flex;align-items:center;gap:6px 18px;background:#0b0b0b;color:#f3f5f1;border:1px solid #fff3;border-radius:6px;padding:10px 12px 10px 18px;box-shadow:0 8px 30px #0006;--ring:#fff}.moved.hide{display:none}.moved p{margin:0;overflow-wrap:anywhere}.moved button{border-color:#f3f5f1;min-height:40px}
 button.sc:not(.rs){width:62px;min-height:44px;padding:0;border:0;border-radius:4px;background:none;color:var(--mute);font-weight:600;font-size:15px}
 button.sc:not(.rs):hover{color:var(--ink);background:var(--card)}
 .empty{padding:44px 0;text-align:center;color:var(--mute)}
@@ -264,6 +272,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
 .tools{position:static}.tools .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.dd{position:static}.tools .wrap{position:relative}.count .dd .menu{inset-inline:0}.tools .dd .menu{inset-inline:16px}.dd .menu{top:100%;width:auto;max-width:none}.dd summary{padding:0 10px}.tabs,#q,#sort{grid-column:1/-1}.tabs button{flex:1}.tools select{max-width:none;width:100%}
 .head{display:none}.list{border-top:2px solid var(--ink)}
 .rel,.rel.plays{grid-template-columns:56px minmax(0,1fr) 62px;grid-template-areas:"t m s" "t d d";gap:2px 12px;align-items:start}
+.placing .rel,.placing .rel.plays{grid-template-columns:44px 56px minmax(0,1fr) 62px;grid-template-areas:"p t m s" "p t d d"}.placing .song,.placing .song.bpm{grid-template-columns:44px minmax(0,1fr) 62px;grid-template-areas:"p m s" "p o s" "p d d"}.pc{grid-area:p;flex-direction:column-reverse;justify-content:flex-end}input.pn{flex:none;height:40px}.grip{width:44px}.grip::before{margin-inline:17px}
 .rel .sl{grid-area:t}.rel .m{grid-area:m}.rel .sc{grid-area:s}
 .chart{grid-template-columns:minmax(0,1fr)}.prev canvas{max-height:none}.feel .acts{gap:8px}
 .feel{grid-template-columns:104px minmax(0,1fr);gap:0 14px}.feel>.sl{grid-row:1}.fb{grid-column:1/-1}.feel .fn{font-size:20px}.feel .sl i{font-size:32px}
@@ -364,6 +373,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
  <div class="look hide" id="look"><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
  <div class="count"><p id="count" role="status"></p><div id="picks" class="picks"></div><button type="button" id="reset" class="hide">Clear all</button><div class="out"><span id="outNote" role="status"></span><details class="dd" id="ddOut"><summary>Export this list</summary><div class="menu"><button type="button" data-out="csv">Download for a spreadsheet (CSV)</button><button type="button" data-out="text">Copy as text</button></div></details></div></div>
  <div class="head" id="head" role="group" aria-label="Sort by column"></div>
+ <p id="moveHint" class="small" role="status"></p>
  <ul id="list" class="list"></ul>
  <button type="button" class="more hide" id="more"></button>
 
@@ -386,6 +396,8 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <details><summary>How ranking works</summary>
    <p>Press <b>Rank</b> beside a row to place just that one, or <b>Rank my music</b> at the top of the page to do a whole group. First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
    <p>The score comes from its place in your list. Love it runs from 10 down to 6.7, It's fine from 6.6 to 3.4, and Not for me from 3.3 to 1. Placing something new can move the scores around it a little.</p>
+   <p>To move something yourself, sort by <b>My ranking</b>, then type a new number over its place or drag it by the dots. Everything else shifts and the scores follow. You change the place and never the score, so the list and the numbers always agree. What you move by hand wins over what you tapped earlier. If it lands between two feelings, it keeps its own when it can.</p>
+   <p>With a filter on, the numbers count only what's shown, and a moved album lands right beside its new neighbor in your whole ranking.</p>
    <p>Songs and releases are two separate lists. Albums, EPs and compilations rank together, and a filter still shows you the best EPs or the best of 2026 in order. Singles are left out unless you include them, since you can rank the song.</p>
    <p>Rank one small group at a time if you like. When a new group joins your list, a few comparisons show where it belongs and the rest are placed in between by estimate. Those are the "rough spots", and you can settle them later.</p>
    <p>This page used to let you score a row by hand. Any scores you gave are still saved, in your backup and in the CSV too. They show in gray until you rank that row, and hint at which feeling to pick. To list them, use Ranking, then Scored by hand.</p>
@@ -412,6 +424,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <p class="small">Every Last Album is a personal project. It isn't made by, endorsed by or connected to Spotify or Exportify. Covers belong to their owners.</p>
  </section>
 </main>
+<div id="moved" class="moved hide"><p id="movedText" role="status"></p><button type="button" id="movedUndo">Undo</button></div>
 <noscript><p class="msg">This page sorts your files inside your browser, so it needs JavaScript turned on.</p></noscript>
 <script>(()=>{'use strict';
 if(window.lookupFrame)return; // the sealed Deezer frame needs only boot.js
@@ -431,7 +444,7 @@ const linksOf=a=>{const L=a.slice(1),n=a[0],P=[];for(let i=0;i<Math.max(n,1);i++
 class Sort{
  // ids: what to sort. answers: everything said so far. keep: true when ids already stand in an order worth keeping where nothing says otherwise
  constructor(ids,answers,keep,size=6){
-  const n=this.n=ids.length;this.ids=ids;this.size=size;this.at=new Map(ids.map((x,i)=>[x,i]));this.seen=new Int32Array(n);this.pair=new Map();
+  const n=this.n=ids.length;this.ids=ids;this.size=size;this.keep=keep;this.at=new Map(ids.map((x,i)=>[x,i]));this.seen=new Int32Array(n);this.pair=new Map();
   for(const a of answers){for(const x of a.slice(1))if(this.at.has(x))this.seen[this.at.get(x)]++;
    for(const [p,q,sure] of linksOf(a)){const x=this.at.get(p),y=this.at.get(q);if(x===undefined||y===undefined)continue;const k=this.key(x,y);this.pair.delete(k);this.pair.set(k,[x,y,sure])}} // the latest word on a pair counts
   const P=[...this.pair.values()].filter(p=>p[2]),start=Float64Array.from(ids,(_,i)=>keep&&n>1?1-2*i/(n-1):0);
@@ -452,7 +465,7 @@ class Sort{
  // an order that agrees with every answer, the strongest first where the answers leave a choice. Answers that go round in a circle are cut at the strongest.
  arrange(P){
   const n=this.n,deg=new Int32Array(n),out=this.out=Array.from({length:n},()=>[]);for(const [a,b] of P){out[a].push(b);deg[b]++}
-  const by=Array.from({length:n},(_,i)=>i).sort((a,b)=>this.v[b]-this.v[a]||a-b),pos=new Int32Array(n);by.forEach((x,i)=>pos[x]=i);
+  const by=Array.from({length:n},(_,i)=>i);if(!this.keep)by.sort((a,b)=>this.v[b]-this.v[a]||a-b);const pos=new Int32Array(n);by.forEach((x,i)=>pos[x]=i);
   const open=[],put=x=>{let lo=0,hi=open.length;while(lo<hi){const m=(lo+hi)>>1;pos[open[m]]>pos[x]?lo=m+1:hi=m}open.splice(lo,0,x)}; // the best is last
   for(const x of by)if(!deg[x])put(x);
   const done=new Uint8Array(n),order=this.order=[];let from=0;
@@ -1292,8 +1305,10 @@ function rough(k){
  const P=new Set();for(const a of RK[k].log)for(const [p,q] of linksOf(a.map((x,i)=>i?same(k,x):x))){P.add(p+' '+q);P.add(q+' '+p)}
  let c=0;for(const t of TK){const L=RK[k][t].filter(x=>item(k,x));for(let i=1;i<L.length;i++)if(!P.has(L[i-1]+' '+L[i]))c++}return c;
 }
+// an answer with some items taken out, or null when that leaves nothing. "Too close to call" only stays when somebody said it.
+function without(a,gone){const n=a[0],L=a.slice(1),M=L.filter(x=>!gone(x)),m=L.slice(0,n).filter(x=>!gone(x)).length;return M.length===L.length?a:M.length<2||n>0&&!m?null:[m,...M]}
 // take items out of the ranking, with what was said about them
-function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>{const L=a.slice(1);return [L.slice(0,a[0]).filter(x=>!X.has(same(k,x))).length,...L.filter(x=>!X.has(same(k,x)))]}).filter(a=>a.length>2&&(a[0]>0||a.length===3))}
+function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>without(a,x=>X.has(same(k,x)))).filter(Boolean)}
 
 // ---------- the ranking view: a window of its own over the page ----------
 const rk={open:false,tapped:[],now:null,pick:null,q:'',last:0,ahead:[]};
@@ -1473,6 +1488,88 @@ $('rank').onkeydown=e=>{
  else hit=false;
  if(hit)e.preventDefault();
 };
+// ---------- moving something in the ranking by hand: a new place, never a new score ----------
+// Put id between two neighbors in the whole ranking. It takes their feeling. On the border between two feelings it keeps its own
+// if either side has it, and otherwise takes the one nearest to it.
+// What was said about id before goes, and two answers that tie it to its new neighbors take its place, so no later sitting quietly moves it back.
+function putBetween(k,id,over,under){
+ const R=RK[k],mine=RI[k].get(id).t,T=x=>x&&RI[k].get(x).t,a=T(over),b=T(under),t=!a?b:!b||a===b?a:mine===a||mine===b?mine:TK.indexOf(mine)<TK.indexOf(a)?a:b;
+ // the two it stood between are neighbors now. If both had been compared with it, their order is known too
+ const old=[...RI[k].keys()],i=old.indexOf(id),p=old[i-1],q=old[i+1],word=new Map();
+ if(p&&q&&T(p)===T(q)&&T(p)===mine)for(const e of R.log)for(const [x,y,sure] of linksOf(e.map((x,j)=>j?same(k,x):x)))if(x===id||y===id)word.set(x===id?y:x,!sure?0:x===id?-1:1);
+ unrank(k,[id]);
+ if(word.get(p)===1&&word.get(q)===-1)R.log.push([2,p,q]);
+ const L=R[t],at=a===t?L.indexOf(over)+1:b===t?L.indexOf(under):L.length;L.splice(at,0,id);
+ if(a===t)R.log.push([2,over,id]);if(b===t)R.log.push([2,id,under]);
+ R.at=new Date().toISOString();
+ // a sitting that's under way carries on, without what it had heard about id
+ const fix=s=>{
+  if(!s)return null;s={...s,prev:fix(s.prev)};if(s.k!==k)return s;
+  if(s.mode!=='settle'){s.ids=s.ids.filter(x=>same(k,x)!==id);if(!s.ids.length)return s.prev}
+  s.ev=s.ev.map(e=>{if(e[0]==='t'||e[0]==='x')return same(k,e[1])===id?null:e;if(e[0]!=='a')return e;const a=without(e.slice(1),x=>same(k,x)===id);return a&&['a',...a]}).filter(Boolean);
+  return s;
+ };
+ ses=fix(ses);rk.tapped=[];placeAll();return t;
+}
+const moves={past:[],hide:0,drag:null};
+// what's shown, in order, that has a place in the ranking
+const shownPlaces=()=>{const k=kindOf();return view().filter(x=>RI[k].has(x.i)).map(x=>x.i)};
+const copy=x=>JSON.parse(JSON.stringify(x));
+// to: the place typed or dropped on, counted in what's shown. Moving up it lands right above the one that was there, moving down right below it.
+// key: moved from the keyboard, so the cursor goes with it
+function moveTo(id,to,key){
+ if(moves.busy)return;moves.busy=true;try{moveNow(id,to,key)}finally{moves.busy=false}
+}
+function moveNow(id,to,key){
+ const k=kindOf(),V=shownPlaces(),from=V.indexOf(id);to=Math.max(1,Math.min(V.length,Math.round(to)))-1;if(from<0||to===from){render(true);if(key)focusPlace(id);return}
+ const by=V[to],up=to<from,O=[...RI[k].keys()].filter(x=>x!==id),i=O.indexOf(by)+(up?0:1),was=RI[k].get(id).t;
+ moves.past.push({k,rank:copy(RK[k]),ses:copy(ses),id});if(moves.past.length>20)moves.past.shift();
+ const t=putBetween(k,id,O[i-1],O[i]);moves.at=RK[k].at;moves.ses=JSON.stringify(ses);saveRanks([k,'now']);render(true);
+ const no=RI[k].get(id).no,part=V.length<RI[k].size;
+ moveNote(item(k,id).n+' is number '+num(to+1)+(part?' here, and number '+num(no)+' in your whole ranking':'')+', '+RI[k].get(id).score.toFixed(1)+'.'+(t!==was?' It\'s now in '+TIER[t][0]+'.':''),true);if(key)focusPlace(id);
+ const e=placeOf(id);if(e)e.closest('.row').classList.add('landed');
+}
+const placeOf=id=>[...document.querySelectorAll('#list .pn')].find(x=>x.dataset.id===id);
+function focusPlace(id){const e=placeOf(id);if(e){e.focus({preventScroll:true});e.select()}else if(!$('moved').classList.contains('hide'))$('movedUndo').focus({preventScroll:true})}
+function moveNote(text,undo){
+ clearTimeout(moves.hide);$('moved').classList.toggle('hide',!text);$('movedText').textContent=text;$('movedUndo').classList.toggle('hide',!undo);
+ if(text)moves.hide=setTimeout(function gone(){if($('moved').matches(':hover,:focus-within'))moves.hide=setTimeout(gone,4000);else moveNote('')},12000);
+}
+// anything else that changes the ranking ends the undoing
+const canUndo=()=>{const m=moves.past.at(-1);return m&&RK[m.k].at===moves.at&&JSON.stringify(ses)===moves.ses?m:null};
+$('movedUndo').onclick=()=>{
+ const m=canUndo();if(!m){moves.past=[];moveNote('Your ranking has changed since, so this can\'t be undone.');return}
+ moves.past.pop();RK[m.k]=m.rank;ses=m.ses;rk.tapped=[];placeAll();RK[m.k].at=moves.at=new Date().toISOString();moves.ses=JSON.stringify(ses);saveRanks([m.k,'now']);render(true);
+ const r=RI[m.k].get(m.id);moveNote(item(m.k,m.id).n+' is back at number '+num(r.no)+'.',!!moves.past.length);
+};
+// typing over the number
+const placeInput=e=>e.target.matches('.pn')?e.target:null;
+$('list').addEventListener('change',e=>{const i=placeInput(e);if(!i||!i.isConnected)return;const n=parseInt(i.value.replace(/\D/g,''),10);if(n>0)moveTo(i.dataset.id,n);else i.value=i.defaultValue});
+$('list').addEventListener('focusin',e=>{const i=placeInput(e);if(i)i.select()});
+$('list').addEventListener('keydown',e=>{
+ const i=placeInput(e);if(!i)return;
+ if(e.key==='Enter'){e.preventDefault();const n=parseInt(i.value.replace(/\D/g,''),10);if(n>0&&n!==+i.defaultValue)moveTo(i.dataset.id,n,true);else{i.value=i.defaultValue;i.select()}}
+ else if(e.key==='Escape'){i.value=i.defaultValue;i.select()}
+ else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();moveTo(i.dataset.id,+i.defaultValue+(e.key==='ArrowUp'?-1:1),true)}
+});
+// dragging by the handle, with a mouse, a pen or a finger
+$('list').addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.grip');if(!g||e.button||moves.drag)return;e.preventDefault();
+ const row=g.closest('.row'),rows=[...$('list').querySelectorAll('.row')].filter(r=>r.querySelector('.pn')),from=rows.indexOf(row),top=r=>{const b=r.getBoundingClientRect();return b.top+scrollY+b.height/2},mid=rows.map(top),y0=e.clientY+scrollY;
+ const d=moves.drag={y:e.clientY,to:from};row.classList.add('held');document.body.classList.add('dragging');try{g.setPointerCapture(e.pointerId)}catch(x){}
+ const draw=()=>{
+  const y=d.y+scrollY,c=mid[from]+y-y0;row.style.transform='translateY('+(y-y0)+'px)';let to=from;
+  while(to>0&&c<mid[to-1])to--;while(to<rows.length-1&&c>mid[to+1])to++;
+  if(to!==d.to||!d.on){for(const r of rows)r.classList.remove('above','under');if(to!==from)rows[to].classList.add(to<from?'above':'under');d.to=to;d.on=true}
+ };
+ const roll=()=>{if(moves.drag!==d)return;const e=90,v=d.y<e?(d.y-e)/5:d.y>innerHeight-e?(d.y-innerHeight+e)/5:0;if(v){scrollBy(0,v);draw()}requestAnimationFrame(roll)};
+ const move=e=>{d.y=e.clientY;draw()},end=drop=>{
+  moves.drag=null;removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);removeEventListener('keydown',esc,true);
+  for(const r of rows)r.classList.remove('above','under');row.classList.remove('held');row.style.transform='';document.body.classList.remove('dragging');
+  if(drop&&d.to!==from)moveTo(row.querySelector('.pn').dataset.id,+rows[d.to].querySelector('.pn').defaultValue);
+ },up=()=>end(true),no=()=>end(false),esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}};
+ addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',no);addEventListener('keydown',esc,true);requestAnimationFrame(roll);
+});
 // ---------- three extras that share one panel: a chart as a picture, something to play next, and a friend's ranking ----------
 const fun={mode:'',chart:{n:5,titles:true,nums:true,sign:true,from:'',title:null},friend:null,skip:new Set(),pick:null,run:0};
 const FUN={chart:'Make a chart',pick:'Pick something for me',friend:'Compare with a friend'};
@@ -1491,13 +1588,23 @@ function chartName(k,best){
  if(else_&&filters)return filters[0].toUpperCase()+filters.slice(1);
  return best?one?'My best '+(ty?ty+' ':'')+'of '+one:'My top '+(ty||'albums'):one?(ty?ty[0].toUpperCase()+ty.slice(1)+' of ':'')+one:'My '+(ty||'library');
 }
+// why there's no ranking to use, in the words of the filters: "Nothing from 1997 is ranked yet."
+function unranked(k){
+ const w=[...state.when].sort(),ty=[...state.type],named=!state.q.trim()&&!state.from.size&&!state.score.size&&w.length<3&&!w.includes('none')&&ty.length<2&&ty[0]!=='none';
+ if(!filtered())return 'You haven\'t ranked any '+(k==='s'?'songs':'releases')+' yet.';if(!named)return 'Nothing in this list is ranked yet.';
+ const from=w.length?' from '+w.map(x=>x[0]==='d'?'the '+x.slice(1)+'s':x.slice(1)).join(' or '):'';
+ return ty.length&&k==='a'?'No '+small(TYPES[ty[0]])+from+' are ranked yet.':ty.length?'No songs'+from+' on '+small(TYPES[ty[0]])+' are ranked yet.':'Nothing'+from+' is ranked yet.';
+}
+// open the ranking on what the filters show
+function rankThese(){const k=kindOf(),v=view();if(k==='a'&&v.length&&!v.some(r=>!r.h&&!/^Single/.test(typeOf(r))))rk.singles=true;rankPanel(true);if(filtered()&&!ses){rk.pick='show';rankDraw()}}
 function chartDraw(){
  const c=fun.chart,{k,v,top}=chartList(),best=c.from?c.from==='top'&&top.length>0:top.length>0,L=best?top:v,b=$('funBody');
  if(!L.length){b.innerHTML='<p>There\'s nothing in the list below to put in a chart. Clear the filters and try again.</p>';return}
  if(c.title===null||c.auto===c.title)c.title=c.auto=chartName(k,best);
- const use=L.slice(0,c.n*c.n),chip=(name,val,txt,on)=>'<label class="chip"><input type="radio" name="'+name+'" value="'+val+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>',tick=(id,txt,on)=>'<label class="check"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>';
+ const use=L.slice(0,c.n*c.n),chip=(name,val,txt,on,off)=>'<label class="chip"><input type="radio" name="'+name+'" value="'+val+'"'+(on?' checked':'')+(off?' disabled aria-describedby="cWhy"':'')+'><span>'+txt+'</span></label>',tick=(id,txt,on)=>'<label class="check"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+txt+'</span></label>';
  b.innerHTML='<div class="chart"><div>'+
-  '<fieldset class="pick row2"><legend>Which ones?</legend>'+chip('cfrom','top',k==='s'?'My highest scores':'My highest scores',best)+chip('cfrom','list','The list below, in its order',!best)+'</fieldset>'+
+  '<fieldset class="pick row2" aria-describedby="cWhy"><legend>Which ones?</legend>'+chip('cfrom','top','My highest ranked',best,!top.length)+chip('cfrom','list','The list below, in its order',!best)+'</fieldset>'+
+  '<p class="why" id="cWhy">'+(!top.length?unranked(k)+' <button type="button" class="ln" data-fun-do="rank">Rank these</button>':top.length<c.n*c.n&&top.length<v.length?num(top.length)+' of these '+many(v.length,k==='s'?'song':'release')+(top.length===1?' is':' are')+' ranked. <button type="button" class="ln" data-fun-do="rank">Rank more</button>':'')+'</p>'+
   '<fieldset class="pick row2"><legend>How many?</legend>'+[3,4,5,6,10].map(n=>chip('cn',n,n+' by '+n,n===c.n)).join('')+'</fieldset>'+
   '<p class="pick"><label for="cTitle"><b>Title</b></label><br><input type="text" id="cTitle" maxlength="60" value="'+esc(c.title)+'"></p>'+
   '<div class="pick">'+tick('cTitles','List the names beside the covers',c.titles)+tick('cNums','Number the covers',c.nums)+tick('cSign','Add “Every Last Album” at the bottom',c.sign)+'</div>'+
@@ -1562,11 +1669,11 @@ function pickDraw(){
  const left=L.filter(x=>!fun.skip.has(x.i)).sort((a,b)=>txt(when(a)||'~',when(b)||'~'));
  let x=left.find(x=>x.i===fun.pick);
  if(!x){const old=left.slice(0,Math.max(10,Math.ceil(left.length/4)));x=old[Math.floor(Math.random()*old.length)];fun.pick=x?x.i:null}
- if(!x){b.innerHTML='<p>'+(L.length?'That\'s all of them for now.':filtered()?'Nothing in the list below is a '+what+' without a score. Try other filters.':'Every '+what+' you have has a score or a place in your ranking.')+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
+ if(!x){b.innerHTML='<p>'+(L.length?'That\'s all of them for now.':view().some(x=>!x.h&&(k==='s'?x.lk:x.s))?'Every '+what+(filtered()?' in the list below':' you have')+' is ranked already, and this only picks ones you haven\'t ranked.'+(filtered()?' Try other filters.':''):'This picks from your '+what+'s, and there are none '+(filtered()?'in the list below. Try other filters.':'in your library.'))+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
  const d=when(x),day=d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{year:'numeric',month:'long'}):'',u=noPage(x)?'https://open.spotify.com/search/'+encodeURIComponent(x.n+' '+x.a):'https://open.spotify.com/'+(k==='s'?'track/':'album/')+x.i;
  b.innerHTML='<div class="feel">'+cover(k,x)+'<div><p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='s'?x.an?', from '+esc(x.an):'':x.y>0?', '+x.y:'')+'</p><p>'+(day?'You '+(k==='s'?'liked':'saved')+' it in '+day+' and never ranked it.':'You never ranked it.')+'</p></div>'+
   '<div class="fb"><div class="acts">'+(demo?'':'<a class="btn solid" href="'+esc(u)+'" target="_blank" rel="noopener">Open in Spotify</a>')+'<button type="button" data-fun-do="place">Rank it</button><button type="button" data-fun-do="skip">Not now</button></div>'+
-  '<p class="small">From '+many(left.length,what)+(filtered()?' in the list below':'')+' without a score, mostly the ones you\'ve had longest.</p></div></div>';
+  '<p class="small">From '+many(left.length,what)+(filtered()?' in the list below':'')+' you haven\'t ranked, mostly the ones you\'ve had longest.</p></div></div>';
 }
 const when=x=>x.sa||x.ad||'';
 
@@ -1599,7 +1706,7 @@ function match(B){let same=0,n=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.le
 function friendDraw(){
  const b=$('funBody'),f=fun.friend,mine=['a','s'].map(k=>Object.values(k==='s'?S:A).filter(x=>scoreOf(k,x.i)).length);
  if(!f){
-  b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>Rank or score something first, and you can save a file with only that in it.</p>')+'</div>'+
+  b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>You haven\'t ranked anything yet. Once you have, you can save a file with only that in it.</p><div class="acts"><button type="button" class="solid" data-fun-do="rank">Rank something</button></div>')+'</div>'+
    '<div><h3>2. Open theirs</h3><p>They make one here too, from their own library, and send it to you.</p><div class="acts"><label class="btn solid" for="fFile">Choose their file</label><input type="file" id="fFile" class="vh" accept=".json,application/json"></div><p class="small">Their file is only read to compare. It isn\'t saved, and nothing in your library or scores changes.</p><p id="fNote" role="alert"></p></div></div>';return}
  const who=esc(f.name||'your friend'),Who=who[0]===who[0].toUpperCase()?who:who[0].toUpperCase()+who.slice(1);
  const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
@@ -1626,7 +1733,7 @@ function showFriend(f){funPanel('friend');fun.friend=f;friendDraw()}
 for(const b of document.querySelectorAll('[data-fun]'))b.onclick=()=>funPanel(fun.mode===b.dataset.fun?'':b.dataset.fun);
 $('funX').onclick=()=>{const b=document.querySelector('[data-fun="'+fun.mode+'"]');funPanel('');if(b)b.focus({preventScroll:true})};
 $('funBody').onclick=e=>{
- const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();
+ const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}
  if(w==='skip'){fun.skip.add(fun.pick);fun.pick=null;pickDraw();const n=$('funBody').querySelector('[data-fun-do]');if(n)$('funBody').querySelector('[data-fun-do=skip],[data-fun-do]').focus({preventScroll:true})}
  else if(w==='again'){fun.skip.clear();pickDraw()}
  else if(w==='place'){const id=fun.pick;funPanel('');rankOne(k,id)}
@@ -1681,50 +1788,58 @@ const typeOk=t=>!state.type.size||state.type.has(t.replace('?','')||'none');
 const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&!!r.s||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
 const low=x=>String(x||'').toLowerCase(),artist=x=>low(x).replace(/^the /,'');
 const coll=new Intl.Collator(undefined,{numeric:true}),az=coll.compare;
-const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>scoreOf('a',b.i)-scoreOf('a',a.i)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
+// ranked ones by place, then the ones that only have a score given by hand
+const byPlace=(k,a,b)=>{const p=RI[k].get(a.i),q=RI[k].get(b.i);return p&&q?p.no-q.no:p?-1:q?1:(SC[k][b.i]||0)-(SC[k][a.i]||0)};
+const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('a',a,b)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
 const tk=r=>({Album:0,EP:1,Compilation:2,Single:3,'Single?':3}[typeOf(r)]??4);
 const sd=s=>day(A[s.al]||{});
-const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>scoreOf('s',b.i)-scoreOf('s',a.i)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
+const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('s',a,b)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
 const FLIP={dateDesc:'dateAsc',long:'short',fast:'slow'};
 let filters='',has={plays:false,bpm:false},qT=0; // qT: a search still being typed
-function view(){
+const yearOf=x=>(state.tab==='s'?A[x.al]||{}:x).y;
+// everything the filters let through, apart from the dates, which the tabs count
+function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
- const v=Object.values(songs?S:A).filter(x=>{
+ return Object.values(songs?S:A).filter(x=>{
   const r=songs?A[x.al]||{}:x;
-  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs))return false;
-  if(!typeOk(typeOf(r))||!whenOk(r.y))return false;
+  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
   return !q||low(x.n+' '+x.a+' '+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
- const M=songs?SS:AS,k=songs?state.ssort:state.sort;
- return v.sort((M[k]||M.recent)[1]);
+}
+function view(L=undated()){
+ const songs=state.tab==='s',M=songs?SS:AS,k=songs?state.ssort:state.sort;
+ return L.filter(x=>whenOk(yearOf(x))).sort((M[k]||M.recent)[1]);
 }
 const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<button type="button" class="sc'+(v?' by':'')+'" data-k="'+k+'" data-rs="'+esc(id)+'"'+(v?' title="You gave this '+v+' out of 10 by hand. Press to rank it."':'')+' aria-label="Rank '+esc(name)+(v?', which you gave '+v+' by hand':'')+'">'+(v||'Rank')+'</button>'};
 const link=(u,n)=>demo?esc(n):'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';
 const tag=(t,title)=>'<span class="tag"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
 const vers=r=>(r.ids||[]).filter(x=>!x.startsWith('z:')).length;
-const relRow=(r,rk)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+sleeve(r)+
- '<div class="m"><div class="nm">'+(rk?'<span class="rk">'+rk+'.</span>':'')+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
+const placeCell=(id,name,no,of)=>'<div class="pc">'+(no?'<span class="grip" aria-hidden="true" title="Drag to move"></span><input class="pn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="6" data-id="'+esc(id)+'" value="'+no+'" aria-label="Place of '+esc(name)+', '+no+' of '+of+'. Type another number to move it">':'')+'</div>';
+const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve(r)+
+ '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
-const songRow=(s,rk)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'"><div class="m"><div class="nm">'+(rk?'<span class="rk">'+rk+'.</span>':'')+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+esc(s.an)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+esc(s.an)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
-function headings(songs){
+function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
  $('head').className='head '+(songs?'song'+(has.bpm?' bpm':''):'rel'+(has.plays?' plays':''));
- $('head').innerHTML=songs?'<span>'+b('name','Song')+b('artist','Artist')+'</span>'+b('album','Release')+b('dateDesc','Released')+b('long','Length')+(has.bpm?b('fast','BPM'):'')+b('score','Score')
-  :'<span></span><span>'+b('name','Release')+b('artist','Artist')+'</span>'+b('dateDesc','Released')+b('type','Type')+b('mine','Your songs')+(has.plays?b('plays','Plays'):'')+b('score','Score');
+ $('head').innerHTML=(placing?'<span>Place</span>':'')+(songs?'<span>'+b('name','Song')+b('artist','Artist')+'</span>'+b('album','Release')+b('dateDesc','Released')+b('long','Length')+(has.bpm?b('fast','BPM'):'')+b('score','Score')
+  :'<span></span><span>'+b('name','Release')+b('artist','Artist')+'</span>'+b('dateDesc','Released')+b('type','Type')+b('mine','Your songs')+(has.plays?b('plays','Plays'):'')+b('score','Score'));
 }
-// decade dividers count releases, whatever else is filtered
-function bins(){
- const yc={};let none=0;const R=Object.values(A);
- for(const r of R)r.y>0?yc[r.y]=(yc[r.y]||0)+1:none++;
- const dc={};for(const y in yc){const d=decade(y);dc[d]=(dc[d]||0)+yc[y]}
+// Decade and year tabs. Each number is what the list would show with only that tab picked and every other filter as it is.
+// Which tabs there are doesn't depend on the filters, so the row stays put.
+function bins(L){
+ const yc={},there={};let none=0,undatedAny=false;
+ for(const x of Object.values(state.tab==='s'?S:A)){const y=yearOf(x);y>0?there[y]=1:undatedAny=true}
+ for(const x of L){const y=yearOf(x);y>0?yc[y]=(yc[y]||0)+1:none++}
+ const dc={},decades=[...new Set(Object.keys(there).map(decade))].sort((a,b)=>b-a);for(const y in yc)dc[decade(y)]=(dc[decade(y)]||0)+yc[y];
  const w=state.when,open=new Set([...w].map(x=>x==='none'?x:'d'+decade(x.slice(1))));
- const b=(v,n,c)=>'<button type="button" data-w="'+v+'" aria-pressed="'+(v?open.has(v):!w.size)+'"><b>'+n+'</b><small>'+num(c)+'</small></button>';
+ const b=(v,n,c)=>'<button type="button" data-w="'+v+'" aria-pressed="'+(v?open.has(v):!w.size)+'"'+(c?'':' class="zero"')+'><b>'+n+'</b><small>'+num(c)+'</small></button>';
  const left=$('bin').scrollLeft;
- $('bin').innerHTML=b('','All',R.length)+Object.keys(dc).sort((a,b)=>b-a).map(d=>b('d'+d,d+'s',dc[d])).join('')+(none?b('none','No date',none):'');
+ $('bin').innerHTML=b('','All',L.length)+decades.map(d=>b('d'+d,d+'s',dc[d]||0)).join('')+(undatedAny?b('none','No date',none):'');
  $('bin').scrollLeft=left;
- const ys=Object.keys(yc).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
- $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'">'+y+' <small>'+num(yc[y])+'</small></button>').join('');
+ const ys=Object.keys(there).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
+ $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'"'+(yc[y]?'':' class="zero"')+'>'+y+' <small>'+num(yc[y]||0)+'</small></button>').join('');
 }
 const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
@@ -1747,7 +1862,7 @@ function render(quiet){
  placeAll();
  const songs=state.tab==='s',R=Object.values(A),T=Object.values(S);
  has={plays:R.some(r=>r.p),bpm:T.some(s=>s.b)};
- wall();bins();lookBar();
+ const L=undated();wall();bins(L);lookBar();
  const fs=['when','type','from','score'],all1=fs.flatMap(f=>picked(f).map(v=>[f,v])),busy=all1.length>0||!!state.q.trim();
  const some=(f,unit)=>{const p=picked(f);return p.length>2?p.length+' '+unit:p.map(v=>f==='from'&&v[0]==='l'&&v[1]===':'?word(f,v):small(word(f,v))).join(' + ')};
  filters=[some('when',[...state.when].every(v=>v[0]==='d')?'decades':[...state.when].every(v=>v[0]==='y')?'years':'dates'),some('type','types'),some('from','sources'),some('score',''),state.q.trim()&&'“'+state.q.trim().slice(0,24)+'”'].filter(Boolean).join(' / ');$('tape').textContent=filters||'all '+num(songs?T.length:R.length)+(songs?' songs':' of them');const tl=$('tape').textContent.length;$('tape').className='tape'+(tl>44?' longer':tl>24?' long':'');
@@ -1757,13 +1872,13 @@ function render(quiet){
  $('tabA').setAttribute('aria-pressed',!songs);$('tabS').setAttribute('aria-pressed',songs);
  menus();songs?opts($('sort'),SS,state.ssort,has.bpm?[]:['fast','slow']):opts($('sort'),AS,state.sort,has.plays?[]:['plays']);
 if($('q').value!==state.q&&!qT)$('q').value=state.q;
- headings(songs);
- const v=view(),all=songs?T.length:R.length,rank=(songs?state.ssort:state.sort)==='score',what=songs?'song':'release';
+ const v=view(L),all=songs?T.length:R.length,rank=(songs?state.ssort:state.sort)==='score',what=songs?'song':'release';
  $('count').textContent=v.length===all?many(all,what):num(v.length)+' of '+many(all,what);
  $('reset').classList.toggle('hide',!busy);
- let no=0;
+ let no=0;const k0=songs?'s':'a',of=rank?v.filter(x=>RI[k0].has(x.i)).length:0;headings(songs,of>0);$('list').classList.toggle('placing',of>0);$('head').classList.toggle('placing',of>0);
+ $('moveHint').innerHTML=!rank||!v.length||of===1?'':!of?unranked(k0)+' <button type="button" class="ln" id="rankThese">Rank these</button>':of<RI[k0].size?'Type a new number or drag to move something. The numbers count only what\'s shown here.':'Type a new number or drag to move something.';if(!rank)moveNote('');
  $('ddOut').classList.toggle('hide',!v.length);if(!quiet)$('outNote').textContent='';
- $('list').innerHTML=v.slice(0,state.shown).map(x=>(songs?songRow:relRow)(x,rank&&scoreOf(songs?'s':'a',x.i)?++no:0)).join('')||'<li class="empty">'+(all?'Nothing matches those filters.':'Nothing here yet.')+'</li>';
+ $('list').innerHTML=v.slice(0,state.shown).map(x=>(songs?songRow:relRow)(x,of?placeCell(x.i,x.n,RI[k0].has(x.i)?++no:0,of):'')).join('')||'<li class="empty">'+(all?'Nothing matches those filters.':'Nothing here yet.')+'</li>';
  const more=v.length-state.shown;$('more').classList.toggle('hide',more<=0);$('more').textContent='Show '+num(Math.min(PAGE,more))+' more';
 }
 const set=o=>{say('');Object.assign(state,o,{shown:PAGE});render()};
@@ -1801,6 +1916,7 @@ $('ddOut').onclick=async e=>{
 };
 $('picks').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=[...$('picks').children].indexOf(b);flip(b.dataset.f,b.dataset.v,false);($('picks').children[n]||$('picks').lastElementChild||$('q')).focus({preventScroll:true})};
 $('reset').onclick=()=>{clearTimeout(qT);qT=0;set({q:'',...none()});$('q').focus({preventScroll:true})};
+$('moveHint').onclick=e=>{if(e.target.id==='rankThese')rankThese()};
 $('head').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,f=state.tab==='s'?'ssort':'sort';set({[f]:state[f]===k&&FLIP[k]?FLIP[k]:k});$('head').querySelector('[data-s="'+k+'"]').focus()};
 // a decade tab adds or removes the whole decade; picking years inside it narrows it to those years
 $('bin').onclick=e=>{

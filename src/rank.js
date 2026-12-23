@@ -73,8 +73,10 @@ function rough(k){
  const P=new Set();for(const a of RK[k].log)for(const [p,q] of linksOf(a.map((x,i)=>i?same(k,x):x))){P.add(p+' '+q);P.add(q+' '+p)}
  let c=0;for(const t of TK){const L=RK[k][t].filter(x=>item(k,x));for(let i=1;i<L.length;i++)if(!P.has(L[i-1]+' '+L[i]))c++}return c;
 }
+// an answer with some items taken out, or null when that leaves nothing. "Too close to call" only stays when somebody said it.
+function without(a,gone){const n=a[0],L=a.slice(1),M=L.filter(x=>!gone(x)),m=L.slice(0,n).filter(x=>!gone(x)).length;return M.length===L.length?a:M.length<2||n>0&&!m?null:[m,...M]}
 // take items out of the ranking, with what was said about them
-function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>{const L=a.slice(1);return [L.slice(0,a[0]).filter(x=>!X.has(same(k,x))).length,...L.filter(x=>!X.has(same(k,x)))]}).filter(a=>a.length>2&&(a[0]>0||a.length===3))}
+function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>without(a,x=>X.has(same(k,x)))).filter(Boolean)}
 
 // ---------- the ranking view: a window of its own over the page ----------
 const rk={open:false,tapped:[],now:null,pick:null,q:'',last:0,ahead:[]};
