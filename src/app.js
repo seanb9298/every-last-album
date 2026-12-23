@@ -67,6 +67,7 @@ async function load(){
   F=await readAll('finds');
   const [ranks,now]=await readRanks();if(demo){realRK=ranks;realSes=now}else{RK=ranks;ses=now}
   const sc=await readScores();if(demo)realSC=sc;else SC=sc;
+  if(d&&d.rows&&meta.fold!==2){foldDupes();joined_.of=null;countSongs();keepCodes(S);meta.fold=2;await saveLib()} // saved by an earlier version, which joined fewer
   return !!(d&&d.rows);
  }catch(e){console.warn(e);kept='none';return false}
 }
@@ -123,6 +124,7 @@ function absorb(k,r){
  if(!(k.y>0)&&r.y>0)k.y=r.y;
  if(r.mt>(k.mt||0))k.mt=r.mt;
  if(r.pn)k.pn=[...new Set([...(k.pn||[]),...r.pn])];
+ if(r.u)k.u=[...new Set([...(k.u||[]),...r.u])];
  if(r.ad&&(!k.ad||r.ad<k.ad))k.ad=r.ad;
  if(r.rd&&(!k.rd||(!exact(k.rd)&&exact(r.rd))||(exact(k.rd)===exact(r.rd)&&r.rd<k.rd))){k.rd=r.rd;k.y=+r.rd.slice(0,4)}
  k.ids=[...new Set([...(k.ids||[k.i]),...(r.ids||[r.i])])];k.g=false;
@@ -132,29 +134,37 @@ function absorb(k,r){
 function applyAlias(rows,songs,back){
  for(const id of Object.keys(rows)){const to=ALIAS[id];if(!to)continue;const r=rows[id];delete rows[id];
   if(rows[to]){absorb(rows[to],r);continue}
-  const o=A[to]||{};rows[to]={...r,i:to,ids:o.ids||back[to],k:r.k||o.k,at:r.at||o.at,mt:Math.max(r.mt||0,o.mt||0)||undefined};
+  const o=A[to]||{};rows[to]={...r,i:to,ids:o.ids||back[to],k:r.k||o.k,at:r.at||o.at,u:r.u||o.u,mt:Math.max(r.mt||0,o.mt||0)||undefined};
  }
  for(const s of Object.values(songs))if(ALIAS[s.al])s.al=ALIAS[s.al];
 }
 const mineN=r=>(r.c||0)+(r.q||0);
+// track titles compare without "(feat. X)", which one listing often adds and another doesn't
+const noFeat=t=>plain(String(t||'').replace(/(\S)\s*[([](feat|ft|featuring|with)\b[^)\]]*[)\]]/gi,'$1').replace(/(\S)\s+(feat|ft)\.\s.*$/i,'$1'));
+const shareCode=(a,b)=>!!(a.u&&b.u&&a.u.some(x=>b.u.includes(x)));
 function foldDupes(){
  const G={},pos={};
- for(const r of Object.values(A))if(!noPage(r)){const k=mainKey(r.n,r.a);(G[k]=G[k]||[]).push(r)}
+ for(const r of Object.values(A))if(!noPage(r)){const k=noFeat(r.n)+'|'+mainArtist(r.a);(G[k]=G[k]||[]).push(r)}
  const groups=Object.values(G).filter(g=>g.length>1);
  for(const g of groups)for(const r of g)pos[r.i]=new Map();
- for(const t of Object.values(S))if(t.tn%1000&&pos[t.al])pos[t.al].set(t.tn,plain(t.n));
+ for(const t of Object.values(S))if(t.tn%1000&&pos[t.al])pos[t.al].set(t.tn,{t:noFeat(t.n),c:t.ic});
  const same=(a,b)=>{
-  const kind=r=>fileType(r)||(r.g?'Single':''),ta=kind(a),tb=kind(b); // never Deezer's word here, so a lookup can't change what counts as a duplicate
+  if(!(a.y>0&&b.y>0)||Math.abs(a.y-b.y)>1)return false;
+  if(shareCode(a,b))return true; // the same barcode
+  const kind=r=>fileType(r)||(r.g?'Single':''),ta=kind(a),tb=kind(b); // never a looked-up type here, so a lookup can't change what counts as a duplicate
   if(ta&&tb&&ta!==tb)return false;
   if(a.k&&b.k&&a.k!==b.k)return false;
   if((a.k&&b.mt>a.k)||(b.k&&a.mt>b.k))return false; // more tracks than the other one has
-  if(!(a.y>0&&b.y>0)||Math.abs(a.y-b.y)>1)return false;
-  let shared=false;const at=new Map([...pos[b.i]].map(([n,t])=>[t,n]));
-  for(const [n,t] of pos[a.i]){
-   if(pos[b.i].has(n)){if(pos[b.i].get(n)!==t)return false;if(n%1000>1)shared=true} // one place, two songs: different editions
-   else if(at.has(t))return false; // one song, two places
+  let shared=false,alike=0,off=0,coded=true;const at=new Map([...pos[b.i]].map(([n,x])=>[x.t,n])),day=exact(a.rd)&&a.rd===b.rd;
+  for(const [n,x] of pos[a.i]){
+   const y=pos[b.i].get(n);
+   if(y){const one=!!x.c&&x.c===y.c;if(!one)coded=false;if(one||x.t===y.t)alike++;else off++;if(n%1000>1)shared=true} // the same recording code outranks how a title is spelled
+   else if(at.has(x.t))return false; // one song, two places
   }
-  return (exact(a.rd)&&a.rd===b.rd)||shared||!!(a.k&&b.k); // same day, a later track in common, or equal track counts
+  // one place, two songs: different editions. A stray spelling is let through when the day, the track count and nearly everything else agree
+  if(off&&!(day&&a.k&&a.k===b.k&&alike>=8*off))return false;
+  if(plain(a.n)!==plain(b.n)&&!(day&&alike&&coded))return false;
+  return day||shared||!!(a.k&&b.k); // same day, a later track in common, or equal track counts
  };
  const moved={};
  for(const g of groups){
@@ -163,7 +173,7 @@ function foldDupes(){
   for(const r of g){
    const k=keep.find(k=>same(k,r));
    if(!k){keep.push(r);continue}
-   for(const [n,t] of pos[r.i])pos[k.i].set(n,t);
+   for(const [n,x] of pos[r.i])pos[k.i].set(n,x);
    absorb(k,r);moved[r.i]=k.i;delete A[r.i];
   }
  }
@@ -172,6 +182,55 @@ function foldDupes(){
  // an album added by hand that a file now includes: the file's row takes over, with the score
  for(const z of Object.values(A))if(z.i.startsWith('z:')){const k=twin(z);if(k){absorb(k,z);delete A[z.i]}}
  mapAlias();
+}
+
+// ---------- the same song on several releases ----------
+// S keeps every copy as the files gave it. tunes() joins the copies of one recording: the same recording code (ISRC), or, where a file gave
+// no code, the same title at the same place of one release. The lists, the ranking and the counts use the joined ones.
+let joined_={of:null,SG:{},SAL:{}};
+function joinSongs(S,A,codes={}){
+ const G=new Map(),code=new Map(),spot=new Map(),SG={},SAL={},add=(g,s)=>G.has(g)?G.get(g).push(s):G.set(g,[s]);
+ const place=s=>s.tn%1000&&s.al?s.al+'|'+s.tn+'|'+noFeat(s.n):'',late=[];
+ for(const s of Object.values(S)){
+  if(!s.ic){late.push(s);continue}
+  let g='c'+s.ic;const f=G.get(g);if(f&&mainArtist(f[0].a)!==mainArtist(s.a)&&noFeat(f[0].n)!==noFeat(s.n))g='i'+s.i; // a code that was given to two songs by mistake
+  add(g,s);const p=place(s);if(p&&!spot.has(p))spot.set(p,g);
+ }
+ for(const s of late){const p=place(s),g=p&&spot.get(p)||'i'+s.i;if(p&&!spot.has(p))spot.set(p,g);add(g,s)}
+ for(const [g,L] of G){
+  let x=L[0];
+  if(L.length>1){
+   const rank=s=>{const r=A[s.al]||{};return [r.s?0:1,fileType(r)==='Compilation'?1:0,s.lk?0:1,r.rd||'~',s.i]},R=new Map(L.map(s=>[s,rank(s)]));
+   L.sort((a,b)=>{const p=R.get(a),q=R.get(b);for(let i=0;i<5;i++)if(p[i]!==q[i])return p[i]<q[i]?-1:1;return 0});
+   const b=L[0],pn=[...new Set(L.flatMap(s=>s.pn||[]))];
+   x={...b,ids:L.map(s=>s.i),als:[...new Set(L.map(s=>s.al).filter(Boolean))],lk:L.some(s=>s.lk)?1:undefined,o:Math.min(...L.map(s=>s.o??1e9)),b:b.b||(L.find(s=>s.b)||{}).b||0,pn:pn.length?pn:undefined,q:pn.length,ad:L.reduce((d,s)=>first(d,s.ad),undefined)};
+   for(const s of L)SAL[s.i]=x.i;
+  }
+  SG[x.i]=x;if(g[0]==='c')code.set(g.slice(1),x.i);
+ }
+ for(const id in codes)if(!S[id]&&code.has(codes[id]))SAL[id]=code.get(codes[id]); // a copy that has left, while another is still here
+ return {SG,SAL};
+}
+function joinNow(){
+ if(joined_.of===S)return joined_;
+ joined_={of:S,...joinSongs(S,A,meta.codes)};
+ // scores given by hand go with the joined song
+ const ch=[];for(const id of Object.keys(SC.s)){const to=joined_.SAL[id];if(!to||to===id)continue;const v=SC.s[id];delete SC.s[id];ch.push(['s',id,0]);if(!SC.s[to]){SC.s[to]=v;ch.push(['s',to,v])}}
+ if(ch.length&&!demo)putScores(ch);
+ return joined_;
+}
+const tunes=()=>joinNow().SG,tuneId=id=>joinNow().SAL[id]||id;
+// how many of the visitor's songs each release has, counting a song that sits in it twice once
+function countSongs(){
+ const n={};
+ for(const s of Object.values(S)){if(!A[s.al])continue;const c=n[s.al]=n[s.al]||{l:new Set(),q:new Set()},id=tuneId(s.i);if(s.lk)c.l.add(id);for(const p of s.pn||[])c.q.add(id+' '+p)}
+ for(const r of Object.values(A)){const c=n[r.i];r.c=c?c.l.size:0;r.q=c?c.q.size:0}
+}
+// codes of songs that have a place, a score or a twin, for when one copy leaves and another stays
+function keepCodes(old){
+ const codes={...meta.codes},SL=joinNow().SAL,want=new Set([...Object.keys(SC.s),...TK.flatMap(t=>RK.s[t]),...Object.keys(SL)]);
+ for(const id of want){const c=(S[id]||old[id]||{}).ic;if(c)codes[id]=c}
+ meta.codes=codes;
 }
 
 // ---------- reading files ----------
@@ -223,6 +282,7 @@ async function unzip(file){
  }catch(x){throw x instanceof Error&&x.message.startsWith(file.name+' is')||x instanceof Error&&x.message.startsWith('This browser')?x:bad()}
  return out;
 }
+const isrc=x=>{const c=String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(c)?c:undefined},upc=x=>{const c=String(x||'').replace(/\D/g,'').replace(/^0+/,'');return c.length>7&&c.length<15?c:undefined};
 const uid=(u,kind)=>(String(u||'').match(new RegExp('^spotify:'+kind+':([A-Za-z0-9]+)$'))||[])[1];
 const names=x=>String(x||'').replace(/\\,/g,',');
 const listName=n=>n.replace(/\.csv$/i,'').replace(/ ?\(\d+\)$/,'').replace(/_+/g,' ').trim().replace(/^./u,c=>c.toUpperCase())||'Playlist';
@@ -283,10 +343,10 @@ const loose=s=>String(s||'').toLowerCase().replace(/\s*[-–(\[].*(version|remas
 const guess=()=>{for(const r of Object.values(A))r.g=!r.k&&r.c===1&&!r.q&&!r.s&&loose(r.n)===loose(r.t)};
 // part: which parts these files speak for: liked and saved (true or false), lists (a Set of playlist names). Everything else stays as it is.
 function build(likedF,savedF,lists,part){
- const NA={},NS={},BACK={},was=ALIAS;for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
+ const S0=S,NA={},NS={},BACK={},was=ALIAS;for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
  const album=(id,t)=>{
   const o=A[id]||{};
-  const r=NA[id]||(NA[id]={i:id,n:names(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l});
+  const r=NA[id]||(NA[id]={i:id,n:names(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l,u:o.u});
   const d=t['Album Release Date'];if(/^\d{4}/.test(d||'')&&+d.slice(0,4)>1800){r.rd=d.slice(0,10);r.y=+d.slice(0,4)}
   const im=(String(t['Album Image URL']||'').match(/^https:\/\/i\.scdn\.co\/image\/(\w+)$/)||[])[1];if(im)r.im=im;
   const n=Number(t['Track Number'])||0;if(n>(r.mt||0))r.mt=n; // highest track number seen
@@ -296,6 +356,7 @@ function build(likedF,savedF,lists,part){
  const track=(t,idx,list)=>{
   const tid=uid(t['Track URI'],'track'),aid=uid(t['Album URI'],'album');if(!tid)return;
   const o=S[tid]||{},s=NS[tid]||(NS[tid]={i:tid,n:t['Track Name']||o.n||'',a:names(t['Artist Name(s)'])||o.a||'',al:aid||'',an:names(t['Album Name']),d:Math.round(Number(t['Track Duration (ms)']||0)/1000)||o.d||0,b:Math.round(Number(t.Tempo||0))||o.b||0,o:1e9,q:0,tn:(Number(t['Disc Number'])||1)*1000+(Number(t['Track Number'])||0)});
+  s.ic=isrc(t.ISRC)||s.ic||o.ic;
   if(list==null){s.lk=1;if(s.o===1e9)s.o=idx}else{s.pn=s.pn||[];if(!s.pn.includes(list))s.pn.push(list)}
   s.ad=first(s.ad,addedAt(t));if(aid)album(aid,t);
  };
@@ -303,7 +364,7 @@ function build(likedF,savedF,lists,part){
  for(const L of lists)L.rows.forEach((t,j)=>track(t,j+1,L.name));
  if(savedF)for(const t of savedF.rows){
   const id=uid(t['Album URI'],'album');if(!id)continue;
-  const r=album(id,t);r.s=true;r.at=String(t['Album Type']||'').toLowerCase()||r.at;r.k=Number(t['Total Tracks'])||r.k;r.sa=first(r.sa,addedAt(t));
+  const r=album(id,t);r.s=true;r.at=String(t['Album Type']||'').toLowerCase()||r.at;r.k=Number(t['Total Tracks'])||r.k;const c=upc(t.UPC);if(c&&!(r.u||[]).includes(c))r.u=[...(r.u||[]),c];r.sa=first(r.sa,addedAt(t));
  }
  applyAlias(NA,NS,BACK);
  // what these files don't speak for stays, and so does whatever was added by hand
@@ -329,7 +390,7 @@ function build(likedF,savedF,lists,part){
  A=NA;S=NS;guess();foldDupes();
  // remember which listings were merged even after they leave, so a score is still there when they come back
  const here=new Set(Object.values(A).flatMap(r=>r.ids||[r.i])),gone={};for(const id in was)if(!here.has(id))gone[id]=was[id];
- meta.gone=gone;mapAlias();meta.lists=listNames().size;
+ meta.gone=gone;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
 }
 const first=(a,b)=>!a?b:!b?a:a<b?a:b;
 const listNames=()=>new Set(Object.values(S).flatMap(s=>s.pn||[]));
@@ -345,7 +406,7 @@ function addScores(rows){
  for(const t of rows){
   const v=Number(t.Score),al=uid(t.ID,'album'),tr=uid(t.ID,'track'),h=/^h:/.test(t.ID)?t.ID:'';
   if(!(Number.isInteger(v)&&v>=1&&v<=10)||!(al||tr||h))continue;
-  const k=tr?'s':'a',id=tr||h||ALIAS[al]||al;to[k][id]=v;ch.push([k,id,v]);
+  const k=tr?'s':'a',id=tr?demo?tr:tuneId(tr):h||ALIAS[al]||al;to[k][id]=v;ch.push([k,id,v]);
  }
  return ch;
 }
@@ -488,12 +549,12 @@ function saveBackup(){
 }
 // A backup is a file like any other, so nothing in it is trusted: only known fields of the right kind get through.
 const ID=/^[A-Za-z0-9]{1,40}$/,RID=x=>typeof x==='string'&&(ID.test(x)||/^z:\d{1,15}$/.test(x)||/^h:[^]{1,800}$/.test(x));
-const KIND={s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
+const KIND={ic:x=>isrc(x),u:x=>{const L=(Array.isArray(x)?x:[]).map(upc).filter(Boolean).slice(0,20);return L.length?L:undefined},s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
  d:x=>/^\d{4}(-\d\d){0,2}$/.test(x)?x:undefined,t:x=>['Album','EP','Single','Compilation'].includes(x)?x:undefined,at:x=>['album','single','compilation'].includes(x)?x:undefined,
  im:x=>/^\w{1,80}$/.test(x)||/^dz:[0-9a-f]{32}$/.test(x)?x:undefined,l:x=>Array.isArray(x)&&x.length?x.filter(y=>typeof y==='string').slice(0,2000).map(y=>y.slice(0,600)):undefined,
  when:x=>typeof x==='string'&&x.length<40&&!isNaN(new Date(x))?x:undefined};
-const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',im:'im',pn:'l'};
-const SONG={n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l'};
+const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',u:'u',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',im:'im',pn:'l'};
+const SONG={n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l',ic:'ic'};
 const FIND={t:'t',k:'n',d:'d'};
 const pickOut=(x,M)=>{const r={};for(const f in M){const v=Object.hasOwn(x,f)?KIND[M[f]](x[f]):undefined;if(v!==undefined)r[f]=v}return r};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -527,18 +588,19 @@ function readBackup(j){
  b.meta.at={};for(const f of ['liked','saved','hist']){const w=KIND.when(at[f]);if(w)b.meta.at[f]=w}
  b.meta.at.lists=(Array.isArray(at.lists)?at.lists:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&KIND.when(x[1])).map(x=>[x[0].slice(0,600),x[1]]);
  b.meta.gone={};if(isObj(m.gone))for(const [id,to] of Object.entries(m.gone))if(RID(id)&&RID(to))b.meta.gone[id]=to;
+ b.meta.codes={};if(isObj(m.codes))for(const [id,c] of Object.entries(m.codes))if(ID.test(id)&&isrc(c))b.meta.codes[id]=isrc(c);
  b.meta.off=KIND.l(m.off)||[];b.meta.lists=new Set(Object.values(b.S).flatMap(s=>s.pn||[])).size;
  return b;
 }
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
 function reviewBackup(b,rest){
  const R=Object.values(b.A),day=b.made?new Date(b.made).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'',here=demo?realSC:SC;
- const has=[many(R.length,'release'),many(Object.keys(b.S).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
+ const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
  let clash=0;for(const k of ['a','s'])for(const id in b.SC[k])if(here[k][id]&&here[k][id]!==b.SC[k][id])clash++;
  const newer=!demo&&b.made&&[meta.updated,meta.changed,RK.a.at,RK.s.at].some(x=>x&&x>b.made);
  review('<h3>'+(day?'Your backup from '+day:'Your backup')+'</h3><ul>'+has.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
   (b.lost?'<p class="warn"><b>Check this first.</b> '+many(b.lost,'entry','entries')+' in this file couldn\'t be read and would be left out.</p>':'')+
-  (demo?'':'<p>This replaces the library you have here now ('+many(Object.values(A).length,'release')+', '+many(Object.values(S).length,'song')+').</p>'+(newer?'<p class="warn"><b>Check this first.</b> The library here has changed since this backup was made.</p>':''))+
+  (demo?'':'<p>This replaces the library you have here now ('+many(Object.values(A).length,'release')+', '+many(Object.values(tunes()).length,'song')+').</p>'+(newer?'<p class="warn"><b>Check this first.</b> The library here has changed since this backup was made.</p>':''))+
   (scoreCount(here)?'<p>Scores you only have here stay.'+(clash?' '+many(clash,'score is','scores are')+' different in the backup, and the backup\'s will be used.':'')+'</p>':'')+
   (ranked(b.RK)&&!demo&&ranked(RK)?'<label class="check"><input type="checkbox" id="useRank" checked><span>Use the ranking in the backup ('+num(ranked(b.RK))+') in place of the one here ('+num(ranked(RK))+')</span></label>':'')+
   (rest.length?'<p class="small">Not used: '+esc(rest.join(', '))+'. Add '+(rest.length===1?'it':'them')+' after this.</p>':'')+
@@ -546,8 +608,8 @@ function reviewBackup(b,rest){
 }
 async function commitBackup(b){
  const swap=!$('useRank')||$('useRank').checked;look.stop=true;leaveDemo();if(ranked(b.RK)&&(swap||!ranked(RK))||b.ses&&!ranked(RK)&&!ses){RK=b.RK;ses=b.ses;rk.going=false;rk.done=null}
- const here=SC;A=b.A;S=b.S;meta=b.meta;mapAlias();F={...F,...b.F};
- const mine={a:{},s:{...here.s,...b.SC.s}};for(const L of [here.a,b.SC.a])for(const id in L)mine.a[ALIAS[id]||id]=L[id];SC=mine;
+ const here=SC;A=b.A;S=b.S;meta=b.meta;mapAlias();foldDupes();countSongs();F={...F,...b.F};
+ const mine={a:{},s:{...here.s,...b.SC.s}};for(const L of [here.a,b.SC.a])for(const id in L)mine.a[ALIAS[id]||id]=L[id];SC=mine;joined_.of=null;joinNow();keepCodes(S);meta.fold=2;
  try{
   await tx(['lib','scores','finds','ranks'],'readwrite',t=>{
    const q=t.objectStore('ranks');q.put(RK.a,'a');q.put(RK.s,'s');ses?q.put(ses,'now'):q.delete('now');
@@ -770,7 +832,7 @@ const decade=y=>Math.floor(y/10)*10;
 const whenOk=y=>{const w=state.when;return !w.size||(y>0?w.has('y'+y)||w.has('d'+decade(y)):w.has('none'))};
 const typeOk=t=>!state.type.size||state.type.has(t.replace('?','')||'none');
 // from: 'liked', 'saved', 'lists' = any playlist, 'l:name' = one playlist
-const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&!!r.s||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
+const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&(!!r.s||!!x.als&&x.als.some(i=>A[i]&&A[i].s))||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
 const low=x=>String(x||'').toLowerCase(),artist=x=>low(x).replace(/^the /,'');
 const coll=new Intl.Collator(undefined,{numeric:true}),az=coll.compare;
 // ranked ones by place, then the ones that only have a score given by hand
@@ -785,10 +847,10 @@ const yearOf=x=>(state.tab==='s'?A[x.al]||{}:x).y;
 // everything the filters let through, apart from the dates, which the tabs count
 function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
- return Object.values(songs?S:A).filter(x=>{
+ return Object.values(songs?tunes():A).filter(x=>{
   const r=songs?A[x.al]||{}:x;
   if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
-  return !q||low(x.n+' '+x.a+' '+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
+  return !q||low(x.n+' '+x.a+' '+(x.als?alsoOn(x).map(r=>r.n).join(' ')+' ':'')+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
 }
 function view(L=undated()){
@@ -803,7 +865,10 @@ const placeCell=(id,name,no,of)=>'<div class="pc">'+(no?'<span class="grip" aria
 const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve(r)+
  '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
-const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+esc(s.an)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+// the other releases a joined song is on
+const alsoOn=s=>(s.als||[]).filter(i=>i!==s.al&&A[i]).map(i=>A[i]);
+const onRel=s=>{const r=A[s.al],L=alsoOn(s),to=r=>link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (r?to(r):esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
+const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
 function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
@@ -815,7 +880,7 @@ function headings(songs,placing){
 // Which tabs there are doesn't depend on the filters, so the row stays put.
 function bins(L){
  const yc={},there={};let none=0,undatedAny=false;
- for(const x of Object.values(state.tab==='s'?S:A)){const y=yearOf(x);y>0?there[y]=1:undatedAny=true}
+ for(const x of Object.values(state.tab==='s'?tunes():A)){const y=yearOf(x);y>0?there[y]=1:undatedAny=true}
  for(const x of L){const y=yearOf(x);y>0?yc[y]=(yc[y]||0)+1:none++}
  const dc={},decades=[...new Set(Object.keys(there).map(decade))].sort((a,b)=>b-a);for(const y in yc)dc[decade(y)]=(dc[decade(y)]||0)+yc[y];
  const w=state.when,open=new Set([...w].map(x=>x==='none'?x:'d'+decade(x.slice(1))));
@@ -832,7 +897,7 @@ const ORDER={when:(a,b)=>txt(b.slice(1),a.slice(1)),type:(a,b)=>Object.keys(TYPE
 const picked=f=>[...state[f]].sort(ORDER[f]);
 const small=t=>t==='EPs'?t:t[0].toLowerCase()+t.slice(1);
 function menus(){
- const lists=[...new Set(Object.values(state.tab==='s'?S:A).flatMap(x=>x.pn||[]))].sort(coll.compare);
+ const lists=[...new Set(Object.values(state.tab==='s'?tunes():A).flatMap(x=>x.pn||[]))].sort(coll.compare);
  const fill=(id,f,title,groups)=>{
   const n=state[f].size;$(id).querySelector('summary').textContent=title+(n?' ('+n+')':'');$(id).classList.toggle('on',n>0);
   const m=$(id).querySelector('.menu'),html=groups.map(([h,o])=>(h?'<p>'+h+'</p>':'')+o.map(([v,t])=>'<label class="check"><input type="checkbox" data-f="'+f+'" value="'+esc(v)+'"><span>'+esc(t)+'</span></label>').join('')).join('');
@@ -845,7 +910,7 @@ function menus(){
 }
 function render(quiet){
  placeAll();
- const songs=state.tab==='s',R=Object.values(A),T=Object.values(S);
+ const songs=state.tab==='s',R=Object.values(A),T=Object.values(tunes());
  has={plays:R.some(r=>r.p),bpm:T.some(s=>s.b)};
  const L=undated();wall();bins(L);lookBar();
  const fs=['when','type','from','score'],all1=fs.flatMap(f=>picked(f).map(v=>[f,v])),busy=all1.length>0||!!state.q.trim();

@@ -13,12 +13,7 @@ function putBetween(k,id,over,under){
  if(a===t)R.log.push([2,over,id]);if(b===t)R.log.push([2,id,under]);
  R.at=new Date().toISOString();
  // a sitting that's under way carries on, without what it had heard about id
- const fix=s=>{
-  if(!s)return null;s={...s,prev:fix(s.prev)};if(s.k!==k)return s;
-  if(s.mode!=='settle'){s.ids=s.ids.filter(x=>same(k,x)!==id);if(!s.ids.length)return s.prev}
-  s.ev=s.ev.map(e=>{if(e[0]==='t'||e[0]==='x')return same(k,e[1])===id?null:e;if(e[0]!=='a')return e;const a=without(e.slice(1),x=>same(k,x)===id);return a&&['a',...a]}).filter(Boolean);
-  return s;
- };
+ const me=x=>same(k,x)===id,fix=s=>{if(!s)return null;s={...s,prev:fix(s.prev)};if(s.k!==k)return s;s=hushed(s,me,s.mode!=='settle');return s.ids.length?s:s.prev};
  ses=fix(ses);rk.tapped=[];placeAll();return t;
 }
 const moves={past:[],hide:0,drag:null};

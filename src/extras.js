@@ -108,7 +108,7 @@ const when=x=>x.sa||x.ad||'';
 // ---------- a friend's ranking ----------
 const FMARK='every-last-album-ranking',ENOUGH=10; // fewer than this in common says too little for a match figure
 function friendFile(name){
- const list=k=>Object.values(k==='s'?S:A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[x.i.startsWith('h:')?'':x.i,x.n,x.a,(k==='s'?(A[x.al]||{}).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
+ const list=k=>Object.values(k==='s'?tunes():A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[x.i.startsWith('h:')?'':x.i,x.n,x.a,(k==='s'?(A[x.al]||{}).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
  return {what:FMARK,v:1,made:new Date().toISOString(),name:name.trim().slice(0,40),a:list('a'),s:list('s')};
 }
 function readFriend(j){
@@ -121,7 +121,7 @@ function readFriend(j){
 }
 // what both of you scored: the same Spotify id, or else the same title and main artist, from the same year give or take one
 function inCommon(f,k){
- const M=Object.values(k==='s'?S:A),byKey=new Map(),yr=x=>(k==='s'?(A[x.al]||{}).y:x.y)||0,used=new Set(),both=[],only=[];
+ const M=Object.values(k==='s'?tunes():A),byKey=new Map(),yr=x=>(k==='s'?(A[x.al]||{}).y:x.y)||0,used=new Set(),both=[],only=[];
  for(const x of M){const q=mainKey(x.n,x.a);byKey.has(q)?byKey.get(q).push(x):byKey.set(q,[x])}
  for(const t of f[k]){
   let x=t.i&&item(k,same(k,t.i));if(!x)x=(byKey.get(mainKey(t.n,t.a))||[]).filter(x=>!used.has(x.i)&&(!yr(x)||!t.y||Math.abs(yr(x)-t.y)<=1)).sort((a,b)=>!!scoreOf(k,b.i)-!!scoreOf(k,a.i))[0];
@@ -132,7 +132,7 @@ function inCommon(f,k){
 // of every two you both scored, how often you'd both pick the same one. Half is chance.
 function match(B){let same=0,n=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i].me-B[j].me,b=B[i].they-B[j].they;n++;same+=a*b>0?1:a*b===0?.5:0}return n?same/n:0}
 function friendDraw(){
- const b=$('funBody'),f=fun.friend,mine=['a','s'].map(k=>Object.values(k==='s'?S:A).filter(x=>scoreOf(k,x.i)).length);
+ const b=$('funBody'),f=fun.friend,mine=['a','s'].map(k=>Object.values(k==='s'?tunes():A).filter(x=>scoreOf(k,x.i)).length);
  if(!f){
   b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>You haven\'t ranked anything yet. Once you have, you can save a file with only that in it.</p><div class="acts"><button type="button" class="solid" data-fun-do="rank">Rank something</button></div>')+'</div>'+
    '<div><h3>2. Open theirs</h3><p>They make one here too, from their own library, and send it to you.</p><div class="acts"><label class="btn solid" for="fFile">Choose their file</label><input type="file" id="fFile" class="vh" accept=".json,application/json"></div><p class="small">Their file is only read to compare. It isn\'t saved, and nothing in your library or scores changes.</p><p id="fNote" role="alert"></p></div></div>';return}

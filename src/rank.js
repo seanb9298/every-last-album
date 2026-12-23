@@ -4,11 +4,39 @@
 const TIER={l:['Love it',6.7,10],f:['It\'s fine',3.4,6.6],n:['Not for me',1,3.3]},TK=['l','f','n'];
 const noRanks=()=>({a:{l:[],f:[],n:[],log:[]},s:{l:[],f:[],n:[],log:[]}});
 let RK=noRanks(),realRK=null,ses=null,realSes=null,RI={a:new Map(),s:new Map()};
-const same=(k,id)=>k==='a'?ALIAS[id]||id:id,item=(k,id)=>k==='a'?A[id]:S[id];
+const same=(k,id)=>k==='a'?ALIAS[id]||id:tuneId(id),item=(k,id)=>k==='a'?A[id]:tunes()[id];
 const uniq=(k,L)=>[...new Set(L.map(x=>same(k,x)))];
+// an answer with some items taken out, or null when that leaves nothing. "Too close to call" only stays when somebody said it.
+function without(a,gone){const n=a[0],L=a.slice(1),M=L.filter(x=>!gone(x)),m=L.slice(0,n).filter(x=>!gone(x)).length;return M.length===L.length?a:M.length<2||n>0&&!m?null:[m,...M]}
+// an answer under new ids. Two that have become one count where they were first.
+function renamed(a,to){const L=a.slice(1).map(to),seen=new Set();return without([a[0],...L.map((x,i)=>L.indexOf(x)<i?null:x)],x=>x===null||seen.has(x))}
+// a sitting without what it heard about some items. drop: they don't need asking about any more
+function hushed(s,gone,drop){
+ const ids=drop?s.ids.filter(x=>!gone(x)):s.ids;
+ return {...s,ids,ev:s.ev.map(e=>e[0]==='t'||e[0]==='x'?gone(e[1])?null:e:e[0]==='a'?(a=>a&&['a',...a])(without(e.slice(1),gone)):e).filter(Boolean)};
+}
+// Two listings that have become one in the library become one in the ranking too, at the better place. What was said about the other one goes, so nothing contradicts that place.
+function joinPlaces(k){
+ const R=RK[k],to=x=>same(k,x),off=x=>to(x)!==x,sits=[];for(let s=ses;s;s=s.prev)if(s.k===k)sits.push(s);
+ if(!TK.some(t=>R[t].some(off))&&!sits.some(s=>s.ids.some(off)))return;
+ const best=new Map(),worse=new Set();for(const t of TK)for(const x of R[t]){const c=to(x);best.has(c)?worse.add(x):best.set(c,x)}
+ const bad=x=>worse.has(x);for(const t of TK)R[t]=R[t].filter(x=>!bad(x)).map(to);
+ R.log=R.log.map(a=>without(a,bad)).filter(Boolean).map(a=>renamed(a,to)).filter(Boolean);
+ const fix=s=>{
+  if(!s)return null;s={...s,prev:fix(s.prev)};if(s.k!==k)return s;
+  if(s.mode==='new')s=hushed(s,x=>best.has(to(x)),true); // it has a place already
+  const felt=new Map(s.ev.filter(e=>e[0]==='t').map(e=>[e[1],TK.indexOf(e[2])])),one=new Map(),out=new Set();
+  for(const x of s.ids){const c=to(x),y=one.get(c);if(y===undefined){one.set(c,x);continue}if(x===y)continue;const better=(felt.get(x)??9)<(felt.get(y)??9);out.add(better?y:x);if(better)one.set(c,x)}
+  s=hushed(s,x=>out.has(x)||bad(x),true);s.ids=[...new Set(s.ids.map(to))];if(!s.ids.length)return s.prev;
+  s.ev=s.ev.map(e=>e[0]==='t'||e[0]==='x'?[e[0],to(e[1]),...e.slice(2)]:e[0]==='a'?(a=>a&&['a',...a])(renamed(e.slice(1),to)):e).filter(Boolean);
+  return s;
+ };
+ ses=fix(ses);rk.tapped=[];if(typeof moves!=='undefined')moves.past=[];saveRanks([k,'now']);
+}
 // Places and scores for what's in the library now. Whatever has left keeps its place in RK, for when it comes back.
 function placeAll(){
  for(const k of ['a','s']){
+  joinPlaces(k);
   const m=RI[k]=new Map(),seen=new Set();let no=0;
   for(const t of TK){
    const L=RK[k][t]=uniq(k,RK[k][t]).filter(x=>!seen.has(x)&&seen.add(x)),here=L.filter(x=>item(k,x)),[,lo,hi]=TIER[t];
@@ -73,8 +101,6 @@ function rough(k){
  const P=new Set();for(const a of RK[k].log)for(const [p,q] of linksOf(a.map((x,i)=>i?same(k,x):x))){P.add(p+' '+q);P.add(q+' '+p)}
  let c=0;for(const t of TK){const L=RK[k][t].filter(x=>item(k,x));for(let i=1;i<L.length;i++)if(!P.has(L[i-1]+' '+L[i]))c++}return c;
 }
-// an answer with some items taken out, or null when that leaves nothing. "Too close to call" only stays when somebody said it.
-function without(a,gone){const n=a[0],L=a.slice(1),M=L.filter(x=>!gone(x)),m=L.slice(0,n).filter(x=>!gone(x)).length;return M.length===L.length?a:M.length<2||n>0&&!m?null:[m,...M]}
 // take items out of the ranking, with what was said about them
 function unrank(k,ids){const X=new Set(ids),R=RK[k];for(const t of TK)R[t]=R[t].filter(x=>!X.has(x));R.log=R.log.map(a=>without(a,x=>X.has(same(k,x)))).filter(Boolean)}
 
@@ -91,8 +117,8 @@ const filtered=()=>state.when.size||state.type.size||state.from.size||state.scor
 function groups(){
  const k=kindOf(),fit=L=>k==='s'?L:L.filter(r=>!r.h&&(rk.singles||!/^Single/.test(typeOf(r)))),G=[];
  if(filtered())G.push({id:'show',name:filters,L:fit(view())});
- if(k==='a')G.push({id:'saved',name:'saved albums',L:fit(Object.values(A).filter(r=>r.s))});else G.push({id:'liked',name:'liked songs',L:Object.values(S).filter(s=>s.lk)});
- G.push({id:'all',name:k==='s'?'all your songs':'your whole library',L:fit(Object.values(k==='s'?S:A))});
+ if(k==='a')G.push({id:'saved',name:'saved albums',L:fit(Object.values(A).filter(r=>r.s))});else G.push({id:'liked',name:'liked songs',L:Object.values(tunes()).filter(s=>s.lk)});
+ G.push({id:'all',name:k==='s'?'all your songs':'your whole library',L:fit(Object.values(k==='s'?tunes():A))});
  return G;
 }
 const often=k=>k==='s'?(a,b)=>(SC.s[b.i]||0)-(SC.s[a.i]||0)||b.q-a.q||a.o-b.o:(a,b)=>mineN(b)-mineN(a)||(SC.a[b.i]||0)-(SC.a[a.i]||0)||a.o-b.o;
