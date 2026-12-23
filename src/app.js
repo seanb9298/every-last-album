@@ -228,7 +228,7 @@ function countSongs(){
 }
 // codes of songs that have a place, a score or a twin, for when one copy leaves and another stays
 function keepCodes(old){
- const codes={...meta.codes},SL=joinNow().SAL,want=new Set([...Object.keys(SC.s),...TK.flatMap(t=>RK.s[t]),...Object.keys(SL)]);
+ const codes={...meta.codes},SL=joinNow().SAL,want=new Set([...Object.keys(SC.s),...TK.flatMap(t=>RK.s[t]),...(RK.s.u||[]),...Object.keys(SL)]);
  for(const id of want){const c=(S[id]||old[id]||{}).ic;if(c)codes[id]=c}
  meta.codes=codes;
 }
@@ -563,13 +563,13 @@ const goodAnswer=(ok,n,L)=>Number.isInteger(n)&&n>=0&&L.length>=2&&L.length<=6&&
 function readRanking(x){
  const R=noRanks();if(!isObj(x))return R;
  for(const k of ['a','s'])if(isObj(x[k])){const ok=idOf(k),seen=new Set();for(const t of TK)if(Array.isArray(x[k][t]))R[k][t]=x[k][t].filter(i=>ok(i)&&!seen.has(i)&&seen.add(i));
-  if(Array.isArray(x[k].log))R[k].log=x[k].log.filter(a=>Array.isArray(a)&&goodAnswer(ok,a[0],a.slice(1)));const at=KIND.when(x[k].at);if(at)R[k].at=at}
+  if(Array.isArray(x[k].log))R[k].log=x[k].log.filter(a=>Array.isArray(a)&&goodAnswer(ok,a[0],a.slice(1)));if(Array.isArray(x[k].u))R[k].u=[...new Set(x[k].u.filter(i=>ok(i)&&!seen.has(i)))];else delete R[k].u;const at=KIND.when(x[k].at);if(at)R[k].at=at}
  return R;
 }
 function readSitting(x,deep){
  if(!isObj(x)||!['a','s'].includes(x.k)||!Array.isArray(x.ids)||!Array.isArray(x.ev))return null;const ok=idOf(x.k);
  return {k:x.k,name:KIND.s(x.name)||'',mode:['new','settle','again'].includes(x.mode)?x.mode:'new',made:KIND.when(x.made)||'',ids:x.ids.filter(ok),prev:deep?null:readSitting(x.prev,1),
-  ev:x.ev.filter(e=>Array.isArray(e)&&(e[0]==='t'?ok(e[1])&&TK.includes(e[2]):e[0]==='x'?ok(e[1]):e[0]==='a'?goodAnswer(ok,e[1],e.slice(2)):e[0]==='g'?/^[sj][lfn]$/.test(e[1]):e[0]==='f'))};
+  ev:x.ev.filter(e=>Array.isArray(e)&&(e[0]==='t'?ok(e[1])&&TK.includes(e[2]):e[0]==='x'||e[0]==='h'?ok(e[1]):e[0]==='a'?goodAnswer(ok,e[1],e.slice(2)):e[0]==='g'?/^[sj][lfn]$/.test(e[1]):e[0]==='f'))};
 }
 const ranked=R=>['a','s'].reduce((n,k)=>n+TK.reduce((m,t)=>m+R[k][t].length,0),0);
 function readBackup(j){
@@ -595,7 +595,7 @@ function readBackup(j){
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
 function reviewBackup(b,rest){
  const R=Object.values(b.A),day=b.made?new Date(b.made).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'',here=demo?realSC:SC;
- const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
+ const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),(b.RK.a.u||[]).length+(b.RK.s.u||[]).length&&num((b.RK.a.u||[]).length+(b.RK.s.u||[]).length)+' to listen to',Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
  let clash=0;for(const k of ['a','s'])for(const id in b.SC[k])if(here[k][id]&&here[k][id]!==b.SC[k][id])clash++;
  const newer=!demo&&b.made&&[meta.updated,meta.changed,RK.a.at,RK.s.at].some(x=>x&&x>b.made);
  review('<h3>'+(day?'Your backup from '+day:'Your backup')+'</h3><ul>'+has.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
@@ -607,7 +607,8 @@ function reviewBackup(b,rest){
   '<div class="acts"><button type="button" class="solid" id="go">'+(demo?'Bring it all back':'Replace my library')+'</button><button type="button" id="no">Cancel</button></div>');
 }
 async function commitBackup(b){
- const swap=!$('useRank')||$('useRank').checked;look.stop=true;leaveDemo();if(ranked(b.RK)&&(swap||!ranked(RK))||b.ses&&!ranked(RK)&&!ses){RK=b.RK;ses=b.ses;rk.going=false;rk.done=null}
+ const swap=!$('useRank')||$('useRank').checked;look.stop=true;leaveDemo();const use=ranked(b.RK)&&(swap||!ranked(RK))||b.ses&&!ranked(RK)&&!ses;for(const k of ['a','s']){const mine=RK[k].u||[],R=use?b.RK:RK;R[k].u=use&&b.RK[k].u||[...new Set([...mine,...(b.RK[k].u||[])])]} // a backup from before there was a To listen list leaves this one as it is
+ if(use){RK=b.RK;ses=b.ses;rk.going=false;rk.done=null}
  const here=SC;A=b.A;S=b.S;meta=b.meta;mapAlias();foldDupes();countSongs();F={...F,...b.F};
  const mine={a:{},s:{...here.s,...b.SC.s}};for(const L of [here.a,b.SC.a])for(const id in L)mine.a[ALIAS[id]||id]=L[id];SC=mine;joined_.of=null;joinNow();keepCodes(S);meta.fold=2;
  try{
@@ -849,7 +850,7 @@ function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
  return Object.values(songs?tunes():A).filter(x=>{
   const r=songs?A[x.al]||{}:x;
-  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i])||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
+  if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i]||state.score.has('listen')&&UN[k0].has(x.i))||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
   return !q||low(x.n+' '+x.a+' '+(x.als?alsoOn(x).map(r=>r.n).join(' ')+' ':'')+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
 }
@@ -860,15 +861,16 @@ function view(L=undated()){
 const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<button type="button" class="sc'+(v?' by':'')+'" data-k="'+k+'" data-rs="'+esc(id)+'"'+(v?' title="You gave this '+v+' out of 10 by hand. Press to rank it."':'')+' aria-label="Rank '+esc(name)+(v?', which you gave '+v+' by hand':'')+'">'+(v||'Rank')+'</button>'};
 const link=(u,n)=>demo?esc(n):'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';
 const tag=(t,title)=>'<span class="tag"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
+const listenTag=(k,x)=>UN[k].has(x.i)?'<button type="button" class="tag un" data-un="'+esc(x.i)+'" title="You marked this Haven\'t heard it. Press to take it off the list." aria-label="Take '+esc(x.n)+' off your To listen list">To listen <span aria-hidden="true">×</span></button>':'';
 const vers=r=>(r.ids||[]).filter(x=>!x.startsWith('z:')).length;
 const placeCell=(id,name,no,of)=>'<div class="pc">'+(no?'<span class="grip" aria-hidden="true" title="Drag to move"></span><input class="pn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="6" data-id="'+esc(id)+'" value="'+no+'" aria-label="Place of '+esc(name)+', '+no+' of '+of+'. Type another number to move it">':'')+'</div>';
 const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve(r)+
- '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+'</div><div class="by">'+esc(r.a)+'</div></div>'+
+ '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+listenTag('a',r)+'</div><div class="by">'+esc(r.a)+'</div></div>'+
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
 // the other releases a joined song is on
 const alsoOn=s=>(s.als||[]).filter(i=>i!==s.al&&A[i]).map(i=>A[i]);
 const onRel=s=>{const r=A[s.al],L=alsoOn(s),to=r=>link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (r?to(r):esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
-const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
 function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
@@ -891,7 +893,7 @@ function bins(L){
  const ys=Object.keys(there).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
  $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'"'+(yc[y]?'':' class="zero"')+'>'+y+' <small>'+num(yc[y]||0)+'</small></button>').join('');
 }
-const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',hand:'Scored by hand'};
+const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',listen:'To listen',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
 const ORDER={when:(a,b)=>txt(b.slice(1),a.slice(1)),type:(a,b)=>Object.keys(TYPES).indexOf(a)-Object.keys(TYPES).indexOf(b)};
 const picked=f=>[...state[f]].sort(ORDER[f]);
@@ -906,7 +908,7 @@ function menus(){
  };
  fill('ddType','type','Type',[['',Object.entries(TYPES)]]);
  fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?state.tab==='a'&&Object.values(A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
- const by=Object.keys(SC[state.tab]).length;fill('ddScore','score','Ranking',[['',Object.entries(SCORE).filter(([k])=>k!=='hand'||by||state.score.has(k))]]);
+ const by=Object.keys(SC[state.tab]).length;fill('ddScore','score','Ranking',[['',Object.entries(SCORE).filter(([k])=>state.score.has(k)||(k==='hand'?by:k!=='listen'||UN[state.tab].size))]]);
 }
 function render(quiet){
  placeAll();
@@ -939,7 +941,7 @@ $('saveBtn').onclick=saveBackup;
 $('handBtn').onclick=()=>handPanel(!hand.open);$('handX').onclick=()=>{handPanel(false);$('handBtn').focus({preventScroll:true})};
 $('handForm').onsubmit=e=>{e.preventDefault();handSearch($('handQ').value)};
 $('handOut').onclick=async e=>{const b=e.target.closest('[data-add]');if(!b)return;const li=b.closest('[data-j]'),h=hand.items[li.dataset.j];if(!h||!h.r)return;b.disabled=true;await addHand(h.r);hand.items.forEach((x,j)=>{const l=$('handOut').querySelector('[data-j="'+j+'"]');if(l&&(x===h||x.r&&twin(x.r)))l.innerHTML=handRow(x)});$('handNote').textContent='Added '+h.r.n+'.'+(kept==='none'?' This browser wouldn\'t save it, so it\'ll be gone when you close the page.':'');$('handQ').focus({preventScroll:true})};
-$('list').onclick=e=>{const b=e.target.closest('[data-rm],[data-rs]');if(!b)return;b.dataset.rm?removeHand(b.dataset.rm):rankOne(b.dataset.k,b.dataset.rs)};
+$('list').onclick=e=>{const b=e.target.closest('[data-rm],[data-rs],[data-un]');if(!b)return;if(b.dataset.un){heardIt(kindOf(),b.dataset.un);return}b.dataset.rm?removeHand(b.dataset.rm):rankOne(b.dataset.k,b.dataset.rs)};
 $('files').onchange=e=>take(e.target.files);
 $('review').onclick=e=>{const t=e.target;if(t.id==='go')commit();else if(t.id==='no'){pending=null;$('files').value='';review('')}else if('all' in t.dataset)for(const c of document.querySelectorAll('[data-l]'))c.checked=!!t.dataset.all;if('all' in t.dataset)preview()};
 $('review').onchange=()=>preview();

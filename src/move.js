@@ -13,8 +13,7 @@ function putBetween(k,id,over,under){
  if(a===t)R.log.push([2,over,id]);if(b===t)R.log.push([2,id,under]);
  R.at=new Date().toISOString();
  // a sitting that's under way carries on, without what it had heard about id
- const me=x=>same(k,x)===id,fix=s=>{if(!s)return null;s={...s,prev:fix(s.prev)};if(s.k!==k)return s;s=hushed(s,me,s.mode!=='settle');return s.ids.length?s:s.prev};
- ses=fix(ses);rk.tapped=[];placeAll();return t;
+ hushAll(k,x=>same(k,x)===id);placeAll();return t;
 }
 const moves={past:[],hide:0,drag:null};
 // what's shown, in order, that has a place in the ranking
@@ -38,7 +37,7 @@ const placeOf=id=>[...document.querySelectorAll('#list .pn')].find(x=>x.dataset.
 function focusPlace(id){const e=placeOf(id);if(e){e.focus({preventScroll:true});e.select()}else if(!$('moved').classList.contains('hide'))$('movedUndo').focus({preventScroll:true})}
 function moveNote(text,undo){
  clearTimeout(moves.hide);$('moved').classList.toggle('hide',!text);$('movedText').textContent=text;$('movedUndo').classList.toggle('hide',!undo);
- if(text)moves.hide=setTimeout(function gone(){if($('moved').matches(':hover,:focus-within'))moves.hide=setTimeout(gone,4000);else moveNote('')},12000);
+ if(text)moves.hide=setTimeout(function gone(){if($('moved').matches(':hover,:focus-within'))moves.hide=setTimeout(gone,4000);else moveNote('')},30000);
 }
 // anything else that changes the ranking ends the undoing
 const canUndo=()=>{const m=moves.past.at(-1);return m&&RK[m.k].at===moves.at&&JSON.stringify(ses)===moves.ses?m:null};

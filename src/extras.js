@@ -93,15 +93,16 @@ const chartPic=(im,cell)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/ima
 
 // ---------- something to play next: saved long ago and never ranked ----------
 function pickDraw(){
- const k=kindOf(),L=view().filter(x=>!x.h&&!scoreOf(k,x.i)&&(k==='s'?x.lk:x.s)),b=$('funBody'),what=k==='s'?'liked song':'saved album';
+ const k=kindOf(),any=toHear(k).length>0,un=any&&(fun.from==='listen'||state.score.has('listen')),L=view().filter(x=>un?UN[k].has(x.i):!x.h&&!scoreOf(k,x.i)&&(k==='s'?x.lk:x.s)),b=$('funBody'),what=un?k==='s'?'song':'release':k==='s'?'liked song':'saved album';
+ const src=any&&!state.score.has('listen')?'<fieldset class="pick row2"><legend>Pick from</legend>'+[['new','Never ranked'],['listen','To listen']].map(([v,t])=>'<label class="chip"><input type="radio" name="pfrom" value="'+v+'"'+((v==='listen')===un?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>':'';
  const left=L.filter(x=>!fun.skip.has(x.i)).sort((a,b)=>txt(when(a)||'~',when(b)||'~'));
  let x=left.find(x=>x.i===fun.pick);
  if(!x){const old=left.slice(0,Math.max(10,Math.ceil(left.length/4)));x=old[Math.floor(Math.random()*old.length)];fun.pick=x?x.i:null}
- if(!x){b.innerHTML='<p>'+(L.length?'That\'s all of them for now.':view().some(x=>!x.h&&(k==='s'?x.lk:x.s))?'Every '+what+(filtered()?' in the list below':' you have')+' is ranked already, and this only picks ones you haven\'t ranked.'+(filtered()?' Try other filters.':''):'This picks from your '+what+'s, and there are none '+(filtered()?'in the list below. Try other filters.':'in your library.'))+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
+ if(!x){b.innerHTML=src+'<p>'+(L.length?'That\'s all of them for now.':un?'Nothing on your To listen list is in the list below. Try other filters.':view().some(x=>!x.h&&(k==='s'?x.lk:x.s))?'Every '+what+(filtered()?' in the list below':' you have')+' is ranked already, and this only picks ones you haven\'t ranked.'+(filtered()?' Try other filters.':''):'This picks from your '+what+'s, and there are none '+(filtered()?'in the list below. Try other filters.':'in your library.'))+'</p>'+(L.length?'<div class="acts"><button type="button" data-fun-do="again">Start again</button></div>':'');return}
  const d=when(x),day=d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{year:'numeric',month:'long'}):'',u=noPage(x)?'https://open.spotify.com/search/'+encodeURIComponent(x.n+' '+x.a):'https://open.spotify.com/'+(k==='s'?'track/':'album/')+x.i;
- b.innerHTML='<div class="feel">'+cover(k,x)+'<div><p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='s'?x.an?', from '+esc(x.an):'':x.y>0?', '+x.y:'')+'</p><p>'+(day?'You '+(k==='s'?'liked':'saved')+' it in '+day+' and never ranked it.':'You never ranked it.')+'</p></div>'+
+ b.innerHTML=src+'<div class="feel">'+cover(k,x)+'<div><p class="fn">'+esc(x.n)+'</p><p class="fa">'+esc(x.a)+(k==='s'?x.an?', from '+esc(x.an):'':x.y>0?', '+x.y:'')+'</p><p>'+(UN[k].has(x.i)?'You said you haven\'t heard it or don\'t remember it.':day?'You '+(k==='s'?'liked':'saved')+' it in '+day+' and never ranked it.':'You never ranked it.')+'</p></div>'+
   '<div class="fb"><div class="acts">'+(demo?'':'<a class="btn solid" href="'+esc(u)+'" target="_blank" rel="noopener">Open in Spotify</a>')+'<button type="button" data-fun-do="place">Rank it</button><button type="button" data-fun-do="skip">Not now</button></div>'+
-  '<p class="small">From '+many(left.length,what)+(filtered()?' in the list below':'')+' you haven\'t ranked, mostly the ones you\'ve had longest.</p></div></div>';
+  '<p class="small">From '+many(left.length,what)+(un?' on your To listen list'+(filtered()?' and in the list below':'')+'.':(filtered()?' in the list below':'')+' you haven\'t ranked, mostly the ones you\'ve had longest.')+'</p></div></div>';
 }
 const when=x=>x.sa||x.ad||'';
 
@@ -171,6 +172,7 @@ $('funBody').onclick=e=>{
 $('funBody').onchange=e=>{
  const t=e.target,c=fun.chart,id=t.id,sel=id?'#'+id:'[name="'+t.name+'"][value="'+t.value+'"]';
  if(id==='fFile'){if(t.files[0])openFriend(t.files[0]);return}
+ if(t.name==='pfrom'){fun.from=t.value;fun.pick=null;pickDraw();$('funBody').querySelector('[name=pfrom]:checked').focus({preventScroll:true});return}
  if(fun.mode!=='chart')return;
  if(t.name==='cn')c.n=+t.value;else if(t.name==='cfrom')c.from=t.value;else if(id==='cTitles')c.titles=t.checked;else if(id==='cNums')c.nums=t.checked;else if(id==='cSign')c.sign=t.checked;else if(id==='cTitle')c.title=t.value;else return;
  chartDraw();const n=$('funBody').querySelector(sel);if(n&&id!=='cTitle')n.focus({preventScroll:true});
