@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+f7WyQMRSt7fcAbsQqZe0s23K0iEhC8o6G1yLR1IM0w=' 'sha256-jjD9xVIm/mj9PZ5d0KvFBOvfBOizjdVMGErxzkmdJZ0=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://cdn-images.dzcdn.net data:; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
-<script data-main="'sha256-jjD9xVIm/mj9PZ5d0KvFBOvfBOizjdVMGErxzkmdJZ0='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+f7WyQMRSt7fcAbsQqZe0s23K0iEhC8o6G1yLR1IM0w=' 'sha256-C2sokic4abV+lLNtTLulx4Ls/Ffo22ROvItl6OwRlfM=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://cdn-images.dzcdn.net data:; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
+<script data-main="'sha256-C2sokic4abV+lLNtTLulx4Ls/Ffo22ROvItl6OwRlfM='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
 // Deezer answers with a script, so that script only ever runs in the frame, which can't reach this page's data or storage.
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
@@ -63,7 +63,10 @@ h1{margin:0;font-weight:800;font-stretch:62%;font-size:clamp(50px,10.5vw,132px);
 #lede{margin:0;font-size:19px;line-height:1.4;max-width:44ch}
 .facts{margin:6px 0 0;color:#cdd3cb;font-variant-numeric:tabular-nums}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
-header .acts button:not(.solid){background:#0b0b0bb3}
+.ctl{margin:2px 0 28px}.play{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.play button{background:#0b0b0bb3;min-height:50px}.play [aria-expanded=true]{background:#f3f5f1;color:var(--k)}
+#rankBtn,.demo #addBtn{background:var(--g);border-color:var(--g);color:var(--k);font-weight:800}#rankBtn{padding:0 26px;font-size:18px}
+.keep{display:flex;flex-wrap:wrap;gap:0 20px}.keep button{border:0;padding:0;min-height:40px;font-size:15px;font-weight:550;color:#cdd3cb;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#cdd3cb80}.keep button:hover,.keep [aria-expanded=true]{color:#fff;text-decoration-color:currentColor}
+.demo .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.demo .play{margin:0}.demo #addBtn{min-height:50px;padding:0 20px;font-size:18px;text-decoration:none}.demo #rankBtn{background:#0b0b0bb3;border-color:currentColor;color:inherit;font-size:inherit;font-weight:600;padding:0 18px}
 .bin{display:flex;align-items:flex-end;gap:3px;max-width:1180px;margin:0 auto;padding:14px 16px 0;overflow-x:auto;scrollbar-width:none}
 .bin::-webkit-scrollbar{display:none}
 .bin button{flex:1 0 82px;flex-direction:column;align-items:flex-start;gap:0;min-height:62px;padding:8px 10px 6px;border:0;border-radius:7px 7px 0 0;background:#f3f5f1;color:var(--k);line-height:1.1;margin-top:12px;outline-offset:-5px;--ring:#0b0b0b;box-shadow:inset 0 5px 0 var(--edge,#0b0b0b26);transition:translate .15s,padding .15s}
@@ -190,7 +193,6 @@ html:has(#rank[open]){overflow:hidden}
 .feeling{display:grid;grid-template-columns:var(--c) minmax(0,440px);grid-template-rows:1fr auto auto 1fr;column-gap:24px;--c:min(38vw,100dvh - 146px)}.feeling .at{grid-row:1/5}.feeling .fn{grid-row:2;grid-column:2;text-align:left;margin:0}.feeling .fa{grid-row:3;grid-column:2;text-align:left}.tiers{grid-row:4;grid-column:2;align-self:start;margin-top:14px}
 }
 button.rs{width:62px;min-height:44px;padding:0;border-radius:4px;background:var(--g);border-color:var(--g);color:var(--k);font-weight:800;font-variant-numeric:tabular-nums}
-.extras{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}.extras .ln{min-height:44px}.extras [aria-expanded=true]{text-decoration-thickness:3px}
 .chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 40px;align-items:start}.chart .pick:first-child{margin-top:0}.prev canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;object-position:top left}
 input[type=text]{width:100%;max-width:420px;min-height:44px;margin-top:4px;border:1.5px solid var(--mute);border-radius:4px;background:var(--bg);padding:0 14px;font-size:16px}
 .btn{text-decoration:none}.vh{position:absolute;opacity:0;width:1px;height:1px}.acts:focus-within>.btn[for]{outline:3px solid var(--ring);outline-offset:2px}
@@ -253,6 +255,8 @@ button.sc:not(.rs):hover{color:var(--ink);background:var(--card)}
 .s5{background-image:conic-gradient(from 45deg,var(--b) 25%,transparent 0 50%,var(--b) 0 75%,transparent 0)}
 .wall .sl i{display:none}
 @media(max-width:760px){
+.ctl{margin-bottom:20px}.keep{gap:0 18px}.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:8px;margin-top:10px}.play button{padding:4px 8px;font-size:14px;line-height:1.2;text-align:center}#rankBtn{grid-column:1/-1;font-size:18px}
+.demo .ctl{display:block}.demo #addBtn{width:100%}.demo .play{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);margin-top:8px}.demo #rankBtn{grid-column:auto;font-size:14px;padding:4px 8px}
 .look{grid-template-columns:minmax(0,1fr)}
 .wall{grid-template-columns:repeat(auto-fill,76px);inset:-60px -40px auto;gap:6px}.wall>.sl{width:76px;height:76px}
 header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0b 90%)}
@@ -279,11 +283,18 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <div class="intro">
    <p id="lede">One list of every album, EP and single in your Spotify library, to sort, filter and rank.</p>
    <p id="facts" class="facts"></p>
-   <div class="acts">
-    <button type="button" class="solid" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
-    <button type="button" id="rankBtn" aria-haspopup="dialog">Rank</button>
-    <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add an album</button>
-    <button type="button" id="saveBtn" class="hide">Save a backup</button>
+   <div class="ctl">
+    <div class="keep" role="group" aria-label="Your library">
+     <button type="button" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
+     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add an album</button>
+     <button type="button" id="saveBtn" class="hide">Save a backup</button>
+    </div>
+    <div class="play" role="group" aria-label="Things to do">
+     <button type="button" id="rankBtn" aria-haspopup="dialog">Rank my music</button>
+     <button type="button" data-fun="chart" aria-expanded="false" aria-controls="fun">Make a chart</button>
+     <button type="button" data-fun="pick" aria-expanded="false" aria-controls="fun">Pick something for me</button>
+     <button type="button" data-fun="friend" aria-expanded="false" aria-controls="fun">Compare with a friend</button>
+    </div>
    </div>
   </div>
  </div>
@@ -350,7 +361,6 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
 </div></div>
 
 <main class="wrap">
- <div class="extras"><button type="button" class="ln" data-fun="chart" aria-expanded="false" aria-controls="fun">Make a chart</button><button type="button" class="ln" data-fun="pick" aria-expanded="false" aria-controls="fun">Pick something for me</button><button type="button" class="ln" data-fun="friend" aria-expanded="false" aria-controls="fun">Compare with a friend</button></div>
  <div class="look hide" id="look"><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
  <div class="count"><p id="count" role="status"></p><div id="picks" class="picks"></div><button type="button" id="reset" class="hide">Clear all</button><div class="out"><span id="outNote" role="status"></span><details class="dd" id="ddOut"><summary>Export this list</summary><div class="menu"><button type="button" data-out="csv">Download for a spreadsheet (CSV)</button><button type="button" data-out="text">Copy as text</button></div></details></div></div>
  <div class="head" id="head" role="group" aria-label="Sort by column"></div>
@@ -374,7 +384,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
    <p>A playlist is matched by its name, so one you've renamed on Spotify counts as new here.</p>
   </details>
   <details><summary>How ranking works</summary>
-   <p>Press <b>Rank</b> beside a row to place just that one, or <b>Rank</b> at the top of the page to do a whole group. First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
+   <p>Press <b>Rank</b> beside a row to place just that one, or <b>Rank my music</b> at the top of the page to do a whole group. First say how you feel about each one: <b>Love it</b>, <b>It's fine</b> or <b>Not for me</b>. Then you compare only within each of those, by tapping up to six in order. Tap only your favorites if you like, and the ones you leave go below. The page picks the next six by what it can't tell yet, so nothing is asked twice.</p>
    <p>The score comes from its place in your list. Love it runs from 10 down to 6.7, It's fine from 6.6 to 3.4, and Not for me from 3.3 to 1. Placing something new can move the scores around it a little.</p>
    <p>Songs and releases are two separate lists. Albums, EPs and compilations rank together, and a filter still shows you the best EPs or the best of 2026 in order. Singles are left out unless you include them, since you can rank the song.</p>
    <p>Rank one small group at a time if you like. When a new group joins your list, a few comparisons show where it belongs and the rest are placed in between by estimate. Those are the "rough spots", and you can settle them later.</p>
@@ -1743,7 +1753,7 @@ function render(quiet){
  filters=[some('when',[...state.when].every(v=>v[0]==='d')?'decades':[...state.when].every(v=>v[0]==='y')?'years':'dates'),some('type','types'),some('from','sources'),some('score',''),state.q.trim()&&'“'+state.q.trim().slice(0,24)+'”'].filter(Boolean).join(' / ');$('tape').textContent=filters||'all '+num(songs?T.length:R.length)+(songs?' songs':' of them');const tl=$('tape').textContent.length;$('tape').className='tape'+(tl>44?' longer':tl>24?' long':'');
  $('picks').innerHTML=all1.map(([f,v])=>'<button type="button" data-f="'+f+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(word(f,v))+'">'+esc(word(f,v))+' <span aria-hidden="true">×</span></button>').join('');
  $('facts').textContent=demo?'You\'re looking at a sample. Every artist and album below is invented.':[many(R.length,'release'),many(T.length,'song'),many(R.filter(r=>r.s).length,'saved album'),meta.lists?many(meta.lists,'playlist'):''].filter(Boolean).join(', ')+'.'+(kept==='none'?' Not saved in this browser.':'');
- $('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
+ document.body.classList.toggle('demo',demo);$('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
  $('tabA').setAttribute('aria-pressed',!songs);$('tabS').setAttribute('aria-pressed',songs);
  menus();songs?opts($('sort'),SS,state.ssort,has.bpm?[]:['fast','slow']):opts($('sort'),AS,state.sort,has.plays?[]:['plays']);
 if($('q').value!==state.q&&!qT)$('q').value=state.q;
