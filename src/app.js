@@ -64,10 +64,11 @@ async function load(){
  try{
   const d=await tx(['lib'],'readonly',t=>t.objectStore('lib').get('main'));
   if(d&&d.rows){demo=false;A={};S={};for(const r of d.rows)A[r.i]=r;for(const s of d.songs)S[s.i]=s;meta=d.meta||{};mapAlias()}
-  F=await readAll('finds');
+  const all=await readAll('finds');F=onlyMB(all);const old=Object.keys(all).filter(id=>!F[id]);if(old.length)await tx(['finds'],'readwrite',t=>{for(const id of old)t.objectStore('finds').delete(id)}).catch(()=>{});look.cleared=old.length;
   const [ranks,now]=await readRanks();if(demo){realRK=ranks;realSes=now}else{RK=ranks;ses=now}
   const sc=await readScores();if(demo)realSC=sc;else SC=sc;
   if(d&&d.rows&&meta.fold!==2){foldDupes();joined_.of=null;countSongs();keepCodes(S);meta.fold=2;await saveLib()} // saved by an earlier version, which joined fewer
+  if(d&&d.rows&&dropDeezer(Object.values(A)))await saveLib();
   return !!(d&&d.rows);
  }catch(e){console.warn(e);kept='none';return false}
 }
@@ -120,7 +121,7 @@ const mainKey=(n,a)=>plain(n)+'|'+mainArtist(a);
 const exact=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&!d.endsWith('-01-01'); // January 1 usually stands in for an unknown day
 function absorb(k,r){
  k.c=(k.c||0)+(r.c||0);k.q=(k.q||0)+(r.q||0);k.o=Math.min(k.o??1e9,r.o??1e9);
- for(const f of ['s','at','k','im','t','sa','z','za','zt','zk'])k[f]=k[f]||r[f];
+ for(const f of ['s','at','k','im','t','sa','z','za','zt','zk','zm'])k[f]=k[f]||r[f];
  if(!(k.y>0)&&r.y>0)k.y=r.y;
  if(r.mt>(k.mt||0))k.mt=r.mt;
  if(r.pn)k.pn=[...new Set([...(k.pn||[]),...r.pn])];
@@ -192,21 +193,25 @@ function joinSongs(S,A,codes={}){
  const G=new Map(),code=new Map(),spot=new Map(),SG={},SAL={},add=(g,s)=>G.has(g)?G.get(g).push(s):G.set(g,[s]);
  const place=s=>s.tn%1000&&s.al?s.al+'|'+s.tn+'|'+noFeat(s.n):'',late=[];
  for(const s of Object.values(S)){
-  if(!s.ic){late.push(s);continue}
+  if(!s.ic||s.z){late.push(s);continue}
   let g='c'+s.ic;const f=G.get(g);if(f&&mainArtist(f[0].a)!==mainArtist(s.a)&&noFeat(f[0].n)!==noFeat(s.n))g='i'+s.i; // a code that was given to two songs by mistake
   add(g,s);const p=place(s);if(p&&!spot.has(p))spot.set(p,g);
  }
- for(const s of late){const p=place(s),g=p&&spot.get(p)||'i'+s.i;if(p&&!spot.has(p))spot.set(p,g);add(g,s)}
+ const name=s=>noFeat(s.n)+'|'+mainArtist(s.a),near=new Map();if(late.some(s=>s.z))for(const [g,L] of G)for(const s of L){const n=name(s);near.has(n)?near.get(n).push([g,s]):near.set(n,[[g,s]])}
+ for(const s of late){
+  if(s.z){ // added by name: the same recording code, or the same title, artist and length
+   const c=(s.ix||[]).find(c=>G.has('c'+c)),m=c?'c'+c:((near.get(name(s))||[]).find(([,x])=>!s.d||!x.d||Math.abs(x.d-s.d)<=3)||[])[0];add(m||'i'+s.i,s);continue}
+  const p=place(s),g=p&&spot.get(p)||'i'+s.i;if(p&&!spot.has(p))spot.set(p,g);add(g,s)}
  for(const [g,L] of G){
   let x=L[0];
   if(L.length>1){
-   const rank=s=>{const r=A[s.al]||{};return [r.s?0:1,fileType(r)==='Compilation'?1:0,s.lk?0:1,r.rd||'~',s.i]},R=new Map(L.map(s=>[s,rank(s)]));
-   L.sort((a,b)=>{const p=R.get(a),q=R.get(b);for(let i=0;i<5;i++)if(p[i]!==q[i])return p[i]<q[i]?-1:1;return 0});
+   const rank=s=>{const r=A[s.al]||{};return [s.z?1:0,r.s?0:1,fileType(r)==='Compilation'?1:0,s.lk?0:1,r.rd||'~',s.i]},R=new Map(L.map(s=>[s,rank(s)]));
+   L.sort((a,b)=>{const p=R.get(a),q=R.get(b);for(let i=0;i<6;i++)if(p[i]!==q[i])return p[i]<q[i]?-1:1;return 0});
    const b=L[0],pn=[...new Set(L.flatMap(s=>s.pn||[]))];
-   x={...b,ids:L.map(s=>s.i),als:[...new Set(L.map(s=>s.al).filter(Boolean))],lk:L.some(s=>s.lk)?1:undefined,o:Math.min(...L.map(s=>s.o??1e9)),b:b.b||(L.find(s=>s.b)||{}).b||0,pn:pn.length?pn:undefined,q:pn.length,ad:L.reduce((d,s)=>first(d,s.ad),undefined)};
+   x={...b,ids:L.map(s=>s.i),als:[...new Set(L.map(s=>s.al).filter(Boolean))],lk:L.some(s=>s.lk)?1:undefined,zr:b.zr,o:Math.min(...L.map(s=>s.o??1e9)),b:b.b||(L.find(s=>s.b)||{}).b||0,pn:pn.length?pn:undefined,q:pn.length,z:L.some(s=>s.z)?1:undefined,ad:L.reduce((d,s)=>first(d,s.ad),undefined)};
    for(const s of L)SAL[s.i]=x.i;
   }
-  SG[x.i]=x;if(g[0]==='c')code.set(g.slice(1),x.i);
+  SG[x.i]=x;if(g[0]==='c')code.set(g.slice(1),x.i);for(const s of L)for(const c of s.ix||[])if(!code.has(c)&&!G.has('c'+c))code.set(c,x.i);
  }
  for(const id in codes)if(!S[id]&&code.has(codes[id]))SAL[id]=code.get(codes[id]); // a copy that has left, while another is still here
  return {SG,SAL};
@@ -229,6 +234,8 @@ function countSongs(){
 // codes of songs that have a place, a score or a twin, for when one copy leaves and another stays
 function keepCodes(old){
  const codes={...meta.codes},SL=joinNow().SAL,want=new Set([...Object.keys(SC.s),...TK.flatMap(t=>RK.s[t]),...(RK.s.u||[]),...Object.keys(SL)]);
+ // a song added by name learns the code of the copy it was joined with
+ const SG=joinNow().SG;for(const id in SL)if(SL[id]!==id||SG[id]){const z=S[id];if(z&&z.z)for(const i of (SG[SL[id]]||{}).ids||[]){const c=(S[i]||{}).ic;if(c&&!(z.ix||[]).includes(c))z.ix=[...(z.ix||[]),c]}}
  for(const id of want){const c=(S[id]||old[id]||{}).ic;if(c)codes[id]=c}
  meta.codes=codes;
 }
@@ -376,7 +383,7 @@ function build(likedF,savedF,lists,part){
   if(s){r.s=true;r.sa=first(r.sa,o.sa||o.ad)}
   if(pn.length)r.pn=[...new Set([...pn,...(r.pn||[])])];
   if(old===S)r.ad=first(r.ad,o.ad);
-  for(const f of ['z','za','zt','zk'])if(o[f])r[f]=o[f];
+  for(const f of ['z','za','zt','zk','zm','zr','ix'])if(o[f])r[f]=o[f];
   if(!r.im&&o.im)r.im=o.im;
  }
  // each release's own numbers come from its songs
@@ -548,14 +555,14 @@ function saveBackup(){
  const d=new Date();download(MARK+'-'+d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'.json',JSON.stringify({what:MARK,v:1,made:d.toISOString(),meta,rows:Object.values(A),songs:Object.values(S),scores:SC,finds:F,ranks:{a:RK.a,s:RK.s,now:ses}}),'application/json');
 }
 // A backup is a file like any other, so nothing in it is trusted: only known fields of the right kind get through.
-const ID=/^[A-Za-z0-9]{1,40}$/,RID=x=>typeof x==='string'&&(ID.test(x)||/^z:\d{1,15}$/.test(x)||/^h:[^]{1,800}$/.test(x));
-const KIND={ic:x=>isrc(x),u:x=>{const L=(Array.isArray(x)?x:[]).map(upc).filter(Boolean).slice(0,20);return L.length?L:undefined},s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
- d:x=>/^\d{4}(-\d\d){0,2}$/.test(x)?x:undefined,t:x=>['Album','EP','Single','Compilation'].includes(x)?x:undefined,at:x=>['album','single','compilation'].includes(x)?x:undefined,
- im:x=>/^\w{1,80}$/.test(x)||/^dz:[0-9a-f]{32}$/.test(x)?x:undefined,l:x=>Array.isArray(x)&&x.length?x.filter(y=>typeof y==='string').slice(0,2000).map(y=>y.slice(0,600)):undefined,
+const ID=/^[A-Za-z0-9]{1,40}$/,RID=x=>typeof x==='string'&&(ID.test(x)||/^z:(\d{1,15}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(x)||/^h:[^]{1,800}$/.test(x));
+const KIND={id:x=>UUID.test(x)?x:undefined,ix:x=>{const L=(Array.isArray(x)?x:[]).map(isrc).filter(Boolean).slice(0,20);return L.length?L:undefined},zr:x=>isObj(x)?pickOut(x,{n:'s',a:'s',y:'n',rd:'d',im:'im',zt:'t',zm:'id'}):undefined,ic:x=>isrc(x),u:x=>{const L=(Array.isArray(x)?x:[]).map(upc).filter(Boolean).slice(0,20);return L.length?L:undefined},s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
+ d:x=>/^\d{4}(-\d\d){0,2}$/.test(x)?x:undefined,t:x=>['Album','EP','Single','Compilation','Mixtape'].includes(x)?x:undefined,at:x=>['album','single','compilation'].includes(x)?x:undefined,
+ im:x=>/^\w{1,80}$/.test(x)||/^ca:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x)?x:undefined,l:x=>Array.isArray(x)&&x.length?x.filter(y=>typeof y==='string').slice(0,2000).map(y=>y.slice(0,600)):undefined,
  when:x=>typeof x==='string'&&x.length<40&&!isNaN(new Date(x))?x:undefined};
-const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',u:'u',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',im:'im',pn:'l'};
-const SONG={n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l',ic:'ic'};
-const FIND={t:'t',k:'n',d:'d'};
+const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',u:'u',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',zm:'id',im:'im',pn:'l'};
+const SONG={z:'b',za:'d',ix:'ix',zr:'zr',n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l',ic:'ic'};
+const FIND={t:'t',d:'d'};
 const pickOut=(x,M)=>{const r={};for(const f in M){const v=Object.hasOwn(x,f)?KIND[M[f]](x[f]):undefined;if(v!==undefined)r[f]=v}return r};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const idOf=k=>k==='a'?RID:x=>typeof x==='string'&&ID.test(x);
@@ -576,12 +583,13 @@ function readBackup(j){
  if(!isObj(j)||j.what!==MARK)return null;
  if(j.v!==1)throw new Error('This backup was made by a newer version of the page. Reload the page and try again.');
  if(!Array.isArray(j.rows)||!Array.isArray(j.songs)||!isObj(j.scores))throw new Error('This backup is damaged, so nothing was changed.');
- const b={made:KIND.when(j.made)||'',A:{},S:{},SC:{a:{},s:{}},F:{},meta:{},lost:0};
+ const b={made:KIND.when(j.made)||'',A:{},S:{},SC:{a:{},s:{}},F:{},meta:{},lost:0,cut:0};
  for(const x of j.rows){if(!isObj(x)||!RID(x.i)||typeof x.n!=='string'){b.lost++;continue}
   const r={c:0,q:0,o:1e9,a:'',...pickOut(x,ROW),i:x.i},ids=(KIND.l(x.ids)||[]).filter(RID);if(ids.length>1)r.ids=ids;b.A[x.i]=r}
  for(const x of j.songs){if(!isObj(x)||typeof x.i!=='string'||!ID.test(x.i)||typeof x.n!=='string'){b.lost++;continue}b.S[x.i]={o:1e9,q:0,a:'',al:'',an:'',...pickOut(x,SONG),i:x.i}}
  for(const k of ['a','s'])if(isObj(j.scores[k]))for(const [id,v] of Object.entries(j.scores[k]))if((k==='a'?RID(id):ID.test(id))&&Number.isInteger(v)&&v>=1&&v<=10)b.SC[k][id]=v;
- if(isObj(j.finds))for(const [id,f] of Object.entries(j.finds))if(ID.test(id)&&isObj(f))b.F[id]=pickOut(f,FIND);
+ if(isObj(j.finds))for(const [id,f] of Object.entries(j.finds)){if(isObj(f)&&f.m!==1)b.cut++;if((ID.test(id)||/^z:/.test(id)&&RID(id))&&isObj(f)&&f.m===1)b.F[id]={m:1,...pickOut(f,FIND)}}
+ b.cut+=dropDeezer(Object.values(b.A));
  b.RK=readRanking(j.ranks);b.ses=isObj(j.ranks)?readSitting(j.ranks.now):null;
  const m=isObj(j.meta)?j.meta:{},at=isObj(m.at)?m.at:{};
  for(const f of ['updated','changed']){const w=KIND.when(m[f]);if(w)b.meta[f]=w}
@@ -595,12 +603,13 @@ function readBackup(j){
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
 function reviewBackup(b,rest){
  const R=Object.values(b.A),day=b.made?new Date(b.made).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'',here=demo?realSC:SC;
- const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),(b.RK.a.u||[]).length+(b.RK.s.u||[]).length&&num((b.RK.a.u||[]).length+(b.RK.s.u||[]).length)+' to listen to',Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
+ const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),(b.RK.a.u||[]).length+(b.RK.s.u||[]).length&&num((b.RK.a.u||[]).length+(b.RK.s.u||[]).length)+' to listen to',Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on MusicBrainz','types found on MusicBrainz'),(n=>n&&many(n,'album or song','albums and songs')+' added by name')(R.filter(r=>r.z).length+Object.values(b.S).filter(s=>s.z).length)].filter(Boolean);
  let clash=0;for(const k of ['a','s'])for(const id in b.SC[k])if(here[k][id]&&here[k][id]!==b.SC[k][id])clash++;
  const newer=!demo&&b.made&&[meta.updated,meta.changed,RK.a.at,RK.s.at].some(x=>x&&x>b.made);
  review('<h3>'+(day?'Your backup from '+day:'Your backup')+'</h3><ul>'+has.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
   (b.lost?'<p class="warn"><b>Check this first.</b> '+many(b.lost,'entry','entries')+' in this file couldn\'t be read and would be left out.</p>':'')+
   (demo?'':'<p>This replaces the library you have here now ('+many(Object.values(A).length,'release')+', '+many(Object.values(tunes()).length,'song')+').</p>'+(newer?'<p class="warn"><b>Check this first.</b> The library here has changed since this backup was made.</p>':''))+
+  (b.cut?'<p class="small">It was made when types came from Deezer. The site can\'t keep those, so they\'re left out, and you can look them up again after this.</p>':'')+
   (scoreCount(here)?'<p>Scores you only have here stay.'+(clash?' '+many(clash,'score is','scores are')+' different in the backup, and the backup\'s will be used.':'')+'</p>':'')+
   (ranked(b.RK)&&!demo&&ranked(RK)?'<label class="check"><input type="checkbox" id="useRank" checked><span>Use the ranking in the backup ('+num(ranked(b.RK))+') in place of the one here ('+num(ranked(RK))+')</span></label>':'')+
   (rest.length?'<p class="small">Not used: '+esc(rest.join(', '))+'. Add '+(rest.length===1?'it':'them')+' after this.</p>':'')+
@@ -633,163 +642,23 @@ const sheet=rows=>'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n
 function listCSV(){
  const songs=state.tab==='s',v=view(),pl=x=>(x.pn||[]).join('; '),url=(k,id)=>demo?'':'https://open.spotify.com/'+k+'/'+id,date=r=>day(r).replace(/-00/g,'');
  const any=RI[songs?'s':'a'].size,RH=any?['Place in my ranking','Ranking score']:[],rc=(k,id)=>{const r=RI[k].get(id);return any?r?[r.no,r.score.toFixed(1)]:['','']:[]};
- const rows=songs?[['Title','Artist','Release','Release date','Type','Score',...RH,'Date added','Liked','Playlists','Length',...(has.bpm?['BPM']:[]),'Spotify link'],...v.map(s=>{const r=A[s.al]||{};return [s.n,s.a,s.an,date(r),typeOf(r),SC.s[s.i],...rc('s',s.i),s.ad,s.lk?'Yes':'',pl(s),mmss(s.d),...(has.bpm?[s.b||'']:[]),url('track',s.i)]})]
-  :[['Title','Artist','Release date','Type','Score',...RH,'Date added','Saved','Liked songs','Playlists',...(has.plays?['Plays']:[]),'Spotify link'],...v.map(r=>[r.n,r.a,date(r),typeOf(r),SC.a[r.i],...rc('a',r.i),r.ad,r.s?'Yes':'',r.c||'',pl(r),...(has.plays?[r.p||'']:[]),noPage(r)?'':url('album',r.i)])];
+ const rows=songs?[['Title','Artist','Release','Release date','Type','Score',...RH,'Date added','Liked','Playlists','Length',...(has.bpm?['BPM']:[]),'Spotify link'],...v.map(s=>{const r=relOf(s);return [s.n,s.a,s.an,date(r),keptType(r),SC.s[s.i],...rc('s',s.i),s.ad,s.lk?'Yes':'',pl(s),mmss(s.d),...(has.bpm?[s.b||'']:[]),noPage(s)?'':url('track',s.i)]})]
+  :[['Title','Artist','Release date','Type','Score',...RH,'Date added','Saved','Liked songs','Playlists',...(has.plays?['Plays']:[]),'Spotify link'],...v.map(r=>[r.n,r.a,date(r),keptType(r),SC.a[r.i],...rc('a',r.i),r.ad,r.s?'Yes':'',r.c||'',pl(r),...(has.plays?[r.p||'']:[]),noPage(r)?'':url('album',r.i)])];
  const slug=filters.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
  download('every-last-album'+(songs?'-songs':'')+(slug&&'-'+slug)+'.csv',sheet(rows),'text/csv');
  return v.length;
 }
 async function listText(){
  const songs=state.tab==='s',v=view(),sc=x=>scoreOf(songs?'s':'a',x);
- const t=v.map((x,i)=>{const y=(songs?A[x.al]||{}:x).y;return (i+1)+'. '+x.n+(x.a?' by '+x.a:'')+(y>0?' ('+y+')':'')+(sc(x.i)?', '+showScore(sc(x.i))+'/10':'')}).join('\n');
+ const t=v.map((x,i)=>{const y=(songs?relOf(x):x).y;return (i+1)+'. '+x.n+(x.a?' by '+x.a:'')+(y>0?' ('+y+')':'')+(sc(x.i)?', '+showScore(sc(x.i))+'/10':'')}).join('\n');
  try{await navigator.clipboard.writeText(t)}
  catch(e){const a=Object.assign(document.createElement('textarea'),{value:t});a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw e}
  return v.length;
 }
-// ---------- types Exportify doesn't give, looked up on Deezer when the visitor asks ----------
-// F: release id -> what was found: {t: type, k: tracks, d: release date}, or {} when Deezer had no clear match
-let F={};
-const found=r=>{if(F[r.i])return F[r.i];for(const id of r.ids||[])if(F[id])return F[id]};
-const needsType=r=>!r.h&&!fileType(r)&&!r.zt,needsDay=r=>!r.h&&/^\d{4}$/.test(r.rd||'');
-const todo=()=>demo?[]:Object.values(A).filter(r=>(needsType(r)||needsDay(r))&&!found(r)).sort((a,b)=>(needsType(b)-needsType(a))||a.o-b.o);
-const look={on:false,stop:false,frame:null,wait:{},users:0,n:0,next:0,left:0,total:0,types:0};
-addEventListener('message',e=>{
- if(!look.frame||e.source!==look.frame.contentWindow||!e.data)return;
- if(e.data.ready){look.ready&&look.ready();return}
- const w=look.wait[e.data.n];if(!w)return;delete look.wait[e.data.n];w(e.data);
-});
-const openFrame=()=>look.fp=look.fp||new Promise((ok,no)=>{
- const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.hidden=true;f.title='Deezer lookup';f.src=location.href.split(/[?#]/)[0]+'?lookup';
- const t=setTimeout(()=>{f.remove();look.frame=look.fp=null;no(new Error('frame'))},15000);look.ready=()=>{clearTimeout(t);look.ready=null;ok()};look.frame=f;document.body.append(f);
-});
-// the type lookup and the search by name share the frame; the last one done with it closes it
-const closeFrame=()=>{if(--look.users>0||!look.frame)return;look.frame.remove();look.frame=look.fp=null;for(const n in look.wait)look.wait[n]({fail:'offline'});look.wait={}};
-// one question to the frame. Deezer allows 50 in 5 seconds; this stays near 40
-async function ask(m,byName){
- for(let tries=0;;tries++){
-  const now=Date.now(),at=Math.max(now,look.next);look.next=at+112;if(at>now)await new Promise(r=>setTimeout(r,at-now));
-  if(!byName&&look.stop)throw new Error('stopped');if(!look.frame)throw new Error('offline');
-  const n=++look.n,a=await new Promise(r=>{look.wait[n]=r;setTimeout(()=>{if(look.wait[n]){delete look.wait[n];r({fail:'offline'})}},25000);look.frame.contentWindow.postMessage({n,...m},'*')});
-  if(Array.isArray(a.items))return a.items.filter(x=>x&&typeof x.title==='string'&&typeof x.artist==='string');
-  if(a.fail==='none')return [];
-  if(tries>=(byName?1:4))throw new Error('offline');
-  look.next=Math.max(look.next,Date.now()+(a.fail==='busy'?5000:2000*(tries+1)));
- }
-}
-const DTYPE={album:'Album',ep:'EP',single:'Single',compile:'Compilation'};
-const dzType=x=>x.type==='single'&&x.tracks>=4?'EP':x.type==='ep'&&x.tracks>=7?'Album':DTYPE[x.type]||''; // same track counts as the rest of the page
-// titles compare without "(feat. X)" and a closing "EP", which the two services write differently
-const bare=t=>plain(String(t||'').replace(/(\S)\s*[([](feat|ft|featuring|with)\b[^)\]]*[)\]]/gi,'$1')).replace(/ (ep|single)$/,'');
-const joined=a=>plain(String(a||'').replace(/&/g,' '))+' '; // "A & B" there is "A, B" here
-async function lookUp(r){
- const who=String(r.a||'').split(', ')[0],title=bare(r.n),me=plain(who),all=joined(r.a);if(!title||!me)return {};
- const fits=L=>L.filter(x=>bare(x.title)===title&&(plain(x.artist)===me||/[,&]/.test(x.artist)&&all.startsWith(joined(x.artist)))&&dzType(x)&&!(r.mt>x.tracks));
- const q=s=>String(s).replace(/["\\]/g,' ').slice(0,120);
- let L=fits(await ask({q:q(r.n)+' '+q(who)})); // plain words find more than Deezer's artist: and album: fields do
- const short=r.n.replace(/[([].*$/,'').trim();if(!L.length&&short&&short!==r.n)L=fits(await ask({q:q(short)+' '+q(who)}));
- if(!L.length)return {};
- const sure=()=>new Set(L.map(dzType)).size===1;
- // more than one kind of release has this name, or the one song here shares its name with an album: only the same release day settles it
- const doubt=!sure()||(r.g&&dzType(L[0])!=='Single');
- const out={};
- if(doubt||needsDay(r)){
-  const D=[];for(const x of L.slice(0,5)){const [y]=await ask({album:x.id});if(y&&/^\d{4}-\d\d-\d\d$/.test(y.date))D.push(y)}
-  if(needsDay(r)){const days=[...new Set(D.map(y=>y.date).filter(d=>exact(d)&&d.slice(0,4)===r.rd))];if(days.length===1)out.d=days[0]}
-  if(doubt){const same=D.filter(y=>exact(r.rd)?y.date===r.rd:out.d&&y.date===out.d).map(y=>y.id);L=L.filter(x=>same.includes(x.id));if(!L.length||!sure())return out}
- }
- out.t=dzType(L[0]);if(new Set(L.map(x=>x.tracks)).size===1)out.k=L[0].tracks;
- return out;
-}
-async function findTypes(){
- if(look.on||demo)return;
- const list=todo().map(r=>r.i);if(!list.length)return;
- Object.assign(look,{on:true,stop:false,total:list.length,left:list.length,types:0,trouble:''});lookBar();
- look.users++;let batch=[];
- const flush=async()=>{const b=batch;batch=[];if(b.length)await tx(['finds'],'readwrite',t=>{for(const [k,v] of b)t.objectStore('finds').put(v,k)}).catch(e=>{console.warn(e);kept='none'})};
- try{
-  await openFrame();
-  const work=async()=>{while(list.length&&!look.stop){
-   const id=list.shift(),r=A[id];if(!r||r.h){look.left--;continue}
-   const f=await lookUp(r);F[id]=f;batch.push([id,f]);look.left--;if(f.t&&needsType(r))look.types++;
-   if(batch.length>=50)await flush();
-   lookBar();
-   const box=$('list').querySelector('.rel .sc[data-rs="'+id+'"]');if(box)box.closest('.row').querySelector('.ty').innerHTML=typeCell(r); // the row on screen, without redrawing the list
-  }};
-  await Promise.all(Array.from({length:10},work));
- }catch(e){if(e.message!=='stopped'){console.warn(e);look.trouble=e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer stopped answering. Check your connection, or try again in a few minutes.'}look.stop=true}
- await flush();look.on=false;closeFrame();
- tell('finds');render(true);
-}
-// the line above the list: offer, progress, result
-function lookBar(){
- const R=demo?[]:Object.values(A),left=todo(),lt=left.filter(needsType).length,blank=R.filter(r=>!r.h&&!typeOf(r).replace('Single?','')).length,b=$('look');
- const show=look.on||look.trouble||(!demo&&lt>0&&!noLook);b.classList.toggle('hide',!show);
- $('again').classList.toggle('hide',demo||look.on||!(blank||left.length));
- $('lookGo').textContent=look.on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
- if(!show)return;
- const mins=n=>{const m=Math.ceil(n*1.25*.12/60);return m<2?'about a minute':'about '+m+' minutes'};
- $('lookText').textContent=look.on?num(look.total-look.left)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found. You can keep browsing, but leave this tab open.'
-  :(look.trouble?look.trouble+' ':'')+many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. Deezer, another music service, can fill in most of them. It takes '+mins(left.length)+', and it sends Deezer those titles and artists.';
- $('lookNo').classList.toggle('hide',look.on);
- $('lookFill').style.width=(look.on?(1-look.left/look.total)*100:0)+'%';$('lookTrack').classList.toggle('hide',!look.on);
-}
-
-// ---------- albums added by hand, found by name on Deezer ----------
-// Their ids start with z: until the same release turns up in a file. r.z: added by hand, za: when, zt: type, zk: tracks
-const byHand=r=>!!r.z&&!r.s&&!r.c&&!r.q;
-const noPage=r=>/^[hz]:/.test(r.i); // no Spotify address of its own
-// the row that is the same release as z, if there is one
-function twin(z){
- const t0=bare(z.n),a0=mainArtist(z.a);let best=null,rank=0;
- for(const r of Object.values(A)){
-  if(noPage(r)||bare(r.n)!==t0||mainArtist(r.a)!==a0||(z.zk&&r.mt>z.zk))continue;
-  const day=exact(r.rd)&&r.rd===z.rd,f=found(r),t=fileType(r)||(f&&f.t)||(!day&&r.g?'Single':'');
-  if(!day&&(!(r.y>0&&z.y>0)||Math.abs(r.y-z.y)>1||(r.k&&z.zk&&r.k!==z.zk)))continue;
-  if(t&&z.zt&&t!==z.zt&&!(day&&r.k&&r.k===z.zk))continue;
-  const s=1+(day?4:0)+(r.k&&r.k===z.zk?2:0)+(r.s?1:0);if(s>rank){rank=s;best=r}
- }
- return best;
-}
-const hand={items:[],n:0,open:false};
-const fromDeezer=x=>({i:'z:'+x.id,n:x.title,a:x.artist,y:+x.date.slice(0,4)>1800?+x.date.slice(0,4):0,rd:/^[12]\d{3}-\d\d-\d\d$/.test(x.date)?x.date:undefined,im:x.im?'dz:'+x.im:undefined,c:0,q:0,o:1e9,z:1,zt:dzType(x),zk:x.tracks||undefined});
-async function handSearch(q){
- const n=++hand.n,out=$('handOut'),old=()=>n!==hand.n||!hand.open;hand.items=[];
- q=q.trim().slice(0,120);if(!q){out.innerHTML='';return}
- out.innerHTML='<p>Searching…</p>';
- try{
-  await openFrame();if(old())return;
-  const seen=new Set(),L=(await ask({q},true)).filter(x=>{const k=[plain(x.title),plain(x.artist),x.type,x.tracks].join('|');return x.id&&!seen.has(k)&&seen.add(k)}).slice(0,12);if(old())return;
-  hand.items=L.map(x=>({x,r:null}));
-  if(!L.length){out.innerHTML='<p>Deezer found nothing for that. Try only the title, or only the artist.</p>';return}
-  out.innerHTML='<ul class="list">'+L.map((x,j)=>'<li class="row hit" data-j="'+j+'">'+handRow(hand.items[j])+'</li>').join('')+'</ul>';
-  // the search gives no dates, so each result is asked about once more
-  await Promise.all(hand.items.map(async(h,j)=>{
-   const [y]=await ask({album:h.x.id},true).catch(()=>[]);if(old())return;
-   if(y)h.r=fromDeezer(y);else h.bad=true;
-   const li=out.querySelector('[data-j="'+j+'"]');if(li)li.innerHTML=handRow(h);
-  }));
- }catch(e){if(old())return;console.warn(e);out.innerHTML='<p>'+(e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer isn\'t answering. Check your connection, or try again in a minute.')+'</p>'}
-}
-function handRow(h){
- const r=h.r||fromDeezer({...h.x,date:''}),own=h.r&&(A[ALIAS[r.i]||r.i]||twin(r));
- return sleeve(r)+'<div class="m"><div class="nm">'+esc(r.n)+'</div><div class="by">'+esc(r.a)+'</div></div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+r.zt+(r.zk?'<small>'+many(r.zk,'song')+'</small>':'')+'</span></div>'+
-  (h.bad?'<span class="small">No details</span>':own?'<span class="own">In your library</span>':'<button type="button" class="solid" data-add'+(h.r?'':' disabled')+' aria-label="Add '+esc(r.n)+' by '+esc(r.a)+'">Add</button>');
-}
-async function addHand(r){
- const to=ALIAS[r.i]||r.i,now=new Date();r.za=now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate());
- if(!A[to])A[to]={...r,i:to,ad:r.za,ids:to!==r.i?[to,...Object.keys(ALIAS).filter(k=>ALIAS[k]===to)]:undefined};
- for(const k of Object.keys(meta.gone||{}))if(meta.gone[k]===to)delete meta.gone[k];
- mapAlias();addHistory(null);meta.changed=now.toISOString();await saveLib();render(true);
-}
-async function removeHand(id){
- const r=A[id];if(!r||!byHand(r))return;
- for(const x of r.ids||[])if(x!==id)(meta.gone=meta.gone||{})[x]=id;
- delete A[id];mapAlias();meta.changed=new Date().toISOString();await saveLib();render(true);
- $('outNote').textContent='Removed '+r.n+'.'+(SC.a[id]?' Its score comes back if you add it again.':'');
-}
+//%LOOK%
 function handPanel(open){
  if(open===hand.open)return;hand.open=open;$('hand').classList.toggle('hide',!open);$('handBtn').setAttribute('aria-expanded',open);
- if(open){panel(false);rankPanel(false);funPanel('');look.users++;$('hand').scrollIntoView({block:'nearest'});$('handQ').focus({preventScroll:true})}else{hand.n++;hand.items=[];$('handOut').innerHTML='';$('handQ').value='';closeFrame()}
+ if(open){panel(false);rankPanel(false);funPanel('');$('hand').scrollIntoView({block:'nearest'});$('handQ').focus({preventScroll:true})}else{hand.n++;hand.items=[];$('handOut').innerHTML='';$('handQ').value='';hand.q='';hand.kind='all';$('handKinds').classList.add('hide')}
 }
 
 //%RANK%
@@ -798,7 +667,7 @@ function handPanel(open){
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 const INKS=[['#1ed760','#0b5d2a'],['#f4b6c2','#b3202c'],['#f2542d','#ffd9b0'],['#2b4bd8','#a9d3ff'],['#f7d84a','#d8441f'],['#0b5d2a','#f3e7c9'],['#6d3bb8','#f4b6c2'],['#0f8f8a','#f7d84a'],['#e9e4d6','#2b4bd8'],['#a3214f','#f7a13d']];
-const picURL=(im,big)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(big===2?'/500x500':big?'/250x250':'/56x56')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+(big===2?im:im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851'));
+const picURL=(im,big)=>im.startsWith('ca:')?'https://coverartarchive.org/release-group/'+im.slice(3)+'/front-'+(big===2?500:250):'https://i.scdn.co/image/'+(big===2?im:im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851'));
 // a drawn sleeve with the release's first letter; the real cover sits on top once it has loaded
 const sleeve=(r,big)=>{
  const h=hash(r.n+r.a),[a,b]=INKS[h%INKS.length],l=[...(r.n||'?').trim()][0]||'?';
@@ -820,10 +689,10 @@ function wall(){
  let h='';for(let i=0;i<168;i++)h+=sleeve(pick[(i+Math.floor(i/pick.length)*11)%pick.length],1);
  $('wall').innerHTML=h;
 }
-// what the visitor's own files say, then what Deezer said, then a guess
+// what the visitor's own files say, then what MusicBrainz said, then what Deezer lent for now, then a guess. keptType leaves Deezer out, for anything that's saved
 const fileType=r=>r.at==='compilation'?'Compilation':r.at==='album'?'Album':r.at==='single'?(r.k>=4?'EP':'Single'):r.k>0?(r.k<=3?'Single':r.k<=6?'EP':'Album'):r.mt>=7?'Album':'';
-const typeOf=r=>{const t=fileType(r)||r.zt;if(t||r.h)return t;const f=found(r);return f&&f.t||(r.g?'Single?':'')};
-const typeCell=r=>typeOf(r)||(!r.h&&found(r)?'<span class="unk" title="Deezer had no clear match for this one">Unknown</span>':'');
+const typeOf=r=>keptType(r,true),keptType=(r,all)=>{const t=fileType(r)||r.zt;if(t||r.h)return t||'';const f=found(r),d=all===true&&lent(r);return f&&f.t||d&&d.t||(r.g?'Single?':'')};
+const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&found(r)?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
 const day=r=>{const f=needsDay(r)&&found(r);return f&&f.d||(r.rd?(r.rd+'-00-00').slice(0,10):r.y>0?r.y+'-00-00':'')};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dayTxt=r=>{const [,m,d]=day(r).split('-').map(Number);return m&&!(m===1&&d===1)?MON[m-1]+(d?' '+d:''):''};
@@ -833,23 +702,23 @@ const decade=y=>Math.floor(y/10)*10;
 const whenOk=y=>{const w=state.when;return !w.size||(y>0?w.has('y'+y)||w.has('d'+decade(y)):w.has('none'))};
 const typeOk=t=>!state.type.size||state.type.has(t.replace('?','')||'none');
 // from: 'liked', 'saved', 'lists' = any playlist, 'l:name' = one playlist
-const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&(!!r.s||!!x.als&&x.als.some(i=>A[i]&&A[i].s))||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
+const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&(!!r.s||!!x.als&&x.als.some(i=>A[i]&&A[i].s))||w.has('hand')&&!!x.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
 const low=x=>String(x||'').toLowerCase(),artist=x=>low(x).replace(/^the /,'');
 const coll=new Intl.Collator(undefined,{numeric:true}),az=coll.compare;
 // ranked ones by place, then the ones that only have a score given by hand
 const byPlace=(k,a,b)=>{const p=RI[k].get(a.i),q=RI[k].get(b.i);return p&&q?p.no-q.no:p?-1:q?1:(SC[k][b.i]||0)-(SC[k][a.i]||0)};
 const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('a',a,b)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
-const tk=r=>({Album:0,EP:1,Compilation:2,Single:3,'Single?':3}[typeOf(r)]??4);
-const sd=s=>day(A[s.al]||{});
+const tk=r=>({Album:0,EP:1,Compilation:2,Mixtape:0.5,Single:3,'Single?':3}[typeOf(r)]??4);
+const sd=s=>day(relOf(s));
 const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('s',a,b)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
 const FLIP={dateDesc:'dateAsc',long:'short',fast:'slow'};
 let filters='',has={plays:false,bpm:false},qT=0; // qT: a search still being typed
-const yearOf=x=>(state.tab==='s'?A[x.al]||{}:x).y;
+const yearOf=x=>(state.tab==='s'?relOf(x):x).y;
 // everything the filters let through, apart from the dates, which the tabs count
 function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
  return Object.values(songs?tunes():A).filter(x=>{
-  const r=songs?A[x.al]||{}:x;
+  const r=songs?relOf(x):x;
   if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i]||state.score.has('listen')&&UN[k0].has(x.i))||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
   return !q||low(x.n+' '+x.a+' '+(x.als?alsoOn(x).map(r=>r.n).join(' ')+' ':'')+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
@@ -869,8 +738,8 @@ const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
 // the other releases a joined song is on
 const alsoOn=s=>(s.als||[]).filter(i=>i!==s.al&&A[i]).map(i=>A[i]);
-const onRel=s=>{const r=A[s.al],L=alsoOn(s),to=r=>link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (r?to(r):esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
-const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const onRel=s=>{const r=relOf(s),L=alsoOn(s),to=r=>!r.n?'':link(!r.i||noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (to(r)||esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
+const songRow=(s,pc)=>{const r=relOf(s);return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link(noPage(s)?'https://open.spotify.com/search/'+encodeURIComponent(s.n+' '+s.a):'https://open.spotify.com/track/'+s.i,s.n)+(songByHand(s)?tag('Added by name')+'<button type="button" class="rm" data-rm="'+esc(s.i)+'" aria-label="Remove '+esc(s.n)+'">Remove</button>':s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
 function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
@@ -893,7 +762,7 @@ function bins(L){
  const ys=Object.keys(there).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
  $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'"'+(yc[y]?'':' class="zero"')+'>'+y+' <small>'+num(yc[y]||0)+'</small></button>').join('');
 }
-const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',listen:'To listen',hand:'Scored by hand'};
+const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Mixtape:'Mixtapes',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',listen:'To listen',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
 const ORDER={when:(a,b)=>txt(b.slice(1),a.slice(1)),type:(a,b)=>Object.keys(TYPES).indexOf(a)-Object.keys(TYPES).indexOf(b)};
 const picked=f=>[...state[f]].sort(ORDER[f]);
@@ -906,8 +775,8 @@ function menus(){
   if(m.dataset.h!==html){m.dataset.h=html;m.innerHTML=html} // left alone while open, so ticking keeps its place
   for(const c of m.querySelectorAll('input'))c.checked=state[f].has(c.value);
  };
- fill('ddType','type','Type',[['',Object.entries(TYPES)]]);
- fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?state.tab==='a'&&Object.values(A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
+ const mix=state.type.has('Mixtape')||Object.values(A).some(r=>typeOf(r)==='Mixtape')||state.tab==='s'&&Object.values(S).some(s=>s.zr&&s.zr.zt==='Mixtape');fill('ddType','type','Type',[['',Object.entries(TYPES).filter(([k])=>k!=='Mixtape'||mix)]]);
+ fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?Object.values(state.tab==='s'?S:A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
  const by=Object.keys(SC[state.tab]).length;fill('ddScore','score','Ranking',[['',Object.entries(SCORE).filter(([k])=>state.score.has(k)||(k==='hand'?by:k!=='listen'||UN[state.tab].size))]]);
 }
 function render(quiet){
@@ -940,7 +809,14 @@ $('addBtn').onclick=()=>{const open=$('panel').classList.contains('hide');panel(
 $('saveBtn').onclick=saveBackup;
 $('handBtn').onclick=()=>handPanel(!hand.open);$('handX').onclick=()=>{handPanel(false);$('handBtn').focus({preventScroll:true})};
 $('handForm').onsubmit=e=>{e.preventDefault();handSearch($('handQ').value)};
-$('handOut').onclick=async e=>{const b=e.target.closest('[data-add]');if(!b)return;const li=b.closest('[data-j]'),h=hand.items[li.dataset.j];if(!h||!h.r)return;b.disabled=true;await addHand(h.r);hand.items.forEach((x,j)=>{const l=$('handOut').querySelector('[data-j="'+j+'"]');if(l&&(x===h||x.r&&twin(x.r)))l.innerHTML=handRow(x)});$('handNote').textContent='Added '+h.r.n+'.'+(kept==='none'?' This browser wouldn\'t save it, so it\'ll be gone when you close the page.':'');$('handQ').focus({preventScroll:true})};
+$('handKinds').innerHTML=Object.entries(HKIND).map(([k,n])=>'<button type="button" data-hk="'+k+'" aria-pressed="'+(k==='all')+'">'+n+'</button>').join('');
+$('handKinds').onclick=e=>{const b=e.target.closest('[data-hk]');if(b){hand.kind=b.dataset.hk;handSearch(hand.q||$('handQ').value)}};
+$('handOut').onclick=async e=>{
+ const b=e.target.closest('[data-add],[data-addrel]');if(!b)return;const h=hand.items[b.closest('[data-j]').dataset.j];if(!h)return;b.disabled=true;
+ const rel='addrel' in b.dataset,z=h.x.zr;rel?await addHand({c:0,q:0,o:1e9,z:1,...z,i:'z:'+z.zm}):h.song?await addSong(h.x):await addHand(h.x);
+ for(const li of $('handOut').querySelectorAll('[data-j]'))li.innerHTML=handRow(hand.items[li.dataset.j]);
+ $('handNote').textContent='Added '+(rel?z.n:h.x.n)+(h.song&&!rel?' to your songs':' to your releases')+'.'+(kept==='none'?' This browser wouldn\'t save it, so it\'ll be gone when you close the page.':'');$('handQ').focus({preventScroll:true});
+};
 $('list').onclick=e=>{const b=e.target.closest('[data-rm],[data-rs],[data-un]');if(!b)return;if(b.dataset.un){heardIt(kindOf(),b.dataset.un);return}b.dataset.rm?removeHand(b.dataset.rm):rankOne(b.dataset.k,b.dataset.rs)};
 $('files').onchange=e=>take(e.target.files);
 $('review').onclick=e=>{const t=e.target;if(t.id==='go')commit();else if(t.id==='no'){pending=null;$('files').value='';review('')}else if('all' in t.dataset)for(const c of document.querySelectorAll('[data-l]'))c.checked=!!t.dataset.all;if('all' in t.dataset)preview()};
@@ -984,9 +860,13 @@ $('yearRow').onclick=e=>{
 $('more').onclick=()=>{const n=state.shown;state.shown+=PAGE;render();const x=$('list').children[n],f=x&&x.querySelector('a,button');if(f)f.focus({preventScroll:true})};
 const readCovers=()=>{try{return localStorage.getItem('every-last-album.covers')!=='off'}catch(e){return true}};covers=readCovers();
 $('covers').checked=covers;$('covers').onchange=e=>{covers=e.target.checked;try{localStorage.setItem('every-last-album.covers',covers?'on':'off')}catch(x){}render()};
+let noDz=false;try{noDz=localStorage.getItem('every-last-album.deezer')==='no'}catch(e){}
 let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='no'}catch(e){}
 const setNoLook=v=>{noLook=v;try{localStorage.setItem('every-last-album.lookup',v?'no':'')}catch(e){}};
 $('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';findTypes()}};
+$('dzGo').onclick=()=>{if(look.on==='dz'){look.stop=true;$('dzText').textContent='Stopping…'}else askDeezer()};
+$('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();$('q').focus({preventScroll:true})};
+$('againDz').onclick=()=>{noDz=false;try{localStorage.removeItem('every-last-album.deezer')}catch(e){}lookBar();$('dz').scrollIntoView({block:'center'});askDeezer()};
 $('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();$('q').focus({preventScroll:true})};
 // from "Good to know": start, carry on, or check the unknown ones again
 $('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}render();$('look').scrollIntoView({block:'center'});findTypes()};
@@ -994,14 +874,14 @@ $('wipe').onclick=async()=>{
  look.stop=true;
  if(!confirm('Delete your list, your scores and everything else this page has saved in this browser? Only a backup file can bring it back.'))return;
  try{await tx(['lib','scores','finds','ranks'],'readwrite',t=>{for(const s of ['lib','scores','finds','ranks'])t.objectStore(s).clear()});tell('wipe')}catch(e){console.warn(e);say('This browser wouldn\'t delete them. You can clear this site\'s data in your browser\'s settings instead.');return}
- SC={a:{},s:{}};ALIAS={};F={};RK=noRanks();ses=null;enterDemo();realSC={a:{},s:{}};state={...state,q:'',...none(),shown:PAGE,sort:'recent',ssort:'recent'};panel(true);render();say('Your list and scores are gone from this browser.');scrollTo({top:0});
+ SC={a:{},s:{}};ALIAS={};F={};DF={};RK=noRanks();ses=null;enterDemo();realSC={a:{},s:{}};state={...state,q:'',...none(),shown:PAGE,sort:'recent',ssort:'recent'};panel(true);render();say('Your list and scores are gone from this browser.');scrollTo({top:0});
 };
 // another tab changed something
 if(chan)chan.onmessage=async e=>{
  if(e.data==='wipe'){location.reload();return}
  if(e.data==='lib'){await load();if(pending&&!pending.backup)preview();else if(!pending)panel(false);render()}
  else if(e.data==='ranks'){try{const [r,now]=await readRanks();if(demo){realRK=r;realSes=now}else{RK=r;ses=now;if(!ses)rk.going=false;rankDraw();render(true)}}catch(x){}}
- else if(e.data==='finds'){try{Object.assign(F,await readAll('finds'));render(true)}catch(x){}}
+ else if(e.data==='finds'){try{Object.assign(F,onlyMB(await readAll('finds')));render(true)}catch(x){}}
  else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;render(true)}}catch(x){}}
 };
 (async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.')})();

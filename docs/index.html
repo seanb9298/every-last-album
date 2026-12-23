@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+f7WyQMRSt7fcAbsQqZe0s23K0iEhC8o6G1yLR1IM0w=' 'sha256-0tdhLT+CyMovxV72/SP92bk19UofChKheOT4nAHdy+8=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://cdn-images.dzcdn.net data:; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
-<script data-main="'sha256-0tdhLT+CyMovxV72/SP92bk19UofChKheOT4nAHdy+8='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pC6QZoKMbom5Ci9L+zaBDxumwBACSTQ8HVFij4eZ61o=' 'sha256-vRfsbVSRdY/BA9zkKuXaD94Z4k1itDFnI+ufbCTV3w0=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org data:; connect-src https://musicbrainz.org; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
+<script data-main="'sha256-vRfsbVSRdY/BA9zkKuXaD94Z4k1itDFnI+ufbCTV3w0='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
 // Deezer answers with a script, so that script only ever runs in the frame, which can't reach this page's data or storage.
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
 const rule=document.createElement('meta');rule.httpEquiv='Content-Security-Policy';
-rule.content=look?"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src "+main+" https://api.deezer.com":'script-src '+main; // only the frame may load from Deezer
+rule.content=look?"default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src "+main+" https://api.deezer.com":'script-src '+main; // only the frame may load from Deezer
 document.head.append(rule);
 if(!look)return;
 window.lookupFrame=true;
-const text=x=>typeof x==='string'?x.slice(0,400):'',clean=x=>({id:Number(x.id)||0,title:text(x.title),artist:text(x.artist&&x.artist.name),type:text(x.record_type),tracks:Number(x.nb_tracks)||0,date:text(x.release_date),im:/^[0-9a-f]{32}$/.test(x.md5_image)?x.md5_image:''});
+const text=x=>typeof x==='string'?x.slice(0,400):'',clean=x=>({id:Number(x.id)||0,title:text(x.title),artist:text(x.artist&&x.artist.name),type:text(x.record_type),tracks:Number(x.nb_tracks)||0,date:text(x.release_date)});
 addEventListener('message',e=>{
  if(e.source!==parent||!e.data||typeof e.data.n!=='number')return;
  const {n,q,album}=e.data,name='answer'+n,s=document.createElement('script');let t=0;
@@ -253,6 +253,8 @@ button.sc:not(.rs):hover{color:var(--ink);background:var(--card)}
 .menu button{display:flex;border:0;padding:0;width:100%;justify-content:flex-start;font-weight:500;font-size:16px}
 .look{margin-top:18px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}.look p{margin:0;max-width:78ch}.lb{display:flex;flex-wrap:wrap;gap:8px}.lb button:not(.solid){border-color:var(--line)}
 .track{height:6px;background:var(--line);grid-column:1/-1}.track i{display:block;height:100%;width:0;background:var(--g)}
+.dz .dzt{display:flex;align-items:center;gap:14px}.dz img{flex:none;width:48px;height:48px}
+.hk{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.hk button{min-height:40px;padding:0 14px;font-size:15px}.hk [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#handOut h3{margin:20px 0 4px;font-size:18px}#handOut .wait{color:var(--mute)}.own .ln{min-height:32px;font-size:14px;color:var(--ink)}.nm .rm{margin-inline-start:10px}
 .unk{opacity:.75;font-style:italic}
 .sl{position:relative;width:56px;height:56px;overflow:hidden;display:grid;place-items:center;border-radius:2px;background-color:var(--a);color:#fff}
 .sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -297,7 +299,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
    <div class="ctl">
     <div class="keep" role="group" aria-label="Your library">
      <button type="button" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
-     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add an album</button>
+     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add music</button>
      <button type="button" id="saveBtn" class="hide">Save a backup</button>
     </div>
     <div class="play" role="group" aria-label="Things to do">
@@ -342,9 +344,10 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
 </div></section>
 
 <section class="panel hide" id="hand" aria-labelledby="handH"><div class="wrap">
- <h2 id="handH">Add an album by name</h2>
- <form id="handForm" class="hf"><input type="search" id="handQ" placeholder="Title and artist" aria-label="Title and artist" autocomplete="off" maxlength="120"><button type="submit" class="solid">Search</button><button type="button" id="handX">Close</button></form>
- <p class="small">The search goes to Deezer, another music service, and the covers here load from there. It gets what you type and nothing from your library.</p>
+ <h2 id="handH">Add music by name</h2>
+ <form id="handForm" class="hf"><input type="search" id="handQ" placeholder="Title and artist" aria-label="Title and artist of a song, album or EP" autocomplete="off" maxlength="120"><button type="submit" class="solid">Search</button><button type="button" id="handX">Close</button></form>
+ <p class="small">Finds songs, albums, EPs, singles, mixtapes and compilations on MusicBrainz, an open music encyclopedia. It gets what you type and nothing from your library. Covers come from its Cover Art Archive.</p>
+ <div class="hk hide" id="handKinds" role="group" aria-label="What to look for"></div>
  <p id="handNote" role="status"></p>
  <div id="handOut"></div>
 </div></section>
@@ -373,6 +376,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
 
 <main class="wrap">
  <div class="look hide" id="look"><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
+ <div class="look dz hide" id="dz"><div class="dzt"><img src="data:image/png;base64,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" alt="Deezer" width="48" height="48"><p id="dzText"></p></div><div class="track hide" id="dzTrack"><i id="dzFill"></i></div><div class="lb"><button type="button" class="solid" id="dzGo">Ask Deezer</button><button type="button" id="dzNo">No thanks</button></div></div>
  <div class="count"><p id="count" role="status"></p><div id="picks" class="picks"></div><button type="button" id="reset" class="hide">Clear all</button><div class="out"><span id="outNote" role="status"></span><details class="dd" id="ddOut"><summary>Export this list</summary><div class="menu"><button type="button" data-out="csv">Download for a spreadsheet (CSV)</button><button type="button" data-out="text">Copy as text</button></div></details></div></div>
  <div class="head" id="head" role="group" aria-label="Sort by column"></div>
  <p id="moveHint" class="small" role="status"></p>
@@ -383,16 +387,17 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <h2>Good to know</h2>
   <details><summary>Where your data stays</summary>
    <p>Your list and ranking are kept in this browser, on this device. The page has no account, no server that receives your files, and no trackers. Your browser is told to block it from sending data anywhere, apart from the things below.</p>
-   <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of albums you add by name load from Deezer's.</p>
+   <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of music you add by name load from the Cover Art Archive, which the Internet Archive hosts.</p>
    <p><label class="check"><input type="checkbox" id="covers" checked> Load covers</label></p>
-   <p><b>Missing types</b> are looked up on Deezer only if you press the button for it. Deezer then gets the titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account.</p>
-   <p><b>Add an album</b> sends Deezer what you type there.</p>
-   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, your To listen list, any scores you gave by hand, the types and dates found, and albums you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
+   <p><b>Missing types</b> are looked up on MusicBrainz only if you press the button for it. It then gets the Spotify addresses, titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account. What it finds is saved here.</p>
+   <p><b>Deezer</b> is asked only if you press its own button, and only about releases MusicBrainz didn't know. It gets their titles and artists. Its answers aren't saved anywhere and go when you close the page.</p>
+   <p><b>Add music</b> sends MusicBrainz what you search for there.</p>
+   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, your To listen list, any scores you gave by hand, the types and dates found on MusicBrainz, and music you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
    <p><button type="button" id="wipe">Delete everything from this browser</button></p>
   </details>
   <details><summary>Keeping it up to date</summary>
    <p>Saved a few albums? In Exportify, press <b>Export</b> next to that one row and add the file here. New things are added, things you've removed on Spotify are taken out, and the rest stays as it is. A release that leaves keeps its place in your ranking, so it's there if it comes back.</p>
-   <p>For one or two albums, <b>Add an album</b> is quicker. It finds the album by name and adds it to this list only, not to Spotify. If the same release later arrives in a file, the two become one row and keep their place in your ranking. You can remove an album you added yourself, and a file never removes it.</p>
+   <p>For a song or an album or two, <b>Add music</b> is quicker. It finds songs, albums, EPs, singles, mixtapes and compilations by name and adds them to this list only, not to Spotify. A song you add doesn't bring its album along unless you ask for that too. If the same song or release later arrives in a file, the two become one row and keep their place in your ranking. You can remove what you added yourself, and a file never removes it.</p>
    <p>A playlist is matched by its name, so one you've renamed on Spotify counts as new here.</p>
   </details>
   <details><summary>How ranking works</summary>
@@ -417,15 +422,17 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <details><summary>Dates, types and duplicates</summary>
    <p>Release dates come from Spotify, which sometimes gives a reissue's date instead of the original's.</p>
    <p>Exportify gives a type only for albums you've saved. A single with 4 or more songs counts as an EP here. For the rest, a song from track 7 or later means it's an album, and "Single?" is a guess from a song that shares its release's name.</p>
-   <p>Deezer can fill in most of the others. A type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day settles it. The rest say "Unknown", and you can list them with Type, then Type not known. Deezer also fills in the day for releases that came with only a year, if the years agree.</p>
-   <p><button type="button" id="again" class="hide">Look for missing types</button></p>
+   <p>MusicBrainz can fill in many of the others. It's an open encyclopedia written by volunteers, and it often has a release's Spotify address, which settles it. Otherwise a type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day or year settles it. The rest say "Unknown", and you can list them with Type, then Type not known. MusicBrainz also fills in the day for some releases that came with only a year, if the years agree.</p>
+   <p>MusicBrainz answers one question a second and is often busy, so a big library takes a while. What it finds is saved as it goes, and you can stop and carry on later.</p>
+   <p>Deezer may know types that MusicBrainz doesn't. It doesn't let the site keep its answers, so they're marked "from Deezer", last until you close the page, and stay out of your backup and CSV.</p>
+   <p><button type="button" id="again" class="hide">Look for missing types</button> <button type="button" id="againDz" class="hide">Ask Deezer about the rest</button></p>
    <p>Spotify can list one release twice. Two listings become one row, marked "2 versions", when the title, main artist and year fit and something else proves it: the same barcode, the same recording codes, or the same release day, track count or song. Remixes and deluxe editions stay separate.</p>
    <p>One recording can sit on several releases, such as an album and a best-of. It's one row in Songs, with the other releases named beside it. Live versions and remixes have their own recording codes, so they stay apart. If both copies were ranked, the better place stays.</p>
   </details>
   <details><summary>Adding everything you've ever played</summary>
    <p>Ask Spotify for your <b>Extended streaming history</b> on your account's privacy page. It can take up to about 30 days to arrive. Add the zip here, and the page counts plays for each album and lists albums that aren't in your library. It keeps only names, play counts and dates from those files.</p>
   </details>
-  <p class="small">Every Last Album is a personal project. It isn't made by, endorsed by or connected to Spotify or Exportify. Covers belong to their owners.</p>
+  <p class="small">Every Last Album is a personal project. It isn't made by, endorsed by or connected to Spotify, Exportify, MusicBrainz or Deezer. Covers belong to their owners.</p>
  </section>
 </main>
 <div id="moved" class="moved hide"><p id="movedText" role="status"></p><button type="button" id="movedUndo">Undo</button></div>
@@ -569,10 +576,11 @@ async function load(){
  try{
   const d=await tx(['lib'],'readonly',t=>t.objectStore('lib').get('main'));
   if(d&&d.rows){demo=false;A={};S={};for(const r of d.rows)A[r.i]=r;for(const s of d.songs)S[s.i]=s;meta=d.meta||{};mapAlias()}
-  F=await readAll('finds');
+  const all=await readAll('finds');F=onlyMB(all);const old=Object.keys(all).filter(id=>!F[id]);if(old.length)await tx(['finds'],'readwrite',t=>{for(const id of old)t.objectStore('finds').delete(id)}).catch(()=>{});look.cleared=old.length;
   const [ranks,now]=await readRanks();if(demo){realRK=ranks;realSes=now}else{RK=ranks;ses=now}
   const sc=await readScores();if(demo)realSC=sc;else SC=sc;
   if(d&&d.rows&&meta.fold!==2){foldDupes();joined_.of=null;countSongs();keepCodes(S);meta.fold=2;await saveLib()} // saved by an earlier version, which joined fewer
+  if(d&&d.rows&&dropDeezer(Object.values(A)))await saveLib();
   return !!(d&&d.rows);
  }catch(e){console.warn(e);kept='none';return false}
 }
@@ -625,7 +633,7 @@ const mainKey=(n,a)=>plain(n)+'|'+mainArtist(a);
 const exact=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&!d.endsWith('-01-01'); // January 1 usually stands in for an unknown day
 function absorb(k,r){
  k.c=(k.c||0)+(r.c||0);k.q=(k.q||0)+(r.q||0);k.o=Math.min(k.o??1e9,r.o??1e9);
- for(const f of ['s','at','k','im','t','sa','z','za','zt','zk'])k[f]=k[f]||r[f];
+ for(const f of ['s','at','k','im','t','sa','z','za','zt','zk','zm'])k[f]=k[f]||r[f];
  if(!(k.y>0)&&r.y>0)k.y=r.y;
  if(r.mt>(k.mt||0))k.mt=r.mt;
  if(r.pn)k.pn=[...new Set([...(k.pn||[]),...r.pn])];
@@ -697,21 +705,25 @@ function joinSongs(S,A,codes={}){
  const G=new Map(),code=new Map(),spot=new Map(),SG={},SAL={},add=(g,s)=>G.has(g)?G.get(g).push(s):G.set(g,[s]);
  const place=s=>s.tn%1000&&s.al?s.al+'|'+s.tn+'|'+noFeat(s.n):'',late=[];
  for(const s of Object.values(S)){
-  if(!s.ic){late.push(s);continue}
+  if(!s.ic||s.z){late.push(s);continue}
   let g='c'+s.ic;const f=G.get(g);if(f&&mainArtist(f[0].a)!==mainArtist(s.a)&&noFeat(f[0].n)!==noFeat(s.n))g='i'+s.i; // a code that was given to two songs by mistake
   add(g,s);const p=place(s);if(p&&!spot.has(p))spot.set(p,g);
  }
- for(const s of late){const p=place(s),g=p&&spot.get(p)||'i'+s.i;if(p&&!spot.has(p))spot.set(p,g);add(g,s)}
+ const name=s=>noFeat(s.n)+'|'+mainArtist(s.a),near=new Map();if(late.some(s=>s.z))for(const [g,L] of G)for(const s of L){const n=name(s);near.has(n)?near.get(n).push([g,s]):near.set(n,[[g,s]])}
+ for(const s of late){
+  if(s.z){ // added by name: the same recording code, or the same title, artist and length
+   const c=(s.ix||[]).find(c=>G.has('c'+c)),m=c?'c'+c:((near.get(name(s))||[]).find(([,x])=>!s.d||!x.d||Math.abs(x.d-s.d)<=3)||[])[0];add(m||'i'+s.i,s);continue}
+  const p=place(s),g=p&&spot.get(p)||'i'+s.i;if(p&&!spot.has(p))spot.set(p,g);add(g,s)}
  for(const [g,L] of G){
   let x=L[0];
   if(L.length>1){
-   const rank=s=>{const r=A[s.al]||{};return [r.s?0:1,fileType(r)==='Compilation'?1:0,s.lk?0:1,r.rd||'~',s.i]},R=new Map(L.map(s=>[s,rank(s)]));
-   L.sort((a,b)=>{const p=R.get(a),q=R.get(b);for(let i=0;i<5;i++)if(p[i]!==q[i])return p[i]<q[i]?-1:1;return 0});
+   const rank=s=>{const r=A[s.al]||{};return [s.z?1:0,r.s?0:1,fileType(r)==='Compilation'?1:0,s.lk?0:1,r.rd||'~',s.i]},R=new Map(L.map(s=>[s,rank(s)]));
+   L.sort((a,b)=>{const p=R.get(a),q=R.get(b);for(let i=0;i<6;i++)if(p[i]!==q[i])return p[i]<q[i]?-1:1;return 0});
    const b=L[0],pn=[...new Set(L.flatMap(s=>s.pn||[]))];
-   x={...b,ids:L.map(s=>s.i),als:[...new Set(L.map(s=>s.al).filter(Boolean))],lk:L.some(s=>s.lk)?1:undefined,o:Math.min(...L.map(s=>s.o??1e9)),b:b.b||(L.find(s=>s.b)||{}).b||0,pn:pn.length?pn:undefined,q:pn.length,ad:L.reduce((d,s)=>first(d,s.ad),undefined)};
+   x={...b,ids:L.map(s=>s.i),als:[...new Set(L.map(s=>s.al).filter(Boolean))],lk:L.some(s=>s.lk)?1:undefined,zr:b.zr,o:Math.min(...L.map(s=>s.o??1e9)),b:b.b||(L.find(s=>s.b)||{}).b||0,pn:pn.length?pn:undefined,q:pn.length,z:L.some(s=>s.z)?1:undefined,ad:L.reduce((d,s)=>first(d,s.ad),undefined)};
    for(const s of L)SAL[s.i]=x.i;
   }
-  SG[x.i]=x;if(g[0]==='c')code.set(g.slice(1),x.i);
+  SG[x.i]=x;if(g[0]==='c')code.set(g.slice(1),x.i);for(const s of L)for(const c of s.ix||[])if(!code.has(c)&&!G.has('c'+c))code.set(c,x.i);
  }
  for(const id in codes)if(!S[id]&&code.has(codes[id]))SAL[id]=code.get(codes[id]); // a copy that has left, while another is still here
  return {SG,SAL};
@@ -734,6 +746,8 @@ function countSongs(){
 // codes of songs that have a place, a score or a twin, for when one copy leaves and another stays
 function keepCodes(old){
  const codes={...meta.codes},SL=joinNow().SAL,want=new Set([...Object.keys(SC.s),...TK.flatMap(t=>RK.s[t]),...(RK.s.u||[]),...Object.keys(SL)]);
+ // a song added by name learns the code of the copy it was joined with
+ const SG=joinNow().SG;for(const id in SL)if(SL[id]!==id||SG[id]){const z=S[id];if(z&&z.z)for(const i of (SG[SL[id]]||{}).ids||[]){const c=(S[i]||{}).ic;if(c&&!(z.ix||[]).includes(c))z.ix=[...(z.ix||[]),c]}}
  for(const id of want){const c=(S[id]||old[id]||{}).ic;if(c)codes[id]=c}
  meta.codes=codes;
 }
@@ -881,7 +895,7 @@ function build(likedF,savedF,lists,part){
   if(s){r.s=true;r.sa=first(r.sa,o.sa||o.ad)}
   if(pn.length)r.pn=[...new Set([...pn,...(r.pn||[])])];
   if(old===S)r.ad=first(r.ad,o.ad);
-  for(const f of ['z','za','zt','zk'])if(o[f])r[f]=o[f];
+  for(const f of ['z','za','zt','zk','zm','zr','ix'])if(o[f])r[f]=o[f];
   if(!r.im&&o.im)r.im=o.im;
  }
  // each release's own numbers come from its songs
@@ -1053,14 +1067,14 @@ function saveBackup(){
  const d=new Date();download(MARK+'-'+d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'.json',JSON.stringify({what:MARK,v:1,made:d.toISOString(),meta,rows:Object.values(A),songs:Object.values(S),scores:SC,finds:F,ranks:{a:RK.a,s:RK.s,now:ses}}),'application/json');
 }
 // A backup is a file like any other, so nothing in it is trusted: only known fields of the right kind get through.
-const ID=/^[A-Za-z0-9]{1,40}$/,RID=x=>typeof x==='string'&&(ID.test(x)||/^z:\d{1,15}$/.test(x)||/^h:[^]{1,800}$/.test(x));
-const KIND={ic:x=>isrc(x),u:x=>{const L=(Array.isArray(x)?x:[]).map(upc).filter(Boolean).slice(0,20);return L.length?L:undefined},s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
- d:x=>/^\d{4}(-\d\d){0,2}$/.test(x)?x:undefined,t:x=>['Album','EP','Single','Compilation'].includes(x)?x:undefined,at:x=>['album','single','compilation'].includes(x)?x:undefined,
- im:x=>/^\w{1,80}$/.test(x)||/^dz:[0-9a-f]{32}$/.test(x)?x:undefined,l:x=>Array.isArray(x)&&x.length?x.filter(y=>typeof y==='string').slice(0,2000).map(y=>y.slice(0,600)):undefined,
+const ID=/^[A-Za-z0-9]{1,40}$/,RID=x=>typeof x==='string'&&(ID.test(x)||/^z:(\d{1,15}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(x)||/^h:[^]{1,800}$/.test(x));
+const KIND={id:x=>UUID.test(x)?x:undefined,ix:x=>{const L=(Array.isArray(x)?x:[]).map(isrc).filter(Boolean).slice(0,20);return L.length?L:undefined},zr:x=>isObj(x)?pickOut(x,{n:'s',a:'s',y:'n',rd:'d',im:'im',zt:'t',zm:'id'}):undefined,ic:x=>isrc(x),u:x=>{const L=(Array.isArray(x)?x:[]).map(upc).filter(Boolean).slice(0,20);return L.length?L:undefined},s:x=>typeof x==='string'?x.slice(0,600):undefined,n:x=>typeof x==='number'&&isFinite(x)&&x>=0?x:undefined,b:x=>x?1:undefined,
+ d:x=>/^\d{4}(-\d\d){0,2}$/.test(x)?x:undefined,t:x=>['Album','EP','Single','Compilation','Mixtape'].includes(x)?x:undefined,at:x=>['album','single','compilation'].includes(x)?x:undefined,
+ im:x=>/^\w{1,80}$/.test(x)||/^ca:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x)?x:undefined,l:x=>Array.isArray(x)&&x.length?x.filter(y=>typeof y==='string').slice(0,2000).map(y=>y.slice(0,600)):undefined,
  when:x=>typeof x==='string'&&x.length<40&&!isNaN(new Date(x))?x:undefined};
-const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',u:'u',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',im:'im',pn:'l'};
-const SONG={n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l',ic:'ic'};
-const FIND={t:'t',k:'n',d:'d'};
+const ROW={n:'s',a:'s',t:'s',rd:'d',ad:'d',sa:'d',za:'d',l:'d',y:'n',k:'n',mt:'n',c:'n',q:'n',o:'n',p:'n',zk:'n',u:'u',s:'b',g:'b',h:'b',z:'b',at:'at',zt:'t',zm:'id',im:'im',pn:'l'};
+const SONG={z:'b',za:'d',ix:'ix',zr:'zr',n:'s',a:'s',al:'s',an:'s',ad:'d',d:'n',b:'n',o:'n',q:'n',tn:'n',lk:'b',pn:'l',ic:'ic'};
+const FIND={t:'t',d:'d'};
 const pickOut=(x,M)=>{const r={};for(const f in M){const v=Object.hasOwn(x,f)?KIND[M[f]](x[f]):undefined;if(v!==undefined)r[f]=v}return r};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const idOf=k=>k==='a'?RID:x=>typeof x==='string'&&ID.test(x);
@@ -1081,12 +1095,13 @@ function readBackup(j){
  if(!isObj(j)||j.what!==MARK)return null;
  if(j.v!==1)throw new Error('This backup was made by a newer version of the page. Reload the page and try again.');
  if(!Array.isArray(j.rows)||!Array.isArray(j.songs)||!isObj(j.scores))throw new Error('This backup is damaged, so nothing was changed.');
- const b={made:KIND.when(j.made)||'',A:{},S:{},SC:{a:{},s:{}},F:{},meta:{},lost:0};
+ const b={made:KIND.when(j.made)||'',A:{},S:{},SC:{a:{},s:{}},F:{},meta:{},lost:0,cut:0};
  for(const x of j.rows){if(!isObj(x)||!RID(x.i)||typeof x.n!=='string'){b.lost++;continue}
   const r={c:0,q:0,o:1e9,a:'',...pickOut(x,ROW),i:x.i},ids=(KIND.l(x.ids)||[]).filter(RID);if(ids.length>1)r.ids=ids;b.A[x.i]=r}
  for(const x of j.songs){if(!isObj(x)||typeof x.i!=='string'||!ID.test(x.i)||typeof x.n!=='string'){b.lost++;continue}b.S[x.i]={o:1e9,q:0,a:'',al:'',an:'',...pickOut(x,SONG),i:x.i}}
  for(const k of ['a','s'])if(isObj(j.scores[k]))for(const [id,v] of Object.entries(j.scores[k]))if((k==='a'?RID(id):ID.test(id))&&Number.isInteger(v)&&v>=1&&v<=10)b.SC[k][id]=v;
- if(isObj(j.finds))for(const [id,f] of Object.entries(j.finds))if(ID.test(id)&&isObj(f))b.F[id]=pickOut(f,FIND);
+ if(isObj(j.finds))for(const [id,f] of Object.entries(j.finds)){if(isObj(f)&&f.m!==1)b.cut++;if((ID.test(id)||/^z:/.test(id)&&RID(id))&&isObj(f)&&f.m===1)b.F[id]={m:1,...pickOut(f,FIND)}}
+ b.cut+=dropDeezer(Object.values(b.A));
  b.RK=readRanking(j.ranks);b.ses=isObj(j.ranks)?readSitting(j.ranks.now):null;
  const m=isObj(j.meta)?j.meta:{},at=isObj(m.at)?m.at:{};
  for(const f of ['updated','changed']){const w=KIND.when(m[f]);if(w)b.meta[f]=w}
@@ -1100,12 +1115,13 @@ function readBackup(j){
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
 function reviewBackup(b,rest){
  const R=Object.values(b.A),day=b.made?new Date(b.made).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'',here=demo?realSC:SC;
- const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),(b.RK.a.u||[]).length+(b.RK.s.u||[]).length&&num((b.RK.a.u||[]).length+(b.RK.s.u||[]).length)+' to listen to',Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on Deezer','types found on Deezer'),R.some(r=>r.z)&&many(R.filter(r=>r.z).length,'album')+' added by name'].filter(Boolean);
+ const has=[many(R.length,'release'),many(Object.keys(joinSongs(b.S,b.A).SG).length,'song'),b.meta.lists&&many(b.meta.lists,'playlist'),many(scoreCount(b.SC),'score'),ranked(b.RK)&&many(ranked(b.RK),'ranked item'),(b.RK.a.u||[]).length+(b.RK.s.u||[]).length&&num((b.RK.a.u||[]).length+(b.RK.s.u||[]).length)+' to listen to',Object.values(b.F).some(f=>f.t)&&many(Object.values(b.F).filter(f=>f.t).length,'type found on MusicBrainz','types found on MusicBrainz'),(n=>n&&many(n,'album or song','albums and songs')+' added by name')(R.filter(r=>r.z).length+Object.values(b.S).filter(s=>s.z).length)].filter(Boolean);
  let clash=0;for(const k of ['a','s'])for(const id in b.SC[k])if(here[k][id]&&here[k][id]!==b.SC[k][id])clash++;
  const newer=!demo&&b.made&&[meta.updated,meta.changed,RK.a.at,RK.s.at].some(x=>x&&x>b.made);
  review('<h3>'+(day?'Your backup from '+day:'Your backup')+'</h3><ul>'+has.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
   (b.lost?'<p class="warn"><b>Check this first.</b> '+many(b.lost,'entry','entries')+' in this file couldn\'t be read and would be left out.</p>':'')+
   (demo?'':'<p>This replaces the library you have here now ('+many(Object.values(A).length,'release')+', '+many(Object.values(tunes()).length,'song')+').</p>'+(newer?'<p class="warn"><b>Check this first.</b> The library here has changed since this backup was made.</p>':''))+
+  (b.cut?'<p class="small">It was made when types came from Deezer. The site can\'t keep those, so they\'re left out, and you can look them up again after this.</p>':'')+
   (scoreCount(here)?'<p>Scores you only have here stay.'+(clash?' '+many(clash,'score is','scores are')+' different in the backup, and the backup\'s will be used.':'')+'</p>':'')+
   (ranked(b.RK)&&!demo&&ranked(RK)?'<label class="check"><input type="checkbox" id="useRank" checked><span>Use the ranking in the backup ('+num(ranked(b.RK))+') in place of the one here ('+num(ranked(RK))+')</span></label>':'')+
   (rest.length?'<p class="small">Not used: '+esc(rest.join(', '))+'. Add '+(rest.length===1?'it':'them')+' after this.</p>':'')+
@@ -1138,26 +1154,137 @@ const sheet=rows=>'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n
 function listCSV(){
  const songs=state.tab==='s',v=view(),pl=x=>(x.pn||[]).join('; '),url=(k,id)=>demo?'':'https://open.spotify.com/'+k+'/'+id,date=r=>day(r).replace(/-00/g,'');
  const any=RI[songs?'s':'a'].size,RH=any?['Place in my ranking','Ranking score']:[],rc=(k,id)=>{const r=RI[k].get(id);return any?r?[r.no,r.score.toFixed(1)]:['','']:[]};
- const rows=songs?[['Title','Artist','Release','Release date','Type','Score',...RH,'Date added','Liked','Playlists','Length',...(has.bpm?['BPM']:[]),'Spotify link'],...v.map(s=>{const r=A[s.al]||{};return [s.n,s.a,s.an,date(r),typeOf(r),SC.s[s.i],...rc('s',s.i),s.ad,s.lk?'Yes':'',pl(s),mmss(s.d),...(has.bpm?[s.b||'']:[]),url('track',s.i)]})]
-  :[['Title','Artist','Release date','Type','Score',...RH,'Date added','Saved','Liked songs','Playlists',...(has.plays?['Plays']:[]),'Spotify link'],...v.map(r=>[r.n,r.a,date(r),typeOf(r),SC.a[r.i],...rc('a',r.i),r.ad,r.s?'Yes':'',r.c||'',pl(r),...(has.plays?[r.p||'']:[]),noPage(r)?'':url('album',r.i)])];
+ const rows=songs?[['Title','Artist','Release','Release date','Type','Score',...RH,'Date added','Liked','Playlists','Length',...(has.bpm?['BPM']:[]),'Spotify link'],...v.map(s=>{const r=relOf(s);return [s.n,s.a,s.an,date(r),keptType(r),SC.s[s.i],...rc('s',s.i),s.ad,s.lk?'Yes':'',pl(s),mmss(s.d),...(has.bpm?[s.b||'']:[]),noPage(s)?'':url('track',s.i)]})]
+  :[['Title','Artist','Release date','Type','Score',...RH,'Date added','Saved','Liked songs','Playlists',...(has.plays?['Plays']:[]),'Spotify link'],...v.map(r=>[r.n,r.a,date(r),keptType(r),SC.a[r.i],...rc('a',r.i),r.ad,r.s?'Yes':'',r.c||'',pl(r),...(has.plays?[r.p||'']:[]),noPage(r)?'':url('album',r.i)])];
  const slug=filters.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
  download('every-last-album'+(songs?'-songs':'')+(slug&&'-'+slug)+'.csv',sheet(rows),'text/csv');
  return v.length;
 }
 async function listText(){
  const songs=state.tab==='s',v=view(),sc=x=>scoreOf(songs?'s':'a',x);
- const t=v.map((x,i)=>{const y=(songs?A[x.al]||{}:x).y;return (i+1)+'. '+x.n+(x.a?' by '+x.a:'')+(y>0?' ('+y+')':'')+(sc(x.i)?', '+showScore(sc(x.i))+'/10':'')}).join('\n');
+ const t=v.map((x,i)=>{const y=(songs?relOf(x):x).y;return (i+1)+'. '+x.n+(x.a?' by '+x.a:'')+(y>0?' ('+y+')':'')+(sc(x.i)?', '+showScore(sc(x.i))+'/10':'')}).join('\n');
  try{await navigator.clipboard.writeText(t)}
  catch(e){const a=Object.assign(document.createElement('textarea'),{value:t});a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw e}
  return v.length;
 }
-// ---------- types Exportify doesn't give, looked up on Deezer when the visitor asks ----------
-// F: release id -> what was found: {t: type, k: tracks, d: release date}, or {} when Deezer had no clear match
-let F={};
+// ---------- MusicBrainz: an open music encyclopedia anyone may use and keep ----------
+// It asks for no more than one question a second from one place, and says so when it's busy, which is often. A question waits its turn here and is
+// asked again, a little later each time, until there's an answer. What a visitor typed goes ahead of the long lookup.
+const MB='https://musicbrainz.org/ws/2/',GAP=1100,rest=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
+const mb={q:[],on:false,free:0,busy:0};
+const mbAsk=(path,{now=false,quit=()=>false,note=()=>{}}={})=>new Promise((ok,no)=>{const j={path,quit,note,ok,no,tries:0,lost:0,now};if(now){const i=mb.q.findIndex(x=>!x.now);i<0?mb.q.push(j):mb.q.splice(i,0,j)}else mb.q.push(j);mbRun()});
+// two tabs share the one question a second
+const inTurn=f=>{try{return navigator.locks?navigator.locks.request('every-last-album-musicbrainz',f):f()}catch(e){return f()}};
+async function mbRun(){
+ if(mb.on)return;mb.on=true;
+ while(mb.q.length){
+  for(const j of mb.q.filter(j=>j.quit()))j.no(new Error('stopped'));mb.q=mb.q.filter(j=>!j.quit());if(!mb.q.length)break;
+  const wait=mb.free-Date.now();if(wait>0){await rest(Math.min(wait,300));continue}
+  const j=mb.q[0],done=(f,x)=>{mb.q=mb.q.filter(x=>x!==j);f(x)};
+  await inTurn(async()=>{
+   const t=Date.now(),stop=new AbortController(),clock=setTimeout(()=>stop.abort(),25000);let r=null,d;
+   try{r=await fetch(MB+j.path+'&fmt=json',{signal:stop.signal,credentials:'omit',cache:'no-store'});if(r.ok)d=await r.json()}catch(e){r=null}
+   clearTimeout(clock);mb.free=t+GAP;
+   if(r&&(r.ok&&d||r.status===404)){mb.busy=0;done(j.ok,r.ok?d:null)}
+   else if(r&&(r.status===400||r.status===414))done(j.no,new Error('bad'));
+   else{ // busy, or no connection. It names a time to wait where a page may read it, and a second is what it asks for otherwise
+    mb.busy++;j.tries++;if(!r)j.lost++;j.note();
+    if(j.lost>=(j.now?3:6))done(j.no,new Error('offline'));else if(j.tries>=(j.now?25:80))done(j.no,new Error('busy'));
+    const said=r&&Number(r.headers.get('retry-after'))*1000||0;mb.free=Date.now()+Math.max(said,Math.min(1000+150*Math.max(0,mb.busy-3),4000));
+   }
+   await rest(t+GAP-Date.now());
+  });
+ }
+ mb.on=false;
+}
+const UUID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const mbCredit=x=>(x['artist-credit']||[]).map(c=>c&&(c.name||c.artist&&c.artist.name)||'').filter(Boolean);
+const mbNames=x=>(x['artist-credit']||[]).flatMap(c=>c?[c.name,c.artist&&c.artist.name]:[]).filter(Boolean);
+const mbType=g=>{const more=(g&&g['secondary-types'])||[],t=(g&&g['primary-type'])||'';return more.includes('Compilation')?'Compilation':more.includes('Mixtape/Street')?'Mixtape':['Album','EP','Single'].includes(t)?t:''};
+const mbDay=d=>/^[12]\d{3}(-\d\d){0,2}$/.test(d||'')?d:'';
+// titles as MusicBrainz has them: without "(Deluxe Edition)", "- 2011 Remaster" and the like
+const core=t=>String(t||'').replace(/(\S)\s*[([][^)\]]*\b(deluxe|remaster(ed)?|expanded|edition|version|anniversary|bonus|feat|ft|featuring)\b[^)\]]*[)\]]/gi,'$1').replace(/(\S)\s+-\s+(\d{4}\s+)?(remaster(ed)?|deluxe|expanded|single|ep)\b.*$/i,'$1');
+const coreKey=t=>bare(core(t))||bare(t);
+const quote=t=>'"'+String(t).replace(/["\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,150)+'"';
+
+// ---------- types Exportify doesn't give ----------
+// F: release id -> what MusicBrainz knew: {m: 1, t: type, d: release date}, or only {m: 1} when it had no clear match. It's saved.
+// DF: the same from Deezer, whose answers may be shown but not kept. It lives in this page only, and goes when the page closes.
+let F={},DF={};
 const found=r=>{if(F[r.i])return F[r.i];for(const id of r.ids||[])if(F[id])return F[id]};
-const needsType=r=>!r.h&&!fileType(r)&&!r.zt,needsDay=r=>!r.h&&/^\d{4}$/.test(r.rd||'');
+const lent=r=>{if(DF[r.i])return DF[r.i];for(const id of r.ids||[])if(DF[id])return DF[id]};
+const kindKnown=r=>!!(r.h||fileType(r)||r.zt);
+const needsType=r=>!kindKnown(r),needsDay=r=>!r.h&&/^\d{4}$/.test(r.rd||'');
 const todo=()=>demo?[]:Object.values(A).filter(r=>(needsType(r)||needsDay(r))&&!found(r)).sort((a,b)=>(needsType(b)-needsType(a))||a.o-b.o);
-const look={on:false,stop:false,frame:null,wait:{},users:0,n:0,next:0,left:0,total:0,types:0};
+const leftOver=()=>demo?[]:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&!lent(r)).sort((a,b)=>a.o-b.o);
+// Earlier versions kept Deezer's types and dates. They go, and so do its details on albums added by name, which keep their title, artist, place and score.
+const onlyMB=f=>Object.fromEntries(Object.entries(f).filter(([,x])=>x&&x.m===1));
+function dropDeezer(rows){
+ let n=0;
+ for(const r of rows){
+  if(/^dz:/.test(r.im||'')){delete r.im;n++}
+  if(r.z&&!r.zm&&[r.i,...(r.ids||[])].some(i=>/^z:\d/.test(i))&&(r.zt||r.zk||/^z:\d/.test(r.i)&&(r.y||r.rd))){delete r.zt;delete r.zk;if(/^z:\d/.test(r.i)){delete r.rd;r.y=0}n++}
+ }
+ return n;
+}
+const look={on:'',stop:false,frame:null,wait:{},users:0,n:0,next:0,left:0,total:0,types:0,cleared:0};
+const showType=r=>{const box=$('list').querySelector('.rel .sc[data-rs="'+r.i+'"]');if(box)box.closest('.row').querySelector('.ty').innerHTML=typeCell(r)}; // the row on screen, without redrawing the list
+
+// which of the groups MusicBrainz named is this release? The title and main artist have to fit. If that leaves several kinds, the day or the year has to settle it.
+function pickGroup(r,groups){
+ const t=coreKey(r.n),me=mainArtist(r.a),all=joined(r.a);
+ let L=groups.filter(g=>mbType(g)&&coreKey(g.title)===t&&(mbNames(g).some(n=>plain(n)===me)||all.startsWith(joined(mbCredit(g).join(', ')))));
+ if(!L.length)return null;
+ const kinds=L=>new Set(L.map(mbType)).size,day=L.filter(g=>exact(r.rd)&&g['first-release-date']===r.rd),year=L.filter(g=>r.y>0&&String(g['first-release-date']||'').slice(0,4)===String(r.y));
+ const guessed=r.g&&!L.some(g=>mbType(g)==='Single'); // the one song here has the release's name, so an album needs more than the name
+ if(kinds(L)>1||guessed){L=day;if(!L.length&&!r.g)L=year;if(!L.length||kinds(L)>1)return null}
+ return day.find(g=>L.includes(g))||year.find(g=>L.includes(g))||L[0];
+}
+const asKept=(r,t)=>t==='Single'&&r.mt>=4?'EP':t; // the same rule as for the files: four songs or more make an EP
+async function findTypes(){
+ if(look.on||demo)return;
+ const ids=todo().map(r=>r.i);if(!ids.length)return;
+ Object.assign(look,{on:'mb',stop:false,total:ids.length,left:ids.length,types:0,trouble:'',began:Date.now(),slow:false});lookBar();
+ const quit=()=>look.stop,ask=p=>mbAsk(p,{quit,note:()=>{look.slow=mb.busy>2;lookBar()}});let rows=0;
+ const keep=async(r,f)=>{ // f: what was found, saved at once in case the page closes
+  if(noPage(r)){if(f.g){r.zt=mbType(f.g)||undefined;r.zm=f.g.id;const d=mbDay(f.g['first-release-date']);if(d){r.rd=d;r.y=+d.slice(0,4)}r.im='ca:'+f.g.id;rows++}F[r.i]={m:1};if(f.t)look.types++}
+  else{const x={m:1};if(f.t&&needsType(r))x.t=asKept(r,f.t);if(f.d)x.d=f.d;F[r.i]=x;if(x.t)look.types++}
+  look.left--;showType(r);
+ };
+ const flush=async L=>{await tx(['finds'],'readwrite',t=>{for(const r of L)if(F[r.i])t.objectStore('finds').put(F[r.i],r.i)}).catch(e=>{console.warn(e);kept='none'});if(rows){rows=0;await saveLib()}lookBar()};
+ try{
+  while(ids.length&&!look.stop){
+   const part=ids.splice(0,50).map(i=>A[i]).filter(r=>r&&!r.h);look.left=ids.length+part.length;
+   // first by the release's own Spotify address, which MusicBrainz often has. That's certain, so nothing has to match
+   const has=part.filter(r=>!noPage(r)),rel=new Map(),type=new Map(),day=new Map();
+   if(has.length){
+    const d=await ask('url?inc=release-rels'+has.map(r=>'&resource='+encodeURIComponent('https://open.spotify.com/album/'+r.i)).join(''));
+    for(const u of d?d.urls||[d]:[]){const id=(String(u.resource||'').match(/\/album\/([A-Za-z0-9]+)/)||[])[1];for(const x of u.relations||[])if(id&&x.release&&UUID.test(x.release.id)){rel.set(x.release.id,id);if(exact(x.release.date))day.set(id,x.release.date)}}
+   }
+   if(rel.size){
+    const d=await ask('release-group?limit=100&query='+encodeURIComponent('reid:('+[...rel.keys()].join(' OR ')+')'));
+    for(const g of d&&d['release-groups']||[])for(const x of g.releases||[])if(rel.has(x.id)&&mbType(g))type.set(rel.get(x.id),mbType(g));
+   }
+   const dayFor=r=>needsDay(r)&&(day.get(r.i)||'').slice(0,4)===r.rd?day.get(r.i):undefined,rest_=[],sure=[];
+   for(const r of part){if(type.has(r.i)||!needsType(r)&&!noPage(r)){await keep(r,{t:type.get(r.i),d:dayFor(r)});sure.push(r)}else rest_.push(r)}
+   if(sure.length)await flush(sure);
+   // then by title and artist, as many to a question as fit
+   const line=r=>'(releasegroup:'+quote(core(r.n))+' AND artist:'+quote(String(r.a||'').split(', ')[0])+')',size=L=>encodeURIComponent(L.map(line).join(' OR ')).length,turns=[];
+   for(const r of rest_){const L=turns[turns.length-1];L&&L.length<20&&size([...L,r])<5200?L.push(r):turns.push([r])}
+   while(turns.length&&!look.stop){
+    const L=turns.shift();let d;
+    try{d=await ask('release-group?limit=100&query='+encodeURIComponent(L.map(line).join(' OR ')))}catch(e){if(e.message!=='bad')throw e;if(L.length>1){turns.unshift(L.slice(0,L.length>>1),L.slice(L.length>>1));continue}d=null}
+    const G=d&&d['release-groups']||[],miss=[];
+    for(const r of L){const g=pickGroup(r,G);if(!g&&d&&d.count>100&&L.length>1){miss.push(r);continue}await keep(r,{g,t:g?mbType(g):'',d:dayFor(r)||(g&&needsDay(r)&&exact(g['first-release-date'])&&g['first-release-date'].slice(0,4)===r.rd?g['first-release-date']:undefined)})}
+    if(miss.length)turns.unshift(...(miss.length>1?[miss.slice(0,miss.length>>1),miss.slice(miss.length>>1)]:[miss])); // more answers than fit on one page, so these are asked about in smaller groups
+    await flush(L);
+   }
+  }
+ }catch(e){if(e.message!=='stopped'){console.warn(e);look.trouble=e.message==='busy'?'MusicBrainz is too busy right now. What was found is saved, so try again later.':'MusicBrainz isn\'t answering. What was found is saved. Check your connection, or try again in a few minutes.'}look.stop=true}
+ look.on='';tell('finds');render(true);
+}
+
+// ---------- Deezer, only for what's left and only when asked ----------
 addEventListener('message',e=>{
  if(!look.frame||e.source!==look.frame.contentWindow||!e.data)return;
  if(e.data.ready){look.ready&&look.ready();return}
@@ -1167,23 +1294,22 @@ const openFrame=()=>look.fp=look.fp||new Promise((ok,no)=>{
  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.hidden=true;f.title='Deezer lookup';f.src=location.href.split(/[?#]/)[0]+'?lookup';
  const t=setTimeout(()=>{f.remove();look.frame=look.fp=null;no(new Error('frame'))},15000);look.ready=()=>{clearTimeout(t);look.ready=null;ok()};look.frame=f;document.body.append(f);
 });
-// the type lookup and the search by name share the frame; the last one done with it closes it
-const closeFrame=()=>{if(--look.users>0||!look.frame)return;look.frame.remove();look.frame=look.fp=null;for(const n in look.wait)look.wait[n]({fail:'offline'});look.wait={}};
+const closeFrame=()=>{if(!look.frame)return;look.frame.remove();look.frame=look.fp=null;for(const n in look.wait)look.wait[n]({fail:'offline'});look.wait={}};
 // one question to the frame. Deezer allows 50 in 5 seconds; this stays near 40
-async function ask(m,byName){
+async function ask(m){
  for(let tries=0;;tries++){
-  const now=Date.now(),at=Math.max(now,look.next);look.next=at+112;if(at>now)await new Promise(r=>setTimeout(r,at-now));
-  if(!byName&&look.stop)throw new Error('stopped');if(!look.frame)throw new Error('offline');
+  const now=Date.now(),at=Math.max(now,look.next);look.next=at+112;if(at>now)await rest(at-now);
+  if(look.stop)throw new Error('stopped');if(!look.frame)throw new Error('offline');
   const n=++look.n,a=await new Promise(r=>{look.wait[n]=r;setTimeout(()=>{if(look.wait[n]){delete look.wait[n];r({fail:'offline'})}},25000);look.frame.contentWindow.postMessage({n,...m},'*')});
   if(Array.isArray(a.items))return a.items.filter(x=>x&&typeof x.title==='string'&&typeof x.artist==='string');
   if(a.fail==='none')return [];
-  if(tries>=(byName?1:4))throw new Error('offline');
+  if(tries>=4)throw new Error('offline');
   look.next=Math.max(look.next,Date.now()+(a.fail==='busy'?5000:2000*(tries+1)));
  }
 }
 const DTYPE={album:'Album',ep:'EP',single:'Single',compile:'Compilation'};
 const dzType=x=>x.type==='single'&&x.tracks>=4?'EP':x.type==='ep'&&x.tracks>=7?'Album':DTYPE[x.type]||''; // same track counts as the rest of the page
-// titles compare without "(feat. X)" and a closing "EP", which the two services write differently
+// titles compare without "(feat. X)" and a closing "EP", which different services write differently
 const bare=t=>plain(String(t||'').replace(/(\S)\s*[([](feat|ft|featuring|with)\b[^)\]]*[)\]]/gi,'$1')).replace(/ (ep|single)$/,'');
 const joined=a=>plain(String(a||'').replace(/&/g,' '))+' '; // "A & B" there is "A, B" here
 async function lookUp(r){
@@ -1195,54 +1321,54 @@ async function lookUp(r){
  if(!L.length)return {};
  const sure=()=>new Set(L.map(dzType)).size===1;
  // more than one kind of release has this name, or the one song here shares its name with an album: only the same release day settles it
- const doubt=!sure()||(r.g&&dzType(L[0])!=='Single');
- const out={};
- if(doubt||needsDay(r)){
+ if(!sure()||(r.g&&dzType(L[0])!=='Single')){
   const D=[];for(const x of L.slice(0,5)){const [y]=await ask({album:x.id});if(y&&/^\d{4}-\d\d-\d\d$/.test(y.date))D.push(y)}
-  if(needsDay(r)){const days=[...new Set(D.map(y=>y.date).filter(d=>exact(d)&&d.slice(0,4)===r.rd))];if(days.length===1)out.d=days[0]}
-  if(doubt){const same=D.filter(y=>exact(r.rd)?y.date===r.rd:out.d&&y.date===out.d).map(y=>y.id);L=L.filter(x=>same.includes(x.id));if(!L.length||!sure())return out}
+  const same=D.filter(y=>exact(r.rd)&&y.date===r.rd).map(y=>y.id);L=L.filter(x=>same.includes(x.id));if(!L.length||!sure())return {};
  }
- out.t=dzType(L[0]);if(new Set(L.map(x=>x.tracks)).size===1)out.k=L[0].tracks;
- return out;
+ return {t:dzType(L[0])};
 }
-async function findTypes(){
+async function askDeezer(){
  if(look.on||demo)return;
- const list=todo().map(r=>r.i);if(!list.length)return;
- Object.assign(look,{on:true,stop:false,total:list.length,left:list.length,types:0,trouble:''});lookBar();
- look.users++;let batch=[];
- const flush=async()=>{const b=batch;batch=[];if(b.length)await tx(['finds'],'readwrite',t=>{for(const [k,v] of b)t.objectStore('finds').put(v,k)}).catch(e=>{console.warn(e);kept='none'})};
+ const list=leftOver().map(r=>r.i);if(!list.length)return;
+ Object.assign(look,{on:'dz',stop:false,total:list.length,left:list.length,types:0,trouble:'',dzTrouble:''});lookBar();
  try{
   await openFrame();
   const work=async()=>{while(list.length&&!look.stop){
    const id=list.shift(),r=A[id];if(!r||r.h){look.left--;continue}
-   const f=await lookUp(r);F[id]=f;batch.push([id,f]);look.left--;if(f.t&&needsType(r))look.types++;
-   if(batch.length>=50)await flush();
-   lookBar();
-   const box=$('list').querySelector('.rel .sc[data-rs="'+id+'"]');if(box)box.closest('.row').querySelector('.ty').innerHTML=typeCell(r); // the row on screen, without redrawing the list
+   const f=await lookUp(r);DF[id]=f;look.left--;if(f.t)look.types++;lookBar();showType(r);
   }};
   await Promise.all(Array.from({length:10},work));
- }catch(e){if(e.message!=='stopped'){console.warn(e);look.trouble=e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer stopped answering. Check your connection, or try again in a few minutes.'}look.stop=true}
- await flush();look.on=false;closeFrame();
- tell('finds');render(true);
+ }catch(e){if(e.message!=='stopped'){console.warn(e);look.dzTrouble=e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer stopped answering. Check your connection, or try again in a few minutes.'}look.stop=true}
+ look.on='';closeFrame();render(true);
 }
-// the line above the list: offer, progress, result
+// the lines above the list: offer, progress, result. One for MusicBrainz, and one with Deezer's logo for what's left
 function lookBar(){
- const R=demo?[]:Object.values(A),left=todo(),lt=left.filter(needsType).length,blank=R.filter(r=>!r.h&&!typeOf(r).replace('Single?','')).length,b=$('look');
- const show=look.on||look.trouble||(!demo&&lt>0&&!noLook);b.classList.toggle('hide',!show);
- $('again').classList.toggle('hide',demo||look.on||!(blank||left.length));
- $('lookGo').textContent=look.on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
- if(!show)return;
- const mins=n=>{const m=Math.ceil(n*1.25*.12/60);return m<2?'about a minute':'about '+m+' minutes'};
- $('lookText').textContent=look.on?num(look.total-look.left)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found. You can keep browsing, but leave this tab open.'
-  :(look.trouble?look.trouble+' ':'')+many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. Deezer, another music service, can fill in most of them. It takes '+mins(left.length)+', and it sends Deezer those titles and artists.';
- $('lookNo').classList.toggle('hide',look.on);
- $('lookFill').style.width=(look.on?(1-look.left/look.total)*100:0)+'%';$('lookTrack').classList.toggle('hide',!look.on);
+ const left=todo(),lt=left.filter(needsType).length,over=leftOver(),got=demo?0:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t).length,b=$('look'),on=look.on==='mb',dz=look.on==='dz';
+ const part=()=>(look.on?(1-look.left/look.total)*100:0)+'%';
+ const show=on||!dz&&look.trouble||!demo&&!dz&&lt>0&&!noLook;b.classList.toggle('hide',!show);
+ $('again').classList.toggle('hide',demo||!!look.on||!(over.length||left.length));$('againDz').classList.toggle('hide',demo||!!look.on||!over.length);
+ $('lookGo').textContent=on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
+ if(show){
+  const did=look.total-look.left,pace=on&&did>=40?(Date.now()-look.began)/did*look.left/60000:0;
+  $('lookText').textContent=on?num(did)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found.'+(pace?' About '+(pace<1.5?'a minute':num(Math.round(pace))+' minutes')+' to go.':'')+(look.slow?' MusicBrainz is busy, so this is slow.':'')+' You can keep browsing, but leave this tab open. If you stop, it carries on from here next time.'
+   :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz, an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(left.length>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
+  $('lookNo').classList.toggle('hide',on);$('lookFill').style.width=on?part():'0%';$('lookTrack').classList.toggle('hide',!on);
+ }
+ const offer=!demo&&!on&&over.length>0&&!noDz&&(!lt||Object.keys(F).length>0);
+ $('dz').classList.toggle('hide',!(dz||offer||got>0||look.dzTrouble));
+ $('dzText').textContent=dz?num(look.total-look.left)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found on Deezer.'
+  :(look.dzTrouble?look.dzTrouble+' ':'')+(got?many(got,'type')+' from Deezer '+(got===1?'is':'are')+' shown until you close this page. Deezer doesn\'t let the site save them, so they\'re not in your backup or CSV.'+(over.length?' ':''):'')+(offer||got&&over.length?many(over.length,'release still has','releases still have')+' no type. Deezer may know more. It gets those titles and artists, and its answers last until you close this page.':'');
+ $('dzGo').textContent=dz?'Stop':'Ask Deezer';$('dzGo').classList.toggle('hide',!dz&&!over.length);$('dzNo').classList.toggle('hide',dz||!!got||!offer);
+ $('dzFill').style.width=dz?part():'0%';$('dzTrack').classList.toggle('hide',!dz);
 }
 
-// ---------- albums added by hand, found by name on Deezer ----------
-// Their ids start with z: until the same release turns up in a file. r.z: added by hand, za: when, zt: type, zk: tracks
-const byHand=r=>!!r.z&&!r.s&&!r.c&&!r.q;
-const noPage=r=>/^[hz]:/.test(r.i); // no Spotify address of its own
+// ---------- music added by name, found on MusicBrainz ----------
+// A release added this way has an id that starts with z: until the same one turns up in a file. r.z: added by hand, za: when, zt: type, zk: tracks, zm: its id on MusicBrainz.
+// A song's id starts with mb. s.zr: the release it's on, when that release isn't in the list. s.ix: its recording codes.
+const byHand=r=>!!r.z&&!r.s&&!r.c&&!r.q,songByHand=s=>!!s.z&&!s.lk&&!s.q;
+const noPage=r=>/^([hz]:|mb[0-9a-f]{32}$)/.test(r.i); // no Spotify address of its own
+const relOf=s=>A[s.al]||s.zr||{};
+const asAlbum=t=>t==='Mixtape'?'Album':t; // Spotify has no mixtapes
 // the row that is the same release as z, if there is one
 function twin(z){
  const t0=bare(z.n),a0=mainArtist(z.a);let best=null,rank=0;
@@ -1250,51 +1376,96 @@ function twin(z){
   if(noPage(r)||bare(r.n)!==t0||mainArtist(r.a)!==a0||(z.zk&&r.mt>z.zk))continue;
   const day=exact(r.rd)&&r.rd===z.rd,f=found(r),t=fileType(r)||(f&&f.t)||(!day&&r.g?'Single':'');
   if(!day&&(!(r.y>0&&z.y>0)||Math.abs(r.y-z.y)>1||(r.k&&z.zk&&r.k!==z.zk)))continue;
-  if(t&&z.zt&&t!==z.zt&&!(day&&r.k&&r.k===z.zk))continue;
+  if(t&&z.zt&&asAlbum(t)!==asAlbum(z.zt)&&!(day&&r.k&&r.k===z.zk))continue;
   const s=1+(day?4:0)+(r.k&&r.k===z.zk?2:0)+(r.s?1:0);if(s>rank){rank=s;best=r}
  }
  return best;
 }
-const hand={items:[],n:0,open:false};
-const fromDeezer=x=>({i:'z:'+x.id,n:x.title,a:x.artist,y:+x.date.slice(0,4)>1800?+x.date.slice(0,4):0,rd:/^[12]\d{3}-\d\d-\d\d$/.test(x.date)?x.date:undefined,im:x.im?'dz:'+x.im:undefined,c:0,q:0,o:1e9,z:1,zt:dzType(x),zk:x.tracks||undefined});
+const hand={items:[],n:0,open:false,kind:'all',q:'',seen:{}};
+const HKIND={all:'Everything',a:'Albums',e:'EPs',s:'Singles',m:'Mixtapes',c:'Compilations',t:'Songs'},HTYPE={a:'Album',e:'EP',s:'Single',m:'Mixtape',c:'Compilation'};
+const HONLY={a:' AND primarytype:album AND NOT secondarytype:compilation',e:' AND primarytype:ep',s:' AND primarytype:single',m:' AND secondarytype:"mixtape/street"',c:' AND secondarytype:compilation'};
+const words=q=>q.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,12),every=(q,f)=>words(q).map(w=>'('+f.map(x=>x+':"'+w+'"').join(' OR ')+')').join(' AND ');
+const groupRow=g=>{const d=mbDay(g['first-release-date']);return {i:'z:'+g.id,n:String(g.title).slice(0,600),a:mbCredit(g).join(', ').slice(0,600),y:d?+d.slice(0,4):0,rd:d||undefined,im:'ca:'+g.id,c:0,q:0,o:1e9,z:1,zt:mbType(g)||undefined,zm:g.id}};
+// one line for each song: every take of it that has the same title and artist, with the likeliest first
+function songsFrom(list,q){
+ const by=new Map(),asked=new Set(words(low(q)));
+ for(const x of list){
+  if(!x||!UUID.test(x.id||'')||typeof x.title!=='string')continue;const k=noFeat(x.title)+'|'+plain(mbCredit(x)[0]);
+  const R=(x.releases||[]).filter(y=>y&&y['release-group']),odd=/\b(live|demo|remix|karaoke|instrumental|session|rehearsal|acoustic|take)\b/i.exec(x.disambiguation||''),score=R.filter(y=>y.status==='Official').length+R.length/10-(odd&&!asked.has(odd[1].toLowerCase())?1000:0)-(x.video?1000:0);
+  const g=by.get(k)||by.set(k,{n:0,top:-1e9,x:null,codes:new Set()}).get(k);g.n+=R.length;for(const c of x.isrcs||[])if(isrc(c))g.codes.add(isrc(c));if(score>g.top){g.top=score;g.x=x;g.R=R}
+ }
+ return [...by.values()].sort((a,b)=>(b.top>-500)-(a.top>-500)||b.n-a.n).map(({x,R})=>{
+  const kind=y=>{const g=y['release-group'],t=mbType(g),m=(g['secondary-types']||[]).length;return (y.status==='Official'?0:10)+(t==='Album'&&!m?0:t==='EP'?1:t==='Single'?2:t==='Album'?4:5)},y=[...R].sort((a,b)=>kind(a)-kind(b)||txt(a.date||'~',b.date||'~'))[0],g=y&&y['release-group'],a=mbCredit(x).join(', ').slice(0,600);
+  const d=mbDay(x['first-release-date'])||mbDay(y&&y.date),zr=g&&UUID.test(g.id||'')?{n:String(g.title||y.title).slice(0,600),a:(mbCredit(y).join(', ')||a).slice(0,600),y:+(mbDay(y.date)||d||'0').slice(0,4),rd:mbDay(y.date)||undefined,im:'ca:'+g.id,zt:mbType(g)||undefined,zm:g.id}:undefined;
+  return {i:'mb'+x.id.replace(/-/g,''),n:x.title.slice(0,600),a,al:'',an:zr?zr.n:'',d:Math.round((x.length||0)/1000),b:0,o:1e9,q:0,tn:0,z:1,ix:(x.isrcs||[]).map(isrc).filter(Boolean).slice(0,20),zr:zr||{n:'',a,y:d?+d.slice(0,4):0,rd:d||undefined}};
+ });
+}
+// the song in the list that this one is, if there is one
+function twinSong(z){
+ const code=new Set(z.ix||[]),t=noFeat(z.n),a=mainArtist(z.a);let near=null;
+ for(const s of Object.values(tunes())){
+  if(s.i===z.i||(s.ids||[]).includes(z.i)||s.ic&&code.has(s.ic)||(s.ix||[]).some(c=>code.has(c)))return s;
+  if(!near&&noFeat(s.n)===t&&mainArtist(s.a)===a&&(!s.d||!z.d||Math.abs(s.d-z.d)<=3))near=s;
+ }
+ return near;
+}
 async function handSearch(q){
- const n=++hand.n,out=$('handOut'),old=()=>n!==hand.n||!hand.open;hand.items=[];
- q=q.trim().slice(0,120);if(!q){out.innerHTML='';return}
- out.innerHTML='<p>Searching…</p>';
+ const n=++hand.n,out=$('handOut'),old=()=>n!==hand.n||!hand.open,k=hand.kind;q=q.trim().slice(0,120);hand.q=q;hand.items=[];
+ for(const b of $('handKinds').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.hk===k);
+ $('handKinds').classList.toggle('hide',!q);if(!q){out.innerHTML='';return}
+ if(!words(q).length){out.innerHTML='<p>Type a title or an artist.</p>';return}
+ const parts=k==='all'?['g','t']:k==='t'?['t']:['g'],key=p=>p+'|'+(p==='g'?k:'')+'|'+q.toLowerCase();let note='Searching…',bad='';
+ const draw=()=>{
+  if(old())return;hand.items=[];let h='';
+  for(const p of parts){
+   const L=hand.seen[key(p)];if(!L){h+=bad?'':'<p class="wait" role="status">'+(p==='t'&&k==='all'?'Looking for songs… ':'')+note+'</p>';continue}
+   const top=L.slice(0,k==='all'?6:20);if(k==='all'&&L.length)h+='<h3>'+(p==='t'?'Songs':'Albums, EPs and singles')+'</h3>';
+   if(top.length)h+='<ul class="list">'+top.map(x=>'<li class="row hit" data-j="'+(hand.items.push({x,song:p==='t'})-1)+'">'+handRow(hand.items[hand.items.length-1])+'</li>').join('')+'</ul>';
+  }
+  // a title alone fits hundreds of songs, and MusicBrainz can't say which is the famous one
+  const W=words(low(q)),titled=hand.items.some(h=>h.song)&&!hand.items.some(h=>{const a=words(low(h.x.a));return W.some(w=>a.includes(w))});
+  if(titled&&parts.every(p=>hand.seen[key(p)]))h+='<p class="wait">Not the one you want? Add the artist\'s name to your search.</p>';
+  if(bad)h+='<p class="wait">'+bad+'</p>';else if(!hand.items.length&&parts.every(p=>hand.seen[key(p)]))h='<p>MusicBrainz found nothing for that'+(k==='all'?'':' under '+HKIND[k])+'. Try only the title, or only the artist.</p>';
+  out.innerHTML=h;
+ };
+ draw();
  try{
-  await openFrame();if(old())return;
-  const seen=new Set(),L=(await ask({q},true)).filter(x=>{const k=[plain(x.title),plain(x.artist),x.type,x.tracks].join('|');return x.id&&!seen.has(k)&&seen.add(k)}).slice(0,12);if(old())return;
-  hand.items=L.map(x=>({x,r:null}));
-  if(!L.length){out.innerHTML='<p>Deezer found nothing for that. Try only the title, or only the artist.</p>';return}
-  out.innerHTML='<ul class="list">'+L.map((x,j)=>'<li class="row hit" data-j="'+j+'">'+handRow(hand.items[j])+'</li>').join('')+'</ul>';
-  // the search gives no dates, so each result is asked about once more
-  await Promise.all(hand.items.map(async(h,j)=>{
-   const [y]=await ask({album:h.x.id},true).catch(()=>[]);if(old())return;
-   if(y)h.r=fromDeezer(y);else h.bad=true;
-   const li=out.querySelector('[data-j="'+j+'"]');if(li)li.innerHTML=handRow(h);
-  }));
- }catch(e){if(old())return;console.warn(e);out.innerHTML='<p>'+(e.message==='frame'?'This browser didn\'t let the page reach Deezer.':'Deezer isn\'t answering. Check your connection, or try again in a minute.')+'</p>'}
+  for(const p of parts){
+   if(hand.seen[key(p)])continue;
+   const d=await mbAsk(p==='g'?'release-group?limit=40&query='+encodeURIComponent(every(q,['releasegroup','artist'])+(HONLY[k]||'')):'recording?limit=100&query='+encodeURIComponent(every(q,['recording','artist'])),{now:true,quit:old,note:()=>{if(mb.busy===2){note='MusicBrainz is busy, trying again…';draw()}}});if(old())return;
+   if(p==='t')hand.seen[key(p)]=songsFrom(d&&d.recordings||[],q);
+   else{const seen=new Set();hand.seen[key(p)]=(d&&d['release-groups']||[]).filter(g=>g&&UUID.test(g.id||'')&&typeof g.title==='string').sort((a,b)=>(b.count||0)-(a.count||0)).map(groupRow).filter(r=>{const x=[plain(r.n),plain(r.a),r.zt,r.y].join('|');return !seen.has(x)&&seen.add(x)})}
+   note='Searching…';draw();
+  }
+ }catch(e){if(old())return;console.warn(e);bad=e.message==='busy'?'MusicBrainz is too busy to answer right now. Try again in a minute.':'MusicBrainz isn\'t answering. Check your connection, or try again in a minute.';draw()}
 }
+const ownRel=r=>A[ALIAS[r.i]||r.i]||Object.values(A).find(x=>r.zm&&x.zm===r.zm)||twin(r);
 function handRow(h){
- const r=h.r||fromDeezer({...h.x,date:''}),own=h.r&&(A[ALIAS[r.i]||r.i]||twin(r));
- return sleeve(r)+'<div class="m"><div class="nm">'+esc(r.n)+'</div><div class="by">'+esc(r.a)+'</div></div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+r.zt+(r.zk?'<small>'+many(r.zk,'song')+'</small>':'')+'</span></div>'+
-  (h.bad?'<span class="small">No details</span>':own?'<span class="own">In your library</span>':'<button type="button" class="solid" data-add'+(h.r?'':' disabled')+' aria-label="Add '+esc(r.n)+' by '+esc(r.a)+'">Add</button>');
+ const x=h.x,r=h.song?{...x.zr,n:x.zr.n||x.n,a:x.zr.a||x.a}:x,own=h.song?twinSong(x):ownRel(x),add='<button type="button" class="solid" data-add aria-label="Add '+esc(x.n)+' by '+esc(x.a)+'">Add</button>',also=h.song&&own&&x.zr.zm&&!ownRel({...x.zr,i:'z:'+x.zr.zm});
+ return sleeve(r)+'<div class="m"><div class="nm">'+esc(x.n)+'</div><div class="by">'+esc(x.a)+(h.song&&x.zr.n?'<br>on '+esc(x.zr.n):'')+'</div></div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+(!h.song&&dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+(h.song?'Song'+(x.d?'<small>'+mmss(x.d)+'</small>':''):r.zt||'')+'</span></div>'+
+  (own?'<span class="own">In your list'+(also?'<br><button type="button" class="ln" data-addrel>Add its '+esc((x.zr.zt||'release').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()))+' too</button>':'')+'</span>':add);
 }
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 async function addHand(r){
- const to=ALIAS[r.i]||r.i,now=new Date();r.za=now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate());
+ const to=ALIAS[r.i]||r.i;r={...r,za:today()};
  if(!A[to])A[to]={...r,i:to,ad:r.za,ids:to!==r.i?[to,...Object.keys(ALIAS).filter(k=>ALIAS[k]===to)]:undefined};
  for(const k of Object.keys(meta.gone||{}))if(meta.gone[k]===to)delete meta.gone[k];
- mapAlias();addHistory(null);meta.changed=now.toISOString();await saveLib();render(true);
+ mapAlias();addHistory(null);meta.changed=new Date().toISOString();await saveLib();render(true);
+}
+async function addSong(s){
+ const own=s.zr&&s.zr.zm&&ownRel({...s.zr,i:'z:'+s.zr.zm});s={...s,za:today(),ad:today()};if(own)s.al=own.i;
+ S={...S,[s.i]:s};meta.changed=new Date().toISOString();await saveLib();render(true);
 }
 async function removeHand(id){
- const r=A[id];if(!r||!byHand(r))return;
- for(const x of r.ids||[])if(x!==id)(meta.gone=meta.gone||{})[x]=id;
- delete A[id];mapAlias();meta.changed=new Date().toISOString();await saveLib();render(true);
- $('outNote').textContent='Removed '+r.n+'.'+(SC.a[id]?' Its score comes back if you add it again.':'');
+ let name;
+ if(state.tab==='s'){const s=tunes()[id];if(!s||!songByHand(s))return;const N={...S};for(const x of s.ids||[id])if(N[x]&&N[x].z)delete N[x];S=N;name=s.n}
+ else{const r=A[id];if(!r||!byHand(r))return;for(const x of r.ids||[])if(x!==id)(meta.gone=meta.gone||{})[x]=id;delete A[id];mapAlias();name=r.n}
+ meta.changed=new Date().toISOString();await saveLib();render(true);
+ $('outNote').textContent='Removed '+name+'. If you add it again, its place in your ranking comes back.';
 }
 function handPanel(open){
  if(open===hand.open)return;hand.open=open;$('hand').classList.toggle('hide',!open);$('handBtn').setAttribute('aria-expanded',open);
- if(open){panel(false);rankPanel(false);funPanel('');look.users++;$('hand').scrollIntoView({block:'nearest'});$('handQ').focus({preventScroll:true})}else{hand.n++;hand.items=[];$('handOut').innerHTML='';$('handQ').value='';closeFrame()}
+ if(open){panel(false);rankPanel(false);funPanel('');$('hand').scrollIntoView({block:'nearest'});$('handQ').focus({preventScroll:true})}else{hand.n++;hand.items=[];$('handOut').innerHTML='';$('handQ').value='';hand.q='';hand.kind='all';$('handKinds').classList.add('hide')}
 }
 
 // ---------- ranking by comparing ----------
@@ -1445,7 +1616,7 @@ function rankDraw(){
 // the next few covers, so that there's no wait after a tap
 function loadAhead(){
  if(!covers)return;const said=new Set(ses.ev.map(e=>e[1]));
- rk.ahead=ses.ids.filter(x=>!said.has(x)&&item(ses.k,x)).slice(1,4).map(x=>{const r=ses.k==='s'?A[item('s',x).al]||{}:item('a',x),i=new Image();if(r.im)i.src=picURL(r.im,2);return i});
+ rk.ahead=ses.ids.filter(x=>!said.has(x)&&item(ses.k,x)).slice(1,4).map(x=>{const r=ses.k==='s'?relOf(item('s',x)):item('a',x),i=new Image();if(r.im)i.src=picURL(r.im,2);return i});
 }
 
 // ---------- movement: covers travel from where they were to where they went. Answers never wait for it ----------
@@ -1483,7 +1654,7 @@ function startHTML(){
  }
  return '<div class="setup"><div>'+h+'</div>'+(W.length?'<div class="crate" aria-hidden="true">'+W.slice(0,16).map(x=>cover(k,x,1)).join('')+'</div>':'')+'</div>';
 }
-const cover=(k,x,big=1)=>{const r=k==='s'?A[x.al]||{}:x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},big)};
+const cover=(k,x,big=1)=>{const r=k==='s'?relOf(x):x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},big)};
 const spot=(sort,k,id,big)=>'<span class="at" data-at="'+esc(sort+id)+'">'+cover(k,item(k,id),big)+'</span>';
 const bigCard=(k,id,j,no)=>{const x=item(k,id);return '<button type="button" class="card'+(no?' on':'')+'" data-c="'+j+'"'+(no===null?'':' aria-pressed="'+!!no+'"')+'>'+spot('c',k,id,2)+(no?'<b class="no">'+no+'</b>':'')+'<span class="cn">'+esc(x.n)+'</span><span class="ca">'+esc(x.a)+'</span></button>'};
 
@@ -1739,7 +1910,7 @@ function drawSleeve(g,r,x,y,s){
 }
 const fitText=(g,t,w)=>{if(g.measureText(t).width<=w)return t;const c=[...t];let lo=0,hi=c.length;while(lo<hi){const m=(lo+hi+1)>>1;g.measureText(c.slice(0,m).join('').trimEnd()+'…').width<=w?lo=m:hi=m-1}return c.slice(0,lo).join('').trimEnd()+'…'};
 async function paintChart(L,k){
- const c={...fun.chart},run=++fun.run,gone=()=>run!==fun.run||fun.mode!=='chart',cv=$('cv'),n=c.n,rel=x=>k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x;
+ const c={...fun.chart},run=++fun.run,gone=()=>run!==fun.run||fun.mode!=='chart',cv=$('cv'),n=c.n,rel=x=>k==='s'?{...(relOf(x)),n:x.n,a:x.a}:x;
  const cell=Math.round((n>6?2000:1500)/n),gap=n>6?6:12,pad=48,rows=Math.max(1,Math.ceil(L.length/n)),grid=n*cell+(n-1)*gap,lh=cell/n,fs=Math.min(34,lh*(n>6?.82:.62));let side=0;
  try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('500 24px Archivo')])}catch(e){}
  if(gone())return;
@@ -1775,7 +1946,7 @@ async function paintChart(L,k){
  let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}
  $('cShare').classList.toggle('hide',!can);$('cShare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
 }
-const chartPic=(im,cell)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(cell>250?'/500x500':'/250x250')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+(cell>300?im:im.replace(/^ab67616d0000b273/,'ab67616d00001e02'));
+const chartPic=(im,cell)=>im.startsWith('ca:')?'https://coverartarchive.org/release-group/'+im.slice(3)+'/front-'+(cell>250?500:250):'https://i.scdn.co/image/'+(cell>300?im:im.replace(/^ab67616d0000b273/,'ab67616d00001e02'));
 
 // ---------- something to play next: saved long ago and never ranked ----------
 function pickDraw(){
@@ -1795,7 +1966,7 @@ const when=x=>x.sa||x.ad||'';
 // ---------- a friend's ranking ----------
 const FMARK='every-last-album-ranking',ENOUGH=10; // fewer than this in common says too little for a match figure
 function friendFile(name){
- const list=k=>Object.values(k==='s'?tunes():A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[x.i.startsWith('h:')?'':x.i,x.n,x.a,(k==='s'?(A[x.al]||{}).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
+ const list=k=>Object.values(k==='s'?tunes():A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[noPage(x)?'':x.i,x.n,x.a,(k==='s'?(relOf(x)).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
  return {what:FMARK,v:1,made:new Date().toISOString(),name:name.trim().slice(0,40),a:list('a'),s:list('s')};
 }
 function readFriend(j){
@@ -1808,7 +1979,7 @@ function readFriend(j){
 }
 // what both of you scored: the same Spotify id, or else the same title and main artist, from the same year give or take one
 function inCommon(f,k){
- const M=Object.values(k==='s'?tunes():A),byKey=new Map(),yr=x=>(k==='s'?(A[x.al]||{}).y:x.y)||0,used=new Set(),both=[],only=[];
+ const M=Object.values(k==='s'?tunes():A),byKey=new Map(),yr=x=>(k==='s'?(relOf(x)).y:x.y)||0,used=new Set(),both=[],only=[];
  for(const x of M){const q=mainKey(x.n,x.a);byKey.has(q)?byKey.get(q).push(x):byKey.set(q,[x])}
  for(const t of f[k]){
   let x=t.i&&item(k,same(k,t.i));if(!x)x=(byKey.get(mainKey(t.n,t.a))||[]).filter(x=>!used.has(x.i)&&(!yr(x)||!t.y||Math.abs(yr(x)-t.y)<=1)).sort((a,b)=>!!scoreOf(k,b.i)-!!scoreOf(k,a.i))[0];
@@ -1824,7 +1995,7 @@ function friendDraw(){
   b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>You haven\'t ranked anything yet. Once you have, you can save a file with only that in it.</p><div class="acts"><button type="button" class="solid" data-fun-do="rank">Rank something</button></div>')+'</div>'+
    '<div><h3>2. Open theirs</h3><p>They make one here too, from their own library, and send it to you.</p><div class="acts"><label class="btn solid" for="fFile">Choose their file</label><input type="file" id="fFile" class="vh" accept=".json,application/json"></div><p class="small">Their file is only read to compare. It isn\'t saved, and nothing in your library or scores changes.</p><p id="fNote" role="alert"></p></div></div>';return}
  const who=esc(f.name||'your friend'),Who=who[0]===who[0].toUpperCase()?who:who[0].toUpperCase()+who.slice(1);
- const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
+ const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(relOf(x)),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
  const show=x=>Number.isInteger(x)?x:x.toFixed(1);let h='';
  for(const k of ['a','s']){
   if(!f[k].length)continue;const {both,only}=inCommon(f,k),u=n=>many(n,k==='s'?'song':'release'),m=match(both);
@@ -1866,7 +2037,7 @@ $('funBody').onchange=e=>{
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 const INKS=[['#1ed760','#0b5d2a'],['#f4b6c2','#b3202c'],['#f2542d','#ffd9b0'],['#2b4bd8','#a9d3ff'],['#f7d84a','#d8441f'],['#0b5d2a','#f3e7c9'],['#6d3bb8','#f4b6c2'],['#0f8f8a','#f7d84a'],['#e9e4d6','#2b4bd8'],['#a3214f','#f7a13d']];
-const picURL=(im,big)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(big===2?'/500x500':big?'/250x250':'/56x56')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+(big===2?im:im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851'));
+const picURL=(im,big)=>im.startsWith('ca:')?'https://coverartarchive.org/release-group/'+im.slice(3)+'/front-'+(big===2?500:250):'https://i.scdn.co/image/'+(big===2?im:im.replace(/^ab67616d0000b273/,big?'ab67616d00001e02':'ab67616d00004851'));
 // a drawn sleeve with the release's first letter; the real cover sits on top once it has loaded
 const sleeve=(r,big)=>{
  const h=hash(r.n+r.a),[a,b]=INKS[h%INKS.length],l=[...(r.n||'?').trim()][0]||'?';
@@ -1888,10 +2059,10 @@ function wall(){
  let h='';for(let i=0;i<168;i++)h+=sleeve(pick[(i+Math.floor(i/pick.length)*11)%pick.length],1);
  $('wall').innerHTML=h;
 }
-// what the visitor's own files say, then what Deezer said, then a guess
+// what the visitor's own files say, then what MusicBrainz said, then what Deezer lent for now, then a guess. keptType leaves Deezer out, for anything that's saved
 const fileType=r=>r.at==='compilation'?'Compilation':r.at==='album'?'Album':r.at==='single'?(r.k>=4?'EP':'Single'):r.k>0?(r.k<=3?'Single':r.k<=6?'EP':'Album'):r.mt>=7?'Album':'';
-const typeOf=r=>{const t=fileType(r)||r.zt;if(t||r.h)return t;const f=found(r);return f&&f.t||(r.g?'Single?':'')};
-const typeCell=r=>typeOf(r)||(!r.h&&found(r)?'<span class="unk" title="Deezer had no clear match for this one">Unknown</span>':'');
+const typeOf=r=>keptType(r,true),keptType=(r,all)=>{const t=fileType(r)||r.zt;if(t||r.h)return t||'';const f=found(r),d=all===true&&lent(r);return f&&f.t||d&&d.t||(r.g?'Single?':'')};
+const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&found(r)?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
 const day=r=>{const f=needsDay(r)&&found(r);return f&&f.d||(r.rd?(r.rd+'-00-00').slice(0,10):r.y>0?r.y+'-00-00':'')};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dayTxt=r=>{const [,m,d]=day(r).split('-').map(Number);return m&&!(m===1&&d===1)?MON[m-1]+(d?' '+d:''):''};
@@ -1901,23 +2072,23 @@ const decade=y=>Math.floor(y/10)*10;
 const whenOk=y=>{const w=state.when;return !w.size||(y>0?w.has('y'+y)||w.has('d'+decade(y)):w.has('none'))};
 const typeOk=t=>!state.type.size||state.type.has(t.replace('?','')||'none');
 // from: 'liked', 'saved', 'lists' = any playlist, 'l:name' = one playlist
-const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&(!!r.s||!!x.als&&x.als.some(i=>A[i]&&A[i].s))||w.has('hand')&&!songs&&!!r.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
+const fromOk=(x,r,songs)=>{const w=state.from;return !w.size||w.has('liked')&&!!(songs?x.lk:x.c)||w.has('saved')&&(!!r.s||!!x.als&&x.als.some(i=>A[i]&&A[i].s))||w.has('hand')&&!!x.z||w.has('lists')&&x.q>0||(x.pn||[]).some(n=>w.has('l:'+n))};
 const low=x=>String(x||'').toLowerCase(),artist=x=>low(x).replace(/^the /,'');
 const coll=new Intl.Collator(undefined,{numeric:true}),az=coll.compare;
 // ranked ones by place, then the ones that only have a score given by hand
 const byPlace=(k,a,b)=>{const p=RI[k].get(a.i),q=RI[k].get(b.i);return p&&q?p.no-q.no:p?-1:q?1:(SC[k][b.i]||0)-(SC[k][a.i]||0)};
 const AS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('a',a,b)||mineN(b)-mineN(a)||az(artist(a.a),artist(b.a))],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||txt(day(a)||'~',day(b)||'~')],dateDesc:['Released, newest first',(a,b)=>txt(day(b),day(a))||az(artist(a.a),artist(b.a))],dateAsc:['Released, oldest first',(a,b)=>txt(day(a)||'~',day(b)||'~')||az(artist(a.a),artist(b.a))],type:['Type',(a,b)=>tk(a)-tk(b)||az(artist(a.a),artist(b.a))],mine:['Most songs of mine',(a,b)=>mineN(b)-mineN(a)||a.o-b.o],plays:['Most plays',(a,b)=>(b.p||0)-(a.p||0)||mineN(b)-mineN(a)]};
-const tk=r=>({Album:0,EP:1,Compilation:2,Single:3,'Single?':3}[typeOf(r)]??4);
-const sd=s=>day(A[s.al]||{});
+const tk=r=>({Album:0,EP:1,Compilation:2,Mixtape:0.5,Single:3,'Single?':3}[typeOf(r)]??4);
+const sd=s=>day(relOf(s));
 const SS={recent:['Recently liked',(a,b)=>a.o-b.o||txt(b.ad||'',a.ad||'')],addedDesc:['Added, newest first',(a,b)=>txt(b.ad||'',a.ad||'')||a.o-b.o],addedAsc:['Added, oldest first',(a,b)=>txt(a.ad||'~',b.ad||'~')||a.o-b.o],score:['My ranking',(a,b)=>byPlace('s',a,b)||a.o-b.o],name:['Title, A to Z',(a,b)=>az(low(a.n),low(b.n))],artist:['Artist, A to Z',(a,b)=>az(artist(a.a),artist(b.a))||az(low(a.an),low(b.an))||a.tn-b.tn],album:['Release, A to Z',(a,b)=>az(low(a.an),low(b.an))||a.tn-b.tn],dateDesc:['Released, newest first',(a,b)=>txt(sd(b),sd(a))],dateAsc:['Released, oldest first',(a,b)=>txt(sd(a)||'~',sd(b)||'~')],long:['Longest first',(a,b)=>b.d-a.d],short:['Shortest first',(a,b)=>(a.d||1e9)-(b.d||1e9)],fast:['Fastest first (BPM)',(a,b)=>b.b-a.b],slow:['Slowest first (BPM)',(a,b)=>(a.b||1e9)-(b.b||1e9)]};
 const FLIP={dateDesc:'dateAsc',long:'short',fast:'slow'};
 let filters='',has={plays:false,bpm:false},qT=0; // qT: a search still being typed
-const yearOf=x=>(state.tab==='s'?A[x.al]||{}:x).y;
+const yearOf=x=>(state.tab==='s'?relOf(x):x).y;
 // everything the filters let through, apart from the dates, which the tabs count
 function undated(){
  const q=low(state.q.trim()),songs=state.tab==='s',k0=songs?'s':'a';
  return Object.values(songs?tunes():A).filter(x=>{
-  const r=songs?A[x.al]||{}:x;
+  const r=songs?relOf(x):x;
   if(state.score.size&&!(state.score.has(RI[k0].has(x.i)?'yes':'no')||state.score.has('hand')&&SC[k0][x.i]||state.score.has('listen')&&UN[k0].has(x.i))||!fromOk(x,r,songs)||!typeOk(typeOf(r)))return false;
   return !q||low(x.n+' '+x.a+' '+(x.als?alsoOn(x).map(r=>r.n).join(' ')+' ':'')+(x.an||'')+' '+(x.pn||[]).join(' ')).includes(q);
  });
@@ -1937,8 +2108,8 @@ const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve
  '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
 // the other releases a joined song is on
 const alsoOn=s=>(s.als||[]).filter(i=>i!==s.al&&A[i]).map(i=>A[i]);
-const onRel=s=>{const r=A[s.al],L=alsoOn(s),to=r=>link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (r?to(r):esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
-const songRow=(s,pc)=>{const r=A[s.al]||{};return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link('https://open.spotify.com/track/'+s.i,s.n)+(s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const onRel=s=>{const r=relOf(s),L=alsoOn(s),to=r=>!r.n?'':link(!r.i||noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (to(r)||esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
+const songRow=(s,pc)=>{const r=relOf(s);return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link(noPage(s)?'https://open.spotify.com/search/'+encodeURIComponent(s.n+' '+s.a):'https://open.spotify.com/track/'+s.i,s.n)+(songByHand(s)?tag('Added by name')+'<button type="button" class="rm" data-rm="'+esc(s.i)+'" aria-label="Remove '+esc(s.n)+'">Remove</button>':s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
 function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
@@ -1961,7 +2132,7 @@ function bins(L){
  const ys=Object.keys(there).filter(y=>open.has('d'+decade(y))).sort((a,b)=>b-a);$('years').classList.toggle('hide',!ys.length);
  $('yearRow').innerHTML=ys.map(y=>'<button type="button" data-w="y'+y+'" aria-pressed="'+w.has('y'+y)+'"'+(yc[y]?'':' class="zero"')+'>'+y+' <small>'+num(yc[y]||0)+'</small></button>').join('');
 }
-const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',listen:'To listen',hand:'Scored by hand'};
+const TYPES={Album:'Albums',EP:'EPs',Single:'Singles',Mixtape:'Mixtapes',Compilation:'Compilations',none:'Type not known'},FROM={liked:'Liked songs',saved:'Saved albums',lists:'Any playlist',hand:'Added by name'},SCORE={yes:'Ranked',no:'Not ranked',listen:'To listen',hand:'Scored by hand'};
 const word=(f,v)=>f==='when'?v==='none'?'No date':v[0]==='d'?v.slice(1)+'s':v.slice(1):f==='type'?TYPES[v]:f==='score'?SCORE[v]:FROM[v]||v.slice(2);
 const ORDER={when:(a,b)=>txt(b.slice(1),a.slice(1)),type:(a,b)=>Object.keys(TYPES).indexOf(a)-Object.keys(TYPES).indexOf(b)};
 const picked=f=>[...state[f]].sort(ORDER[f]);
@@ -1974,8 +2145,8 @@ function menus(){
   if(m.dataset.h!==html){m.dataset.h=html;m.innerHTML=html} // left alone while open, so ticking keeps its place
   for(const c of m.querySelectorAll('input'))c.checked=state[f].has(c.value);
  };
- fill('ddType','type','Type',[['',Object.entries(TYPES)]]);
- fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?state.tab==='a'&&Object.values(A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
+ const mix=state.type.has('Mixtape')||Object.values(A).some(r=>typeOf(r)==='Mixtape')||state.tab==='s'&&Object.values(S).some(s=>s.zr&&s.zr.zt==='Mixtape');fill('ddType','type','Type',[['',Object.entries(TYPES).filter(([k])=>k!=='Mixtape'||mix)]]);
+ fill('ddFrom','from','From',[['',Object.entries(FROM).filter(([k])=>k==='lists'?lists.length:k==='hand'?Object.values(state.tab==='s'?S:A).some(r=>r.z):true)],...(lists.length?[['Playlists',lists.map(n=>['l:'+n,n])]]:[])]);
  const by=Object.keys(SC[state.tab]).length;fill('ddScore','score','Ranking',[['',Object.entries(SCORE).filter(([k])=>state.score.has(k)||(k==='hand'?by:k!=='listen'||UN[state.tab].size))]]);
 }
 function render(quiet){
@@ -2008,7 +2179,14 @@ $('addBtn').onclick=()=>{const open=$('panel').classList.contains('hide');panel(
 $('saveBtn').onclick=saveBackup;
 $('handBtn').onclick=()=>handPanel(!hand.open);$('handX').onclick=()=>{handPanel(false);$('handBtn').focus({preventScroll:true})};
 $('handForm').onsubmit=e=>{e.preventDefault();handSearch($('handQ').value)};
-$('handOut').onclick=async e=>{const b=e.target.closest('[data-add]');if(!b)return;const li=b.closest('[data-j]'),h=hand.items[li.dataset.j];if(!h||!h.r)return;b.disabled=true;await addHand(h.r);hand.items.forEach((x,j)=>{const l=$('handOut').querySelector('[data-j="'+j+'"]');if(l&&(x===h||x.r&&twin(x.r)))l.innerHTML=handRow(x)});$('handNote').textContent='Added '+h.r.n+'.'+(kept==='none'?' This browser wouldn\'t save it, so it\'ll be gone when you close the page.':'');$('handQ').focus({preventScroll:true})};
+$('handKinds').innerHTML=Object.entries(HKIND).map(([k,n])=>'<button type="button" data-hk="'+k+'" aria-pressed="'+(k==='all')+'">'+n+'</button>').join('');
+$('handKinds').onclick=e=>{const b=e.target.closest('[data-hk]');if(b){hand.kind=b.dataset.hk;handSearch(hand.q||$('handQ').value)}};
+$('handOut').onclick=async e=>{
+ const b=e.target.closest('[data-add],[data-addrel]');if(!b)return;const h=hand.items[b.closest('[data-j]').dataset.j];if(!h)return;b.disabled=true;
+ const rel='addrel' in b.dataset,z=h.x.zr;rel?await addHand({c:0,q:0,o:1e9,z:1,...z,i:'z:'+z.zm}):h.song?await addSong(h.x):await addHand(h.x);
+ for(const li of $('handOut').querySelectorAll('[data-j]'))li.innerHTML=handRow(hand.items[li.dataset.j]);
+ $('handNote').textContent='Added '+(rel?z.n:h.x.n)+(h.song&&!rel?' to your songs':' to your releases')+'.'+(kept==='none'?' This browser wouldn\'t save it, so it\'ll be gone when you close the page.':'');$('handQ').focus({preventScroll:true});
+};
 $('list').onclick=e=>{const b=e.target.closest('[data-rm],[data-rs],[data-un]');if(!b)return;if(b.dataset.un){heardIt(kindOf(),b.dataset.un);return}b.dataset.rm?removeHand(b.dataset.rm):rankOne(b.dataset.k,b.dataset.rs)};
 $('files').onchange=e=>take(e.target.files);
 $('review').onclick=e=>{const t=e.target;if(t.id==='go')commit();else if(t.id==='no'){pending=null;$('files').value='';review('')}else if('all' in t.dataset)for(const c of document.querySelectorAll('[data-l]'))c.checked=!!t.dataset.all;if('all' in t.dataset)preview()};
@@ -2052,9 +2230,13 @@ $('yearRow').onclick=e=>{
 $('more').onclick=()=>{const n=state.shown;state.shown+=PAGE;render();const x=$('list').children[n],f=x&&x.querySelector('a,button');if(f)f.focus({preventScroll:true})};
 const readCovers=()=>{try{return localStorage.getItem('every-last-album.covers')!=='off'}catch(e){return true}};covers=readCovers();
 $('covers').checked=covers;$('covers').onchange=e=>{covers=e.target.checked;try{localStorage.setItem('every-last-album.covers',covers?'on':'off')}catch(x){}render()};
+let noDz=false;try{noDz=localStorage.getItem('every-last-album.deezer')==='no'}catch(e){}
 let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='no'}catch(e){}
 const setNoLook=v=>{noLook=v;try{localStorage.setItem('every-last-album.lookup',v?'no':'')}catch(e){}};
 $('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';findTypes()}};
+$('dzGo').onclick=()=>{if(look.on==='dz'){look.stop=true;$('dzText').textContent='Stopping…'}else askDeezer()};
+$('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();$('q').focus({preventScroll:true})};
+$('againDz').onclick=()=>{noDz=false;try{localStorage.removeItem('every-last-album.deezer')}catch(e){}lookBar();$('dz').scrollIntoView({block:'center'});askDeezer()};
 $('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();$('q').focus({preventScroll:true})};
 // from "Good to know": start, carry on, or check the unknown ones again
 $('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}render();$('look').scrollIntoView({block:'center'});findTypes()};
@@ -2062,14 +2244,14 @@ $('wipe').onclick=async()=>{
  look.stop=true;
  if(!confirm('Delete your list, your scores and everything else this page has saved in this browser? Only a backup file can bring it back.'))return;
  try{await tx(['lib','scores','finds','ranks'],'readwrite',t=>{for(const s of ['lib','scores','finds','ranks'])t.objectStore(s).clear()});tell('wipe')}catch(e){console.warn(e);say('This browser wouldn\'t delete them. You can clear this site\'s data in your browser\'s settings instead.');return}
- SC={a:{},s:{}};ALIAS={};F={};RK=noRanks();ses=null;enterDemo();realSC={a:{},s:{}};state={...state,q:'',...none(),shown:PAGE,sort:'recent',ssort:'recent'};panel(true);render();say('Your list and scores are gone from this browser.');scrollTo({top:0});
+ SC={a:{},s:{}};ALIAS={};F={};DF={};RK=noRanks();ses=null;enterDemo();realSC={a:{},s:{}};state={...state,q:'',...none(),shown:PAGE,sort:'recent',ssort:'recent'};panel(true);render();say('Your list and scores are gone from this browser.');scrollTo({top:0});
 };
 // another tab changed something
 if(chan)chan.onmessage=async e=>{
  if(e.data==='wipe'){location.reload();return}
  if(e.data==='lib'){await load();if(pending&&!pending.backup)preview();else if(!pending)panel(false);render()}
  else if(e.data==='ranks'){try{const [r,now]=await readRanks();if(demo){realRK=r;realSes=now}else{RK=r;ses=now;if(!ses)rk.going=false;rankDraw();render(true)}}catch(x){}}
- else if(e.data==='finds'){try{Object.assign(F,await readAll('finds'));render(true)}catch(x){}}
+ else if(e.data==='finds'){try{Object.assign(F,onlyMB(await readAll('finds')));render(true)}catch(x){}}
  else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;render(true)}}catch(x){}}
 };
 (async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.')})();

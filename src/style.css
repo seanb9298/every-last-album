@@ -250,6 +250,8 @@ button.sc:not(.rs):hover{color:var(--ink);background:var(--card)}
 
 .look{margin-top:18px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}.look p{margin:0;max-width:78ch}.lb{display:flex;flex-wrap:wrap;gap:8px}.lb button:not(.solid){border-color:var(--line)}
 .track{height:6px;background:var(--line);grid-column:1/-1}.track i{display:block;height:100%;width:0;background:var(--g)}
+.dz .dzt{display:flex;align-items:center;gap:14px}.dz img{flex:none;width:48px;height:48px}
+.hk{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.hk button{min-height:40px;padding:0 14px;font-size:15px}.hk [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#handOut h3{margin:20px 0 4px;font-size:18px}#handOut .wait{color:var(--mute)}.own .ln{min-height:32px;font-size:14px;color:var(--ink)}.nm .rm{margin-inline-start:10px}
 .unk{opacity:.75;font-style:italic}
 
 /* sleeves: the tile under every cover, and the wall before there are covers */

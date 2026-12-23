@@ -53,7 +53,7 @@ function drawSleeve(g,r,x,y,s){
 }
 const fitText=(g,t,w)=>{if(g.measureText(t).width<=w)return t;const c=[...t];let lo=0,hi=c.length;while(lo<hi){const m=(lo+hi+1)>>1;g.measureText(c.slice(0,m).join('').trimEnd()+'…').width<=w?lo=m:hi=m-1}return c.slice(0,lo).join('').trimEnd()+'…'};
 async function paintChart(L,k){
- const c={...fun.chart},run=++fun.run,gone=()=>run!==fun.run||fun.mode!=='chart',cv=$('cv'),n=c.n,rel=x=>k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x;
+ const c={...fun.chart},run=++fun.run,gone=()=>run!==fun.run||fun.mode!=='chart',cv=$('cv'),n=c.n,rel=x=>k==='s'?{...(relOf(x)),n:x.n,a:x.a}:x;
  const cell=Math.round((n>6?2000:1500)/n),gap=n>6?6:12,pad=48,rows=Math.max(1,Math.ceil(L.length/n)),grid=n*cell+(n-1)*gap,lh=cell/n,fs=Math.min(34,lh*(n>6?.82:.62));let side=0;
  try{await Promise.all([document.fonts.load('800 60px Archivo'),document.fonts.load('500 24px Archivo')])}catch(e){}
  if(gone())return;
@@ -89,7 +89,7 @@ async function paintChart(L,k){
  let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}
  $('cShare').classList.toggle('hide',!can);$('cShare').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
 }
-const chartPic=(im,cell)=>im.startsWith('dz:')?'https://cdn-images.dzcdn.net/images/cover/'+im.slice(3)+(cell>250?'/500x500':'/250x250')+'-000000-80-0-0.jpg':'https://i.scdn.co/image/'+(cell>300?im:im.replace(/^ab67616d0000b273/,'ab67616d00001e02'));
+const chartPic=(im,cell)=>im.startsWith('ca:')?'https://coverartarchive.org/release-group/'+im.slice(3)+'/front-'+(cell>250?500:250):'https://i.scdn.co/image/'+(cell>300?im:im.replace(/^ab67616d0000b273/,'ab67616d00001e02'));
 
 // ---------- something to play next: saved long ago and never ranked ----------
 function pickDraw(){
@@ -109,7 +109,7 @@ const when=x=>x.sa||x.ad||'';
 // ---------- a friend's ranking ----------
 const FMARK='every-last-album-ranking',ENOUGH=10; // fewer than this in common says too little for a match figure
 function friendFile(name){
- const list=k=>Object.values(k==='s'?tunes():A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[x.i.startsWith('h:')?'':x.i,x.n,x.a,(k==='s'?(A[x.al]||{}).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
+ const list=k=>Object.values(k==='s'?tunes():A).map(x=>[x,scoreOf(k,x.i),RI[k].get(x.i)]).filter(q=>q[1]).sort((a,b)=>b[1]-a[1]).map(([x,v,r])=>[noPage(x)?'':x.i,x.n,x.a,(k==='s'?(relOf(x)).y:x.y)||0,Math.round(v*100)/100,r?r.no:0]);
  return {what:FMARK,v:1,made:new Date().toISOString(),name:name.trim().slice(0,40),a:list('a'),s:list('s')};
 }
 function readFriend(j){
@@ -122,7 +122,7 @@ function readFriend(j){
 }
 // what both of you scored: the same Spotify id, or else the same title and main artist, from the same year give or take one
 function inCommon(f,k){
- const M=Object.values(k==='s'?tunes():A),byKey=new Map(),yr=x=>(k==='s'?(A[x.al]||{}).y:x.y)||0,used=new Set(),both=[],only=[];
+ const M=Object.values(k==='s'?tunes():A),byKey=new Map(),yr=x=>(k==='s'?(relOf(x)).y:x.y)||0,used=new Set(),both=[],only=[];
  for(const x of M){const q=mainKey(x.n,x.a);byKey.has(q)?byKey.get(q).push(x):byKey.set(q,[x])}
  for(const t of f[k]){
   let x=t.i&&item(k,same(k,t.i));if(!x)x=(byKey.get(mainKey(t.n,t.a))||[]).filter(x=>!used.has(x.i)&&(!yr(x)||!t.y||Math.abs(yr(x)-t.y)<=1)).sort((a,b)=>!!scoreOf(k,b.i)-!!scoreOf(k,a.i))[0];
@@ -138,7 +138,7 @@ function friendDraw(){
   b.innerHTML='<div class="two"><div><h3>1. Send them yours</h3>'+(mine[0]+mine[1]?'<p>This makes a small file with '+[mine[0]&&many(mine[0],'release'),mine[1]&&many(mine[1],'song')].filter(Boolean).join(' and ')+': title, artist, year and score. It leaves out your playlists and everything you haven\'t scored or ranked.</p><p class="pick"><label for="fName"><b>Your name</b>, if you want it in the file</label><br><input type="text" id="fName" maxlength="40" autocomplete="off"></p><div class="acts"><button type="button" class="solid" data-fun-do="mine">Save my ranking file</button></div>':'<p>You haven\'t ranked anything yet. Once you have, you can save a file with only that in it.</p><div class="acts"><button type="button" class="solid" data-fun-do="rank">Rank something</button></div>')+'</div>'+
    '<div><h3>2. Open theirs</h3><p>They make one here too, from their own library, and send it to you.</p><div class="acts"><label class="btn solid" for="fFile">Choose their file</label><input type="file" id="fFile" class="vh" accept=".json,application/json"></div><p class="small">Their file is only read to compare. It isn\'t saved, and nothing in your library or scores changes.</p><p id="fNote" role="alert"></p></div></div>';return}
  const who=esc(f.name||'your friend'),Who=who[0]===who[0].toUpperCase()?who:who[0].toUpperCase()+who.slice(1);
- const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(A[x.al]||{}),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
+ const line=(x,k,right)=>'<li>'+sleeve(k==='s'?{...(relOf(x)),n:x.n,a:x.a}:x)+'<span><b>'+esc(x.n)+'</b><br>'+esc(x.a)+'</span><span class="vs">'+right+'</span></li>',pts=(q)=>'<span>you <b>'+showScore(q.me)+'</b></span><span>'+(f.name?who:'them')+' <b>'+showScore(q.they)+'</b></span>';
  const show=x=>Number.isInteger(x)?x:x.toFixed(1);let h='';
  for(const k of ['a','s']){
   if(!f[k].length)continue;const {both,only}=inCommon(f,k),u=n=>many(n,k==='s'?'song':'release'),m=match(both);

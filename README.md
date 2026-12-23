@@ -15,7 +15,7 @@ Everything in this repository becomes visible to everyone once it's public, incl
 - `docs/` is what goes online: `index.html` (the whole site) and the font's license.
 - `src/` holds the parts. After a change, run `node build.js` to remake `docs/index.html`.
 - `node tests/engine.js` checks the ranking parts that need no page.
-- In `src/`, `move.js` is moving something in the ranking by hand, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
+- In `src/`, `look.js` is the lookup on MusicBrainz and Deezer and adding music by name, `move.js` is moving something in the ranking by hand, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
 - `tests/` checks the built page in Chromium with made-up files:
 
       npm i playwright @sparticuz/chromium jszip
@@ -40,7 +40,8 @@ The page asks search engines not to list it, with one marked line near the top o
 
 The page's security policy blocks it from sending data anywhere. Everything it keeps stays in the browser's own storage, under the name `every-last-album`. The only outside requests are:
 
-- cover images from i.scdn.co (Spotify), and from cdn-images.dzcdn.net (Deezer) for albums added by name. A visitor can turn covers off. Charts are drawn from the same images in the browser.
-- searches on api.deezer.com, only when the visitor presses **Find missing types** or searches in **Add an album**. Deezer answers with a script, so those run in a sealed frame that can't reach the page or its storage (`src/boot.js`).
+- cover images from i.scdn.co (Spotify), and from the Cover Art Archive (coverartarchive.org, which sends the browser on to archive.org) for music added by name. A visitor can turn covers off. Charts are drawn from the same images in the browser.
+- questions to musicbrainz.org, only when the visitor presses **Find missing types** or searches in **Add music**. At most one a second, shared between tabs, and later again when it's busy. Titles, types and dates there are free for anyone to keep (CC0), so what it finds is saved.
+- searches on api.deezer.com, only when the visitor presses **Ask Deezer**, and only about what MusicBrainz didn't know. Deezer's terms allow showing its data without charge, with its logo, so the logo stands beside the button and the results, and nothing from Deezer goes into storage, the backup or the CSV. Deezer answers with a script, so that runs in a sealed frame that can't reach the page or its storage (`src/boot.js`).
 
-The font is Archivo, under the SIL Open Font License. Every Last Album isn't made by or connected to Spotify or Exportify.
+The font is Archivo, under the SIL Open Font License. Every Last Album isn't made by or connected to Spotify, Exportify, MusicBrainz or Deezer.

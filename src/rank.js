@@ -146,7 +146,7 @@ function rankDraw(){
 // the next few covers, so that there's no wait after a tap
 function loadAhead(){
  if(!covers)return;const said=new Set(ses.ev.map(e=>e[1]));
- rk.ahead=ses.ids.filter(x=>!said.has(x)&&item(ses.k,x)).slice(1,4).map(x=>{const r=ses.k==='s'?A[item('s',x).al]||{}:item('a',x),i=new Image();if(r.im)i.src=picURL(r.im,2);return i});
+ rk.ahead=ses.ids.filter(x=>!said.has(x)&&item(ses.k,x)).slice(1,4).map(x=>{const r=ses.k==='s'?relOf(item('s',x)):item('a',x),i=new Image();if(r.im)i.src=picURL(r.im,2);return i});
 }
 
 // ---------- movement: covers travel from where they were to where they went. Answers never wait for it ----------
@@ -184,7 +184,7 @@ function startHTML(){
  }
  return '<div class="setup"><div>'+h+'</div>'+(W.length?'<div class="crate" aria-hidden="true">'+W.slice(0,16).map(x=>cover(k,x,1)).join('')+'</div>':'')+'</div>';
 }
-const cover=(k,x,big=1)=>{const r=k==='s'?A[x.al]||{}:x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},big)};
+const cover=(k,x,big=1)=>{const r=k==='s'?relOf(x):x;return sleeve({n:r.n||x.n,a:r.a||x.a,im:r.im},big)};
 const spot=(sort,k,id,big)=>'<span class="at" data-at="'+esc(sort+id)+'">'+cover(k,item(k,id),big)+'</span>';
 const bigCard=(k,id,j,no)=>{const x=item(k,id);return '<button type="button" class="card'+(no?' on':'')+'" data-c="'+j+'"'+(no===null?'':' aria-pressed="'+!!no+'"')+'>'+spot('c',k,id,2)+(no?'<b class="no">'+no+'</b>':'')+'<span class="cn">'+esc(x.n)+'</span><span class="ca">'+esc(x.a)+'</span></button>'};
 

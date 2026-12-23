@@ -24,7 +24,7 @@
    <div class="ctl">
     <div class="keep" role="group" aria-label="Your library">
      <button type="button" id="addBtn" aria-expanded="false" aria-controls="panel">Add your files</button>
-     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add an album</button>
+     <button type="button" id="handBtn" class="hide" aria-expanded="false" aria-controls="hand">Add music</button>
      <button type="button" id="saveBtn" class="hide">Save a backup</button>
     </div>
     <div class="play" role="group" aria-label="Things to do">
@@ -69,9 +69,10 @@
 </div></section>
 
 <section class="panel hide" id="hand" aria-labelledby="handH"><div class="wrap">
- <h2 id="handH">Add an album by name</h2>
- <form id="handForm" class="hf"><input type="search" id="handQ" placeholder="Title and artist" aria-label="Title and artist" autocomplete="off" maxlength="120"><button type="submit" class="solid">Search</button><button type="button" id="handX">Close</button></form>
- <p class="small">The search goes to Deezer, another music service, and the covers here load from there. It gets what you type and nothing from your library.</p>
+ <h2 id="handH">Add music by name</h2>
+ <form id="handForm" class="hf"><input type="search" id="handQ" placeholder="Title and artist" aria-label="Title and artist of a song, album or EP" autocomplete="off" maxlength="120"><button type="submit" class="solid">Search</button><button type="button" id="handX">Close</button></form>
+ <p class="small">Finds songs, albums, EPs, singles, mixtapes and compilations on MusicBrainz, an open music encyclopedia. It gets what you type and nothing from your library. Covers come from its Cover Art Archive.</p>
+ <div class="hk hide" id="handKinds" role="group" aria-label="What to look for"></div>
  <p id="handNote" role="status"></p>
  <div id="handOut"></div>
 </div></section>
@@ -100,6 +101,7 @@
 
 <main class="wrap">
  <div class="look hide" id="look"><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
+ <div class="look dz hide" id="dz"><div class="dzt"><img src="%DEEZER%" alt="Deezer" width="48" height="48"><p id="dzText"></p></div><div class="track hide" id="dzTrack"><i id="dzFill"></i></div><div class="lb"><button type="button" class="solid" id="dzGo">Ask Deezer</button><button type="button" id="dzNo">No thanks</button></div></div>
  <div class="count"><p id="count" role="status"></p><div id="picks" class="picks"></div><button type="button" id="reset" class="hide">Clear all</button><div class="out"><span id="outNote" role="status"></span><details class="dd" id="ddOut"><summary>Export this list</summary><div class="menu"><button type="button" data-out="csv">Download for a spreadsheet (CSV)</button><button type="button" data-out="text">Copy as text</button></div></details></div></div>
  <div class="head" id="head" role="group" aria-label="Sort by column"></div>
  <p id="moveHint" class="small" role="status"></p>
@@ -110,16 +112,17 @@
   <h2>Good to know</h2>
   <details><summary>Where your data stays</summary>
    <p>Your list and ranking are kept in this browser, on this device. The page has no account, no server that receives your files, and no trackers. Your browser is told to block it from sending data anywhere, apart from the things below.</p>
-   <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of albums you add by name load from Deezer's.</p>
+   <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of music you add by name load from the Cover Art Archive, which the Internet Archive hosts.</p>
    <p><label class="check"><input type="checkbox" id="covers" checked> Load covers</label></p>
-   <p><b>Missing types</b> are looked up on Deezer only if you press the button for it. Deezer then gets the titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account.</p>
-   <p><b>Add an album</b> sends Deezer what you type there.</p>
-   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, your To listen list, any scores you gave by hand, the types and dates found, and albums you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
+   <p><b>Missing types</b> are looked up on MusicBrainz only if you press the button for it. It then gets the Spotify addresses, titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account. What it finds is saved here.</p>
+   <p><b>Deezer</b> is asked only if you press its own button, and only about releases MusicBrainz didn't know. It gets their titles and artists. Its answers aren't saved anywhere and go when you close the page.</p>
+   <p><b>Add music</b> sends MusicBrainz what you search for there.</p>
+   <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, your To listen list, any scores you gave by hand, the types and dates found on MusicBrainz, and music you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
    <p><button type="button" id="wipe">Delete everything from this browser</button></p>
   </details>
   <details><summary>Keeping it up to date</summary>
    <p>Saved a few albums? In Exportify, press <b>Export</b> next to that one row and add the file here. New things are added, things you've removed on Spotify are taken out, and the rest stays as it is. A release that leaves keeps its place in your ranking, so it's there if it comes back.</p>
-   <p>For one or two albums, <b>Add an album</b> is quicker. It finds the album by name and adds it to this list only, not to Spotify. If the same release later arrives in a file, the two become one row and keep their place in your ranking. You can remove an album you added yourself, and a file never removes it.</p>
+   <p>For a song or an album or two, <b>Add music</b> is quicker. It finds songs, albums, EPs, singles, mixtapes and compilations by name and adds them to this list only, not to Spotify. A song you add doesn't bring its album along unless you ask for that too. If the same song or release later arrives in a file, the two become one row and keep their place in your ranking. You can remove what you added yourself, and a file never removes it.</p>
    <p>A playlist is matched by its name, so one you've renamed on Spotify counts as new here.</p>
   </details>
   <details><summary>How ranking works</summary>
@@ -144,15 +147,17 @@
   <details><summary>Dates, types and duplicates</summary>
    <p>Release dates come from Spotify, which sometimes gives a reissue's date instead of the original's.</p>
    <p>Exportify gives a type only for albums you've saved. A single with 4 or more songs counts as an EP here. For the rest, a song from track 7 or later means it's an album, and "Single?" is a guess from a song that shares its release's name.</p>
-   <p>Deezer can fill in most of the others. A type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day settles it. The rest say "Unknown", and you can list them with Type, then Type not known. Deezer also fills in the day for releases that came with only a year, if the years agree.</p>
-   <p><button type="button" id="again" class="hide">Look for missing types</button></p>
+   <p>MusicBrainz can fill in many of the others. It's an open encyclopedia written by volunteers, and it often has a release's Spotify address, which settles it. Otherwise a type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day or year settles it. The rest say "Unknown", and you can list them with Type, then Type not known. MusicBrainz also fills in the day for some releases that came with only a year, if the years agree.</p>
+   <p>MusicBrainz answers one question a second and is often busy, so a big library takes a while. What it finds is saved as it goes, and you can stop and carry on later.</p>
+   <p>Deezer may know types that MusicBrainz doesn't. It doesn't let the site keep its answers, so they're marked "from Deezer", last until you close the page, and stay out of your backup and CSV.</p>
+   <p><button type="button" id="again" class="hide">Look for missing types</button> <button type="button" id="againDz" class="hide">Ask Deezer about the rest</button></p>
    <p>Spotify can list one release twice. Two listings become one row, marked "2 versions", when the title, main artist and year fit and something else proves it: the same barcode, the same recording codes, or the same release day, track count or song. Remixes and deluxe editions stay separate.</p>
    <p>One recording can sit on several releases, such as an album and a best-of. It's one row in Songs, with the other releases named beside it. Live versions and remixes have their own recording codes, so they stay apart. If both copies were ranked, the better place stays.</p>
   </details>
   <details><summary>Adding everything you've ever played</summary>
    <p>Ask Spotify for your <b>Extended streaming history</b> on your account's privacy page. It can take up to about 30 days to arrive. Add the zip here, and the page counts plays for each album and lists albums that aren't in your library. It keeps only names, play counts and dates from those files.</p>
   </details>
-  <p class="small">Every Last Album is a personal project. It isn't made by, endorsed by or connected to Spotify or Exportify. Covers belong to their owners.</p>
+  <p class="small">Every Last Album is a personal project. It isn't made by, endorsed by or connected to Spotify, Exportify, MusicBrainz or Deezer. Covers belong to their owners.</p>
  </section>
 </main>
 <div id="moved" class="moved hide"><p id="movedText" role="status"></p><button type="button" id="movedUndo">Undo</button></div>

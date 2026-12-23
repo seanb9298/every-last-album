@@ -3,11 +3,11 @@
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
 const rule=document.createElement('meta');rule.httpEquiv='Content-Security-Policy';
-rule.content=look?"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src "+main+" https://api.deezer.com":'script-src '+main; // only the frame may load from Deezer
+rule.content=look?"default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src "+main+" https://api.deezer.com":'script-src '+main; // only the frame may load from Deezer
 document.head.append(rule);
 if(!look)return;
 window.lookupFrame=true;
-const text=x=>typeof x==='string'?x.slice(0,400):'',clean=x=>({id:Number(x.id)||0,title:text(x.title),artist:text(x.artist&&x.artist.name),type:text(x.record_type),tracks:Number(x.nb_tracks)||0,date:text(x.release_date),im:/^[0-9a-f]{32}$/.test(x.md5_image)?x.md5_image:''});
+const text=x=>typeof x==='string'?x.slice(0,400):'',clean=x=>({id:Number(x.id)||0,title:text(x.title),artist:text(x.artist&&x.artist.name),type:text(x.record_type),tracks:Number(x.nb_tracks)||0,date:text(x.release_date)});
 addEventListener('message',e=>{
  if(e.source!==parent||!e.data||typeof e.data.n!=='number')return;
  const {n,q,album}=e.data,name='answer'+n,s=document.createElement('script');let t=0;
