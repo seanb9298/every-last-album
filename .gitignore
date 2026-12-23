@@ -1,0 +1,6 @@
+node_modules/
+package*.json
+fake/
+shots/
+*.zip
+*.csv

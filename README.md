@@ -1,0 +1,41 @@
+# Every Last Album
+
+A one-page website that turns Exportify files into a list of someone's Spotify library that they can sort, filter, score and export. It runs entirely in the visitor's browser.
+
+## Putting it online
+
+1. Make this repository public: **Settings**, then **General**. Under **Danger Zone**, choose **Change visibility**. GitHub's free plan only hosts sites from public repositories.
+2. Turn on hosting: **Settings**, then **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, the branch to **main** and the folder to **/docs**, then **Save**.
+3. Wait for the address to appear at the top of the **Pages** screen.
+
+Everything in this repository becomes visible to everyone once it's public, including its history.
+
+## What's here
+
+- `docs/` is what goes online: `index.html` (the whole site) and the font's license.
+- `src/` holds the parts. After a change, run `node build.js` to remake `docs/index.html`.
+- In `src/`, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
+- `tests/` checks the built page in Chromium with made-up files:
+
+      npm i playwright @sparticuz/chromium jszip
+      mkdir -p fake/unzipped shots
+      NODE_PATH=node_modules node tests/make-made-up-files.js fake
+      unzip -q fake/all.zip -d fake/unzipped
+      node tests/test.js fake shots
+
+  `ONLY=duplicates` in front runs one test.
+
+## How ranking sorts
+
+Each item first gets a feeling, then items are compared only within it, up to six at a time. Every answer counts as all the pairs in it. The next question is the group of items that look most alike and whose order can't be worked out yet, so nothing is asked twice. With made-up tastes it finds the exact order of 50 items in about 165 taps, 200 in about 950 and 500 in about 2,900, feelings included.
+
+A later group is ordered on its own, then its middle, upper and lower items are placed in the main list by halving, and the rest go in between by estimate.
+
+## Privacy
+
+The page's security policy blocks it from sending data anywhere. Everything it keeps stays in the browser's own storage, under the name `every-last-album`. The only outside requests are:
+
+- cover images from i.scdn.co (Spotify), and from cdn-images.dzcdn.net (Deezer) for albums added by name. A visitor can turn covers off. Charts are drawn from the same images in the browser.
+- searches on api.deezer.com, only when the visitor presses **Find missing types** or searches in **Add an album**. Deezer answers with a script, so those run in a sealed frame that can't reach the page or its storage (`src/boot.js`).
+
+The font is Archivo, under the SIL Open Font License. Every Last Album isn't made by or connected to Spotify or Exportify.
