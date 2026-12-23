@@ -31,6 +31,10 @@ Each item first gets a feeling, then items are compared only within it, up to si
 
 A later group is ordered on its own, then its middle, upper and lower items are placed in the main list by halving, and the rest go in between by estimate.
 
+## Hidden from search for now
+
+The page asks search engines not to list it, with one marked line near the top of `src/index.html`. To let people find it, delete that line, run `node build.js` and push.
+
 ## Privacy
 
 The page's security policy blocks it from sending data anywhere. Everything it keeps stays in the browser's own storage, under the name `every-last-album`. The only outside requests are:
