@@ -397,7 +397,7 @@ function build(likedF,savedF,lists,part){
  A=NA;S=NS;guess();foldDupes();
  // remember which listings were merged even after they leave, so a score is still there when they come back
  const here=new Set(Object.values(A).flatMap(r=>r.ids||[r.i])),gone={};for(const id in was)if(!here.has(id))gone[id]=was[id];
- meta.gone=gone;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
+ meta.gone=gone;delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
 }
 const first=(a,b)=>!a?b:!b?a:a<b?a:b;
 const listNames=()=>new Set(Object.values(S).flatMap(s=>s.pn||[]));
@@ -532,7 +532,7 @@ async function commit(){
   if(kept==='db'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   review('');$('files').value='';panel(demo);render();
   say((g.backup?'Your library is back: ':news?'Updated from ':'Added ')+(done.join(', ').replace(/, ([^,]*)$/,' and $1')||'your files')+'.'+news+(demo?' They\'ll show up once your library is in here too.':'')+(kept==='none'?' This browser wouldn\'t save them, so they\'ll be gone when you close the page. Private windows often block saving.':''));
-  if(!demo)scrollTo({top:0});
+  if(!demo)scrollTo({top:0});fillTypes();
  }catch(e){console.warn(e);[A,S,SC,ALIAS,meta,demo,F,RK,ses]=was;review('<p>Something in those files stopped the page from building your list. Nothing was changed. Reload the page and try the file as it downloaded.</p>')}
 }
 // everything in a dropped folder, too
@@ -655,6 +655,7 @@ async function listText(){
  catch(e){const a=Object.assign(document.createElement('textarea'),{value:t});a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw e}
  return v.length;
 }
+//%TYPES%
 //%LOOK%
 function handPanel(open){
  if(open===hand.open)return;hand.open=open;$('hand').classList.toggle('hide',!open);$('handBtn').setAttribute('aria-expanded',open);
@@ -692,7 +693,7 @@ function wall(){
 // what the visitor's own files say, then what MusicBrainz said, then what Deezer lent for now, then a guess. keptType leaves Deezer out, for anything that's saved
 const fileType=r=>r.at==='compilation'?'Compilation':r.at==='album'?'Album':r.at==='single'?(r.k>=4?'EP':'Single'):r.k>0?(r.k<=3?'Single':r.k<=6?'EP':'Album'):r.mt>=7?'Album':'';
 const typeOf=r=>keptType(r,true),keptType=(r,all)=>{const t=fileType(r)||r.zt;if(t||r.h)return t||'';const f=found(r),d=all===true&&lent(r);return f&&f.t||d&&d.t||(r.g?'Single?':'')};
-const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&found(r)?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
+const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&(found(r)||listed(r))?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
 const day=r=>{const f=needsDay(r)&&found(r);return f&&f.d||(r.rd?(r.rd+'-00-00').slice(0,10):r.y>0?r.y+'-00-00':'')};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dayTxt=r=>{const [,m,d]=day(r).split('-').map(Number);return m&&!(m===1&&d===1)?MON[m-1]+(d?' '+d:''):''};
@@ -863,13 +864,13 @@ $('covers').checked=covers;$('covers').onchange=e=>{covers=e.target.checked;try{
 let noDz=false;try{noDz=localStorage.getItem('every-last-album.deezer')==='no'}catch(e){}
 let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='no'}catch(e){}
 const setNoLook=v=>{noLook=v;try{localStorage.setItem('every-last-album.lookup',v?'no':'')}catch(e){}};
-$('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';findTypes()}};
+$('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';look.all=false;findTypes()}};
 $('dzGo').onclick=()=>{if(look.on==='dz'){look.stop=true;$('dzText').textContent='Stopping…'}else askDeezer()};
 $('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();$('q').focus({preventScroll:true})};
 $('againDz').onclick=()=>{noDz=false;try{localStorage.removeItem('every-last-album.deezer')}catch(e){}lookBar();$('dz').scrollIntoView({block:'center'});askDeezer()};
 $('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();$('q').focus({preventScroll:true})};
 // from "Good to know": start, carry on, or check the unknown ones again
-$('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}render();$('look').scrollIntoView({block:'center'});findTypes()};
+$('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}look.all=true;render();$('look').scrollIntoView({block:'center'});findTypes()};
 $('wipe').onclick=async()=>{
  look.stop=true;
  if(!confirm('Delete your list, your scores and everything else this page has saved in this browser? Only a backup file can bring it back.'))return;
@@ -884,5 +885,5 @@ if(chan)chan.onmessage=async e=>{
  else if(e.data==='finds'){try{Object.assign(F,onlyMB(await readAll('finds')));render(true)}catch(x){}}
  else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;render(true)}}catch(x){}}
 };
-(async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.')})();
+(async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.');fillTypes()})();
 })();

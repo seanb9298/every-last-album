@@ -47,6 +47,8 @@ const lent=r=>{if(DF[r.i])return DF[r.i];for(const id of r.ids||[])if(DF[id])ret
 const kindKnown=r=>!!(r.h||fileType(r)||r.zt);
 const needsType=r=>!kindKnown(r),needsDay=r=>!r.h&&/^\d{4}$/.test(r.rd||'');
 const todo=()=>demo?[]:Object.values(A).filter(r=>(needsType(r)||needsDay(r))&&!found(r)).sort((a,b)=>(needsType(b)-needsType(a))||a.o-b.o);
+// the ones the button above the list asks about. Once the site's own list has been used, that's only what's newer than the list, or was added by name
+const TDAY='%TDAY%',listed=r=>!!TDAY&&meta.tl===TDAY&&!noPage(r),recent=r=>(r.rd||'')>=new Date(new Date(TDAY)-45*864e5).toISOString().slice(0,10),toAsk=()=>todo().filter(r=>!listed(r)||needsType(r)&&recent(r));
 const leftOver=()=>demo?[]:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&!lent(r)).sort((a,b)=>a.o-b.o);
 // Earlier versions kept Deezer's types and dates. They go, and so do its details on albums added by name, which keep their title, artist, place and score.
 const onlyMB=f=>Object.fromEntries(Object.entries(f).filter(([,x])=>x&&x.m===1));
@@ -72,9 +74,33 @@ function pickGroup(r,groups){
  return day.find(g=>L.includes(g))||year.find(g=>L.includes(g))||L[0];
 }
 const asKept=(r,t)=>t==='Single'&&r.mt>=4?'EP':t; // the same rule as for the files: four songs or more make an EP
+// The list that comes with the site. It's fetched whole after an import or when there's a newer one, and only used here.
+async function fillTypes(){
+ if(look.on||demo||!TDAY||meta.tl===TDAY||location.protocol==='file:'||(navigator.connection||{}).saveData)return; // about 24 MB, so not for someone who's saving data
+ const need=()=>Object.values(A).filter(r=>!noPage(r)&&needsType(r)&&!(found(r)||{}).t);if(!need().length)return;
+ Object.assign(look,{on:'list',total:TLIST.parts,left:TLIST.parts});lookBar();let got=0;
+ try{
+  const files=await Promise.all(Array.from({length:TLIST.parts},async(_,i)=>{const r=await fetch('types/'+String(i).padStart(2,'0')+'.bin?'+TDAY,{credentials:'omit'});if(!r.ok)throw new Error('no list');const b=await r.arrayBuffer();look.left--;lookBar();return b}));
+  for(let from=null;from!==A;){ // again from the start if the library changed meanwhile
+   from=A;const span=2**TLIST.bits/TLIST.parts,want=Array.from({length:TLIST.parts},()=>new Map()),known=new Map(),L=need().map(r=>[r,askTypes({n:r.n,a:r.a,i:r.i,ids:r.ids,y:r.y,day:exact(r.rd)?r.rd:''},{coreKey,plain,joined}).map(([t,sure])=>[textNumber(t),sure])]);
+   for(const [,Q] of L)for(const [n] of Q)want[Math.floor(n/span)].set(n%span,1);
+   for(let i=0;i<files.length;i++){for(const [n,k] of readTypes(files[i],want[i]))known.set(n+i*span,k);if(i%4===3)await rest(0)}
+   if(from!==A)continue;const put=[];got=0;
+   for(const [r,Q] of L){const k=listType(r,Q,known);if(k&&A[r.i]===r){F[r.i]={...(found(r)||{}),m:1,t:asKept(r,TLIST.kinds[k])};put.push(r.i);got++}}
+   if(demo)break;meta.tl=TDAY;
+   await tx(['finds'],'readwrite',t=>{for(const i of put)t.objectStore('finds').put(F[i],i)}).catch(e=>{console.warn(e);kept='none'});await saveLib();
+  }
+ }catch(e){console.warn(e)} // offline, or no list here: the lookup on MusicBrainz is still there
+ look.on='';if(got){tell('finds');say(($('msg').textContent+' Filled in '+many(got,'missing type')+'.').trim())}render(true);
+}
+// the first name that's in the list and settles it. A kind of 0 means that several kinds have that name, so the day or year has to
+function listType(r,Q,known){
+ for(const [n,sure] of Q){const k=known.get(n);if(k&&(sure||!r.g||TLIST.kinds[k]==='Single'))return k}
+ return 0;
+}
 async function findTypes(){
  if(look.on||demo)return;
- const ids=todo().map(r=>r.i);if(!ids.length)return;
+ const ids=(look.all?todo():toAsk()).map(r=>r.i);if(!ids.length)return;
  Object.assign(look,{on:'mb',stop:false,total:ids.length,left:ids.length,types:0,trouble:'',began:Date.now(),slow:false});lookBar();
  const quit=()=>look.stop,ask=p=>mbAsk(p,{quit,note:()=>{look.slow=mb.busy>2;lookBar()}});let rows=0;
  const keep=async(r,f)=>{ // f: what was found, saved at once in case the page closes
@@ -174,15 +200,15 @@ async function askDeezer(){
 }
 // the lines above the list: offer, progress, result. One for MusicBrainz, and one with Deezer's logo for what's left
 function lookBar(){
- const left=todo(),lt=left.filter(needsType).length,over=leftOver(),got=demo?0:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t).length,b=$('look'),on=look.on==='mb',dz=look.on==='dz';
+ const left=todo(),lt=toAsk().filter(needsType).length,over=leftOver(),got=demo?0:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t).length,b=$('look'),fill=look.on==='list',on=look.on==='mb'||fill,dz=look.on==='dz';
  const part=()=>(look.on?(1-look.left/look.total)*100:0)+'%';
  const show=on||!dz&&look.trouble||!demo&&!dz&&lt>0&&!noLook;b.classList.toggle('hide',!show);
  $('again').classList.toggle('hide',demo||!!look.on||!(over.length||left.length));$('againDz').classList.toggle('hide',demo||!!look.on||!over.length);
- $('lookGo').textContent=on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
+ $('lookGo').classList.toggle('hide',fill);$('lookGo').textContent=on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
  if(show){
   const did=look.total-look.left,pace=on&&did>=40?(Date.now()-look.began)/did*look.left/60000:0;
-  $('lookText').textContent=on?num(did)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found.'+(pace?' About '+(pace<1.5?'a minute':num(Math.round(pace))+' minutes')+' to go.':'')+(look.slow?' MusicBrainz is busy, so this is slow.':'')+' You can keep browsing, but leave this tab open. If you stop, it carries on from here next time.'
-   :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz, an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(left.length>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
+  $('lookText').textContent=fill?'Filling in missing types…':on?num(did)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found.'+(pace?' About '+(pace<1.5?'a minute':num(Math.round(pace))+' minutes')+' to go.':'')+(look.slow?' MusicBrainz is busy, so this is slow.':'')+' You can keep browsing, but leave this tab open. If you stop, it carries on from here next time.'
+   :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+(meta.tl===TDAY&&TDAY?many(lt,'release is','releases are')+' newer than the site\'s list of types, or added by name. MusicBrainz,':many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz,')+' an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(lt>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
   $('lookNo').classList.toggle('hide',on);$('lookFill').style.width=on?part():'0%';$('lookTrack').classList.toggle('hide',!on);
  }
  const offer=!demo&&!on&&over.length>0&&!noDz&&(!lt||Object.keys(F).length>0);

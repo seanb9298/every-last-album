@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pC6QZoKMbom5Ci9L+zaBDxumwBACSTQ8HVFij4eZ61o=' 'sha256-vRfsbVSRdY/BA9zkKuXaD94Z4k1itDFnI+ufbCTV3w0=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org data:; connect-src https://musicbrainz.org; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
-<script data-main="'sha256-vRfsbVSRdY/BA9zkKuXaD94Z4k1itDFnI+ufbCTV3w0='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pC6QZoKMbom5Ci9L+zaBDxumwBACSTQ8HVFij4eZ61o=' 'sha256-HeRb3mpiSGbNkpUhwoDhdeurqYl4Kt5EXQVIlUQ1h7w=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org data:; connect-src 'self' https://musicbrainz.org; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
+<script data-main="'sha256-HeRb3mpiSGbNkpUhwoDhdeurqYl4Kt5EXQVIlUQ1h7w='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
 // Deezer answers with a script, so that script only ever runs in the frame, which can't reach this page's data or storage.
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
@@ -389,7 +389,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
    <p>Your list and ranking are kept in this browser, on this device. The page has no account, no server that receives your files, and no trackers. Your browser is told to block it from sending data anywhere, apart from the things below.</p>
    <p><b>Covers</b> load from Spotify's image server as you scroll, so it can see which covers your browser asks for. Covers of music you add by name load from the Cover Art Archive, which the Internet Archive hosts.</p>
    <p><label class="check"><input type="checkbox" id="covers" checked> Load covers</label></p>
-   <p><b>Missing types</b> are looked up on MusicBrainz only if you press the button for it. It then gets the Spotify addresses, titles and artists of the releases being checked, but not your ranking, your playlists or anything from your Spotify account. What it finds is saved here.</p>
+   <p><b>Missing types</b> are filled in from a list that comes with this site. Your browser gets the whole list, about 24 MB, and looks your music up in it here, so nothing about your library is sent. For what the list doesn't have, you can press a button to ask MusicBrainz, which then gets the Spotify addresses, titles and artists of those releases, but not your ranking, your playlists or anything from your Spotify account. What's found is saved here.</p>
    <p><b>Deezer</b> is asked only if you press its own button, and only about releases MusicBrainz didn't know. It gets their titles and artists. Its answers aren't saved anywhere and go when you close the page.</p>
    <p><b>Add music</b> sends MusicBrainz what you search for there.</p>
    <p>Clearing your browsing data deletes all of it. Safari can also delete it if you don't come back for a week. Press <b>Save a backup</b> now and then. That one file holds your library, your ranking, your To listen list, any scores you gave by hand, the types and dates found on MusicBrainz, and music you added by name. Add it here to bring everything back, or to move to another browser or device.</p>
@@ -422,8 +422,8 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
   <details><summary>Dates, types and duplicates</summary>
    <p>Release dates come from Spotify, which sometimes gives a reissue's date instead of the original's.</p>
    <p>Exportify gives a type only for albums you've saved. A single with 4 or more songs counts as an EP here. For the rest, a song from track 7 or later means it's an album, and "Single?" is a guess from a song that shares its release's name.</p>
-   <p>MusicBrainz can fill in many of the others. It's an open encyclopedia written by volunteers, and it often has a release's Spotify address, which settles it. Otherwise a type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day or year settles it. The rest say "Unknown", and you can list them with Type, then Type not known. MusicBrainz also fills in the day for some releases that came with only a year, if the years agree.</p>
-   <p>MusicBrainz answers one question a second and is often busy, so a big library takes a while. What it finds is saved as it goes, and you can stop and carry on later.</p>
+   <p>The others are filled in from a list of types that comes with this site, made from MusicBrainz, an open encyclopedia written by volunteers. It often has a release's Spotify address, which settles it. Otherwise a type is used only when the title and main artist match and nothing else with that name is a different kind of release, unless the release day or year settles it. The rest say "Unknown", and you can list them with Type, then Type not known.</p>
+   <p>The list is from December 16, 2026. For newer releases, or to check the rest again, you can ask MusicBrainz itself. It answers one question a second and is often busy, so that takes a while. What it finds is saved as it goes, and you can stop and carry on later. It also fills in the day for some releases that came with only a year, if the years agree.</p>
    <p>Deezer may know types that MusicBrainz doesn't. It doesn't let the site keep its answers, so they're marked "from Deezer", last until you close the page, and stay out of your backup and CSV.</p>
    <p><button type="button" id="again" class="hide">Look for missing types</button> <button type="button" id="againDz" class="hide">Ask Deezer about the rest</button></p>
    <p>Spotify can list one release twice. Two listings become one row, marked "2 versions", when the title, main artist and year fit and something else proves it: the same barcode, the same recording codes, or the same release day, track count or song. Remixes and deluxe editions stay separate.</p>
@@ -909,7 +909,7 @@ function build(likedF,savedF,lists,part){
  A=NA;S=NS;guess();foldDupes();
  // remember which listings were merged even after they leave, so a score is still there when they come back
  const here=new Set(Object.values(A).flatMap(r=>r.ids||[r.i])),gone={};for(const id in was)if(!here.has(id))gone[id]=was[id];
- meta.gone=gone;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
+ meta.gone=gone;delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
 }
 const first=(a,b)=>!a?b:!b?a:a<b?a:b;
 const listNames=()=>new Set(Object.values(S).flatMap(s=>s.pn||[]));
@@ -1044,7 +1044,7 @@ async function commit(){
   if(kept==='db'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   review('');$('files').value='';panel(demo);render();
   say((g.backup?'Your library is back: ':news?'Updated from ':'Added ')+(done.join(', ').replace(/, ([^,]*)$/,' and $1')||'your files')+'.'+news+(demo?' They\'ll show up once your library is in here too.':'')+(kept==='none'?' This browser wouldn\'t save them, so they\'ll be gone when you close the page. Private windows often block saving.':''));
-  if(!demo)scrollTo({top:0});
+  if(!demo)scrollTo({top:0});fillTypes();
  }catch(e){console.warn(e);[A,S,SC,ALIAS,meta,demo,F,RK,ses]=was;review('<p>Something in those files stopped the page from building your list. Nothing was changed. Reload the page and try the file as it downloaded.</p>')}
 }
 // everything in a dropped folder, too
@@ -1167,6 +1167,33 @@ async function listText(){
  catch(e){const a=Object.assign(document.createElement('textarea'),{value:t});a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw e}
  return v.length;
 }
+// ---------- the list of types that comes with the site ----------
+// docs/types/ holds what MusicBrainz knew on one day, made by tools/make-types.js. It has no titles in it, only a number for each "title|artist" and for each
+// Spotify album, with the type. The page fetches the whole list whatever the library holds, and looks things up in it here, so nothing about a library is sent.
+const TLIST={bits:38,parts:32,kinds:['','Album','EP','Single','Compilation','Mixtape']}; // kind 0: several kinds of release have that name, so the day or the year has to settle it
+// a whole number under 2^38 for a text (cyrb53, cut short)
+function textNumber(s){
+ let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507);a^=Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507);b^=Math.imul(a^(a>>>13),3266489909);
+ return Math.floor((4294967296*(2097151&b)+(a>>>0))/32768);
+}
+// One file: the letters EL, how many entries, then k, then for each entry in order the distance from the one before (its high part as that many 1s and a 0, its low k bits) and 3 bits of kind
+function readTypes(buf,want){ // want: number (without the part) -> anything. Gives number -> kind for the ones that are there
+ const d=new Uint8Array(buf),out=new Map();if(d.length<7||d[0]!==69||d[1]!==76)throw new Error('not a list');const n=new DataView(buf).getUint32(2),k=d[6];let p=7,acc=0,have=0,at=0;
+ const bits=c=>{let r=0;while(c>0){if(!have){acc=d[p++];have=8}const t=Math.min(c,have);r=r*(1<<t)+((acc>>(have-t))&((1<<t)-1));have-=t;c-=t}return r},K=2**k;
+ for(let i=0;i<n;i++){
+  let q=0;for(;;){if(!have){acc=d[p++];have=8}have--;if(!(acc>>have&1))break;q++}
+  at+=q*K+bits(k);const t=bits(3);if(want.has(at))out.set(at,t);
+ }
+ return out;
+}
+// what a release may be called in the list, the surest first: [text, whether that settles it even when the one song here shares the release's name]
+function askTypes(r,{coreKey,plain,joined}){
+ const L=[];for(const i of r.ids||[r.i])if(/^[A-Za-z0-9]{22}$/.test(i))L.push(['s|'+i,true]);
+ const t=coreKey(r.n),P=String(r.a||'').split(', '),who=new Set([plain(P[0]),joined(P[0]).trim(),joined(P.slice(0,2).join(', ')).trim(),joined(P.join(', ')).trim()]);who.delete('');if(!t)return L;
+ for(const w of who){const k=t+'|'+w;if(r.day)L.push([k+'|'+r.day,true]);L.push([k,false]);if(r.y>0)L.push([k+'|'+r.y,false])}
+ return L;
+}
 // ---------- MusicBrainz: an open music encyclopedia anyone may use and keep ----------
 // It asks for no more than one question a second from one place, and says so when it's busy, which is often. A question waits its turn here and is
 // asked again, a little later each time, until there's an answer. What a visitor typed goes ahead of the long lookup.
@@ -1216,6 +1243,8 @@ const lent=r=>{if(DF[r.i])return DF[r.i];for(const id of r.ids||[])if(DF[id])ret
 const kindKnown=r=>!!(r.h||fileType(r)||r.zt);
 const needsType=r=>!kindKnown(r),needsDay=r=>!r.h&&/^\d{4}$/.test(r.rd||'');
 const todo=()=>demo?[]:Object.values(A).filter(r=>(needsType(r)||needsDay(r))&&!found(r)).sort((a,b)=>(needsType(b)-needsType(a))||a.o-b.o);
+// the ones the button above the list asks about. Once the site's own list has been used, that's only what's newer than the list, or was added by name
+const TDAY='2026-12-16',listed=r=>!!TDAY&&meta.tl===TDAY&&!noPage(r),recent=r=>(r.rd||'')>=new Date(new Date(TDAY)-45*864e5).toISOString().slice(0,10),toAsk=()=>todo().filter(r=>!listed(r)||needsType(r)&&recent(r));
 const leftOver=()=>demo?[]:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&!lent(r)).sort((a,b)=>a.o-b.o);
 // Earlier versions kept Deezer's types and dates. They go, and so do its details on albums added by name, which keep their title, artist, place and score.
 const onlyMB=f=>Object.fromEntries(Object.entries(f).filter(([,x])=>x&&x.m===1));
@@ -1241,9 +1270,33 @@ function pickGroup(r,groups){
  return day.find(g=>L.includes(g))||year.find(g=>L.includes(g))||L[0];
 }
 const asKept=(r,t)=>t==='Single'&&r.mt>=4?'EP':t; // the same rule as for the files: four songs or more make an EP
+// The list that comes with the site. It's fetched whole after an import or when there's a newer one, and only used here.
+async function fillTypes(){
+ if(look.on||demo||!TDAY||meta.tl===TDAY||location.protocol==='file:'||(navigator.connection||{}).saveData)return; // about 24 MB, so not for someone who's saving data
+ const need=()=>Object.values(A).filter(r=>!noPage(r)&&needsType(r)&&!(found(r)||{}).t);if(!need().length)return;
+ Object.assign(look,{on:'list',total:TLIST.parts,left:TLIST.parts});lookBar();let got=0;
+ try{
+  const files=await Promise.all(Array.from({length:TLIST.parts},async(_,i)=>{const r=await fetch('types/'+String(i).padStart(2,'0')+'.bin?'+TDAY,{credentials:'omit'});if(!r.ok)throw new Error('no list');const b=await r.arrayBuffer();look.left--;lookBar();return b}));
+  for(let from=null;from!==A;){ // again from the start if the library changed meanwhile
+   from=A;const span=2**TLIST.bits/TLIST.parts,want=Array.from({length:TLIST.parts},()=>new Map()),known=new Map(),L=need().map(r=>[r,askTypes({n:r.n,a:r.a,i:r.i,ids:r.ids,y:r.y,day:exact(r.rd)?r.rd:''},{coreKey,plain,joined}).map(([t,sure])=>[textNumber(t),sure])]);
+   for(const [,Q] of L)for(const [n] of Q)want[Math.floor(n/span)].set(n%span,1);
+   for(let i=0;i<files.length;i++){for(const [n,k] of readTypes(files[i],want[i]))known.set(n+i*span,k);if(i%4===3)await rest(0)}
+   if(from!==A)continue;const put=[];got=0;
+   for(const [r,Q] of L){const k=listType(r,Q,known);if(k&&A[r.i]===r){F[r.i]={...(found(r)||{}),m:1,t:asKept(r,TLIST.kinds[k])};put.push(r.i);got++}}
+   if(demo)break;meta.tl=TDAY;
+   await tx(['finds'],'readwrite',t=>{for(const i of put)t.objectStore('finds').put(F[i],i)}).catch(e=>{console.warn(e);kept='none'});await saveLib();
+  }
+ }catch(e){console.warn(e)} // offline, or no list here: the lookup on MusicBrainz is still there
+ look.on='';if(got){tell('finds');say(($('msg').textContent+' Filled in '+many(got,'missing type')+'.').trim())}render(true);
+}
+// the first name that's in the list and settles it. A kind of 0 means that several kinds have that name, so the day or year has to
+function listType(r,Q,known){
+ for(const [n,sure] of Q){const k=known.get(n);if(k&&(sure||!r.g||TLIST.kinds[k]==='Single'))return k}
+ return 0;
+}
 async function findTypes(){
  if(look.on||demo)return;
- const ids=todo().map(r=>r.i);if(!ids.length)return;
+ const ids=(look.all?todo():toAsk()).map(r=>r.i);if(!ids.length)return;
  Object.assign(look,{on:'mb',stop:false,total:ids.length,left:ids.length,types:0,trouble:'',began:Date.now(),slow:false});lookBar();
  const quit=()=>look.stop,ask=p=>mbAsk(p,{quit,note:()=>{look.slow=mb.busy>2;lookBar()}});let rows=0;
  const keep=async(r,f)=>{ // f: what was found, saved at once in case the page closes
@@ -1343,15 +1396,15 @@ async function askDeezer(){
 }
 // the lines above the list: offer, progress, result. One for MusicBrainz, and one with Deezer's logo for what's left
 function lookBar(){
- const left=todo(),lt=left.filter(needsType).length,over=leftOver(),got=demo?0:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t).length,b=$('look'),on=look.on==='mb',dz=look.on==='dz';
+ const left=todo(),lt=toAsk().filter(needsType).length,over=leftOver(),got=demo?0:Object.values(A).filter(r=>needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t).length,b=$('look'),fill=look.on==='list',on=look.on==='mb'||fill,dz=look.on==='dz';
  const part=()=>(look.on?(1-look.left/look.total)*100:0)+'%';
  const show=on||!dz&&look.trouble||!demo&&!dz&&lt>0&&!noLook;b.classList.toggle('hide',!show);
  $('again').classList.toggle('hide',demo||!!look.on||!(over.length||left.length));$('againDz').classList.toggle('hide',demo||!!look.on||!over.length);
- $('lookGo').textContent=on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
+ $('lookGo').classList.toggle('hide',fill);$('lookGo').textContent=on?'Stop':Object.keys(F).length?'Carry on finding types':'Find missing types';
  if(show){
   const did=look.total-look.left,pace=on&&did>=40?(Date.now()-look.began)/did*look.left/60000:0;
-  $('lookText').textContent=on?num(did)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found.'+(pace?' About '+(pace<1.5?'a minute':num(Math.round(pace))+' minutes')+' to go.':'')+(look.slow?' MusicBrainz is busy, so this is slow.':'')+' You can keep browsing, but leave this tab open. If you stop, it carries on from here next time.'
-   :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz, an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(left.length>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
+  $('lookText').textContent=fill?'Filling in missing types…':on?num(did)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found.'+(pace?' About '+(pace<1.5?'a minute':num(Math.round(pace))+' minutes')+' to go.':'')+(look.slow?' MusicBrainz is busy, so this is slow.':'')+' You can keep browsing, but leave this tab open. If you stop, it carries on from here next time.'
+   :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+(meta.tl===TDAY&&TDAY?many(lt,'release is','releases are')+' newer than the site\'s list of types, or added by name. MusicBrainz,':many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz,')+' an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(lt>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
   $('lookNo').classList.toggle('hide',on);$('lookFill').style.width=on?part():'0%';$('lookTrack').classList.toggle('hide',!on);
  }
  const offer=!demo&&!on&&over.length>0&&!noDz&&(!lt||Object.keys(F).length>0);
@@ -1762,7 +1815,7 @@ function tapCard(j){
 }
 $('rankBtn').onclick=()=>rankPanel(true);
 $('rankX').onclick=()=>rankDo('later');
-$('rank').onclose=()=>{if(rk.open)rankDo('later')}; // Escape
+$('rank').onclose=()=>{if(rk.open&&!$('rank').open)rankDo('later')}; // Escape. The browser says so a moment later, when it may have been opened again
 const moreOpen=()=>$('rankBody').querySelector('.opts[open]');
 $('rank').oncancel=e=>{const o=moreOpen();if(!o&&rk.mark&&e.target===$('rank')){e.preventDefault();rankDo('unheard');return}if(o&&e.target===$('rank')){e.preventDefault();o.open=false;o.firstChild.focus()}};
 $('rankBody').onclick=e=>{const o=moreOpen();if(o&&!o.contains(e.target))o.open=false;const b=e.target.closest('[data-do],[data-c],[data-t]');if(!b||b.disabled)return;if(b.dataset.c)tapCard(+b.dataset.c);else if(b.dataset.t)say2(['t',rk.now.id,b.dataset.t]);else rankDo(b.dataset.do,b)};
@@ -2062,7 +2115,7 @@ function wall(){
 // what the visitor's own files say, then what MusicBrainz said, then what Deezer lent for now, then a guess. keptType leaves Deezer out, for anything that's saved
 const fileType=r=>r.at==='compilation'?'Compilation':r.at==='album'?'Album':r.at==='single'?(r.k>=4?'EP':'Single'):r.k>0?(r.k<=3?'Single':r.k<=6?'EP':'Album'):r.mt>=7?'Album':'';
 const typeOf=r=>keptType(r,true),keptType=(r,all)=>{const t=fileType(r)||r.zt;if(t||r.h)return t||'';const f=found(r),d=all===true&&lent(r);return f&&f.t||d&&d.t||(r.g?'Single?':'')};
-const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&found(r)?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
+const typeCell=r=>{const t=typeOf(r);return !t?!r.h&&(found(r)||listed(r))?'<span class="unk" title="MusicBrainz had no clear match for this one">Unknown</span>':'':needsType(r)&&!(found(r)||{}).t&&(lent(r)||{}).t?t+'<small>from Deezer</small>':t};
 const day=r=>{const f=needsDay(r)&&found(r);return f&&f.d||(r.rd?(r.rd+'-00-00').slice(0,10):r.y>0?r.y+'-00-00':'')};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dayTxt=r=>{const [,m,d]=day(r).split('-').map(Number);return m&&!(m===1&&d===1)?MON[m-1]+(d?' '+d:''):''};
@@ -2233,13 +2286,13 @@ $('covers').checked=covers;$('covers').onchange=e=>{covers=e.target.checked;try{
 let noDz=false;try{noDz=localStorage.getItem('every-last-album.deezer')==='no'}catch(e){}
 let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='no'}catch(e){}
 const setNoLook=v=>{noLook=v;try{localStorage.setItem('every-last-album.lookup',v?'no':'')}catch(e){}};
-$('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';findTypes()}};
+$('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';look.all=false;findTypes()}};
 $('dzGo').onclick=()=>{if(look.on==='dz'){look.stop=true;$('dzText').textContent='Stopping…'}else askDeezer()};
 $('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();$('q').focus({preventScroll:true})};
 $('againDz').onclick=()=>{noDz=false;try{localStorage.removeItem('every-last-album.deezer')}catch(e){}lookBar();$('dz').scrollIntoView({block:'center'});askDeezer()};
 $('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();$('q').focus({preventScroll:true})};
 // from "Good to know": start, carry on, or check the unknown ones again
-$('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}render();$('look').scrollIntoView({block:'center'});findTypes()};
+$('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}look.all=true;render();$('look').scrollIntoView({block:'center'});findTypes()};
 $('wipe').onclick=async()=>{
  look.stop=true;
  if(!confirm('Delete your list, your scores and everything else this page has saved in this browser? Only a backup file can bring it back.'))return;
@@ -2254,7 +2307,7 @@ if(chan)chan.onmessage=async e=>{
  else if(e.data==='finds'){try{Object.assign(F,onlyMB(await readAll('finds')));render(true)}catch(x){}}
  else if(e.data==='scores'){try{const s=await readScores();if(demo)realSC=s;else{SC=s;render(true)}}catch(x){}}
 };
-(async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.')})();
+(async()=>{await carryOver().catch(()=>{});covers=covers&&readCovers();$('covers').checked=covers;const had=await load();if(!had)enterDemo();panel(!had);render();if(!had&&kept==='none')say('This browser is blocking saved data, so anything you add will be gone when you close the page. Private windows often do this.');fillTypes()})();
 })();</script>
 </body>
 </html>

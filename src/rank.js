@@ -292,7 +292,7 @@ function tapCard(j){
 }
 $('rankBtn').onclick=()=>rankPanel(true);
 $('rankX').onclick=()=>rankDo('later');
-$('rank').onclose=()=>{if(rk.open)rankDo('later')}; // Escape
+$('rank').onclose=()=>{if(rk.open&&!$('rank').open)rankDo('later')}; // Escape. The browser says so a moment later, when it may have been opened again
 const moreOpen=()=>$('rankBody').querySelector('.opts[open]');
 $('rank').oncancel=e=>{const o=moreOpen();if(!o&&rk.mark&&e.target===$('rank')){e.preventDefault();rankDo('unheard');return}if(o&&e.target===$('rank')){e.preventDefault();o.open=false;o.firstChild.focus()}};
 $('rankBody').onclick=e=>{const o=moreOpen();if(o&&!o.contains(e.target))o.open=false;const b=e.target.closest('[data-do],[data-c],[data-t]');if(!b||b.disabled)return;if(b.dataset.c)tapCard(+b.dataset.c);else if(b.dataset.t)say2(['t',rk.now.id,b.dataset.t]);else rankDo(b.dataset.do,b)};
