@@ -14,8 +14,8 @@ Everything in this repository becomes visible to everyone once it's public, incl
 
 - `docs/` is what goes online: `index.html` (the whole site) and the font's license.
 - `src/` holds the parts. After a change, run `node build.js` to remake `docs/index.html`.
-- `node tests/engine.js` checks the ranking parts that need no page.
-- In `src/`, `types.js` reads the list of types, `look.js` is the lookup on MusicBrainz and Deezer and adding music by name, `move.js` is moving something in the ranking by hand, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
+- `node tests/engine.js` checks the ranking parts that need no page, and `node tests/artists.js` checks how top artists are worked out.
+- In `src/`, `types.js` reads the list of types, `look.js` is the lookup on MusicBrainz and Deezer and adding music by name, `move.js` is moving something in the ranking by hand, `sort.js` does the sorting behind the ranking and knows nothing about the page, `rank.js` is the ranking itself, `artists.js` works out the top artists from it (`commas.txt` holds artist names with a comma in them, from MusicBrainz's CC0 data), `extras.js` is the chart, the pick and comparing with a friend, and `boot.js` is the sealed Deezer frame.
 - `tests/` checks the built page in Chromium with made-up files:
 
       npm i playwright @sparticuz/chromium jszip

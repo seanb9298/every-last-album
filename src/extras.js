@@ -1,13 +1,13 @@
-// ---------- three extras that share one panel: a chart as a picture, something to play next, and a friend's ranking ----------
-const fun={mode:'',chart:{n:5,titles:true,nums:true,sign:true,from:'',title:null},friend:null,skip:new Set(),pick:null,run:0};
-const FUN={chart:'Make a chart',pick:'Pick something for me',friend:'Compare with a friend'};
+// ---------- four extras that share one panel: top artists, a chart as a picture, something to play next, and a friend's ranking ----------
+const fun={mode:'',chart:{n:5,titles:true,nums:true,sign:true,from:'',title:null},friend:null,skip:new Set(),pick:null,run:0,arts:[],artN:10,artOpen:new Set(),artAll:new Set()};
+const FUN={artists:'Top artists',chart:'Make a chart',pick:'Pick something for me',friend:'Compare with a friend'};
 function funPanel(mode){
  if(mode===fun.mode)return;fun.mode=mode;$('fun').classList.toggle('hide',!mode);for(const b of document.querySelectorAll('[data-fun]'))b.setAttribute('aria-expanded',b.dataset.fun===mode);
  fun.run++;$('funBody').innerHTML='';if(!mode){fun.friend=null;return}
- panel(false);handPanel(false);rankPanel(false);$('funH').textContent=FUN[mode];if(mode==='chart')fun.chart.title=null;if(mode==='pick')fun.pick=null;
+ panel(false);handPanel(false);rankPanel(false);$('funH').textContent=FUN[mode];if(mode==='chart')fun.chart.title=null;if(mode==='pick')fun.pick=null;if(mode==='artists'){fun.artN=10;fun.artOpen.clear();fun.artAll.clear()}
  funDraw();$('fun').scrollIntoView({block:'start'});
 }
-const funDraw=()=>fun.mode==='chart'?chartDraw():fun.mode==='pick'?pickDraw():fun.mode==='friend'&&friendDraw();
+const funDraw=()=>fun.mode==='artists'?artistsDraw():fun.mode==='chart'?chartDraw():fun.mode==='pick'?pickDraw():fun.mode==='friend'&&friendDraw();
 
 // ---------- chart ----------
 function chartList(){const k=kindOf(),v=view(),top=v.filter(x=>scoreOf(k,x.i)).sort((a,b)=>scoreOf(k,b.i)-scoreOf(k,a.i)||0);return {k,v,top}}
@@ -162,7 +162,10 @@ function showFriend(f){funPanel('friend');fun.friend=f;friendDraw()}
 for(const b of document.querySelectorAll('[data-fun]'))b.onclick=()=>funPanel(fun.mode===b.dataset.fun?'':b.dataset.fun);
 $('funX').onclick=()=>{const b=document.querySelector('[data-fun="'+fun.mode+'"]');funPanel('');if(b)b.focus({preventScroll:true})};
 $('funBody').onclick=e=>{
- const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}
+ const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}if(w==='start'){rankPanel(true);return}
+ if(w==='artnext'){const n=fun.artN;fun.artN+=40;artistsDraw();const d=$('funBody').querySelectorAll('summary')[n];if(d)d.focus({preventScroll:true});return}
+ if(w==='artmore'||w==='artlist'){const d=b.closest('details'),e=fun.arts[+d.dataset.art];if(w==='artmore'){fun.artAll.add(b.dataset.k+e.q);d.querySelector('.ab').innerHTML=artistBody(e);d.querySelector('summary').focus({preventScroll:true});return}
+  funPanel('');set({q:e.n,...none()});$('q').scrollIntoView({block:'start'});$('q').focus({preventScroll:true});return}
  if(w==='skip'){fun.skip.add(fun.pick);fun.pick=null;pickDraw();const n=$('funBody').querySelector('[data-fun-do]');if(n)$('funBody').querySelector('[data-fun-do=skip],[data-fun-do]').focus({preventScroll:true})}
  else if(w==='again'){fun.skip.clear();pickDraw()}
  else if(w==='place'){const id=fun.pick;funPanel('');rankOne(k,id)}

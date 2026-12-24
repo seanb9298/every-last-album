@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pC6QZoKMbom5Ci9L+zaBDxumwBACSTQ8HVFij4eZ61o=' 'sha256-HeRb3mpiSGbNkpUhwoDhdeurqYl4Kt5EXQVIlUQ1h7w=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org data:; connect-src 'self' https://musicbrainz.org; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
-<script data-main="'sha256-HeRb3mpiSGbNkpUhwoDhdeurqYl4Kt5EXQVIlUQ1h7w='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pC6QZoKMbom5Ci9L+zaBDxumwBACSTQ8HVFij4eZ61o=' 'sha256-5SZ9BjkznKFWxe5KvqVW9tl92cKJKHOvupJiwEkpCZw=' https://api.deezer.com; style-src 'unsafe-inline'; img-src https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org data:; connect-src 'self' https://musicbrainz.org; font-src data:; frame-src 'self' file:; base-uri 'none'; form-action 'none'">
+<script data-main="'sha256-5SZ9BjkznKFWxe5KvqVW9tl92cKJKHOvupJiwEkpCZw='">// Runs first. The page can also open itself in a small sealed frame ("?lookup") that asks Deezer about one release at a time.
 // Deezer answers with a script, so that script only ever runs in the frame, which can't reach this page's data or storage.
 (()=>{'use strict';
 const look=location.search==='?lookup'&&parent!==self,main=document.currentScript.dataset.main;
@@ -201,6 +201,7 @@ input[type=text]{width:100%;max-width:420px;min-height:44px;margin-top:4px;borde
 .btn{text-decoration:none}.vh{position:absolute;opacity:0;width:1px;height:1px}.acts:focus-within>.btn[for]{outline:3px solid var(--ring);outline-offset:2px}
 .chip input:disabled+span{opacity:.5;border-style:dashed}#funBody .why{margin:8px 0 0}#funBody>.pick{margin:0 0 18px}#funBody .why:empty{display:none}.why .ln,#moveHint .ln{min-height:32px;display:inline}#funBody h3{margin:0 0 6px;font-size:20px}#funBody h4{margin:18px 0 2px;font-size:16px}#funBody p{margin:0 0 8px;max-width:70ch}#funBody .acts{margin:14px 0 10px}#fNote{color:var(--ink);font-weight:650}#funBody p.pick{margin-top:14px}
 .big{font-size:20px}.big b{font-size:64px;line-height:1;font-stretch:62%;font-weight:800}.fs{border-top:3px solid var(--ink);padding-top:14px;margin-top:18px}
+.arts,.ai{list-style:none;margin:0;padding:0;max-width:640px}.arts summary{display:grid;grid-template-columns:44px 56px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:8px 0;cursor:pointer;list-style:none}.arts summary::-webkit-details-marker{display:none}.arts summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg;justify-self:center;margin-top:-5px}.arts [open]>summary::after{rotate:225deg;margin-top:5px}.arts>li{border-bottom:1px solid var(--line)}.arts .no{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;text-align:end}.an{line-height:1.3;overflow-wrap:anywhere}.an b{font-size:18px}.an small{display:block;font-size:14px;color:var(--mute)}.ab{padding:0 0 14px 128px}#funBody .ab h4{margin:8px 0 4px;font-size:14px;color:var(--mute);font-weight:600}.ai li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:3px 0;line-height:1.35;overflow-wrap:anywhere}.ai b{font-weight:600}.ai small{color:var(--mute);font-size:14px}.arts .ai .no{font-size:15px;font-weight:600;color:var(--mute);text-align:start}.ab .ln{font-size:14px;display:block}
 .vsl{list-style:none;margin:0;padding:0;max-width:600px}.vsl li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.3;overflow-wrap:anywhere}.vs{display:grid;justify-items:end;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;max-width:130px}.vs b{color:var(--ink);font-size:17px}.vsl a{color:inherit}
 .tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .tools .wrap{display:flex;flex-wrap:wrap;gap:8px}
@@ -267,8 +268,8 @@ button.sc:not(.rs):hover{color:var(--ink);background:var(--card)}
 .s5{background-image:conic-gradient(from 45deg,var(--b) 25%,transparent 0 50%,var(--b) 0 75%,transparent 0)}
 .wall .sl i{display:none}
 @media(max-width:760px){
-.ctl{margin-bottom:20px}.keep{gap:0 18px}.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:8px;margin-top:10px}.play button{padding:4px 8px;font-size:14px;line-height:1.2;text-align:center}#rankBtn{grid-column:1/-1;font-size:18px}
-.demo .ctl{display:block}.demo #addBtn{width:100%}.demo .play{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);margin-top:8px}.demo #rankBtn{grid-column:auto;font-size:14px;padding:4px 8px}
+.ctl{margin-bottom:20px}.keep{gap:0 18px}.arts summary{grid-template-columns:32px 56px minmax(0,1fr) 16px;gap:12px}.arts .no{font-size:20px}.ab{padding-inline-start:44px}.play{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.play button{padding:4px 8px;font-size:14px;line-height:1.2;text-align:center}#rankBtn{grid-column:1/-1;font-size:18px}
+.demo .ctl{display:block}.demo #addBtn{width:100%}.demo .play{grid-template-columns:1fr 1fr;margin-top:8px}.demo #rankBtn{grid-column:auto;font-size:14px;padding:4px 8px}
 .look{grid-template-columns:minmax(0,1fr)}
 .wall{grid-template-columns:repeat(auto-fill,76px);inset:-60px -40px auto;gap:6px}.wall>.sl{width:76px;height:76px}
 header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0b 90%)}
@@ -304,6 +305,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
     </div>
     <div class="play" role="group" aria-label="Things to do">
      <button type="button" id="rankBtn" aria-haspopup="dialog">Rank my music</button>
+     <button type="button" data-fun="artists" aria-expanded="false" aria-controls="fun">Top artists</button>
      <button type="button" data-fun="chart" aria-expanded="false" aria-controls="fun">Make a chart</button>
      <button type="button" data-fun="pick" aria-expanded="false" aria-controls="fun">Pick something for me</button>
      <button type="button" data-fun="friend" aria-expanded="false" aria-controls="fun">Compare with a friend</button>
@@ -408,6 +410,7 @@ header::after{background:linear-gradient(180deg,#0b0b0b8c 0,#0b0b0bd9 45%,#0b0b0
    <p>With a filter on, the numbers count only what's shown, and a moved album lands right beside its new neighbor in your whole ranking.</p>
    <p>Songs and releases are two separate lists. Albums, EPs and compilations rank together, and a filter still shows you the best EPs or the best of 2026 in order. Singles are left out unless you include them, since you can rank the song.</p>
    <p>Rank one small group at a time if you like. When a new group joins your list, a few comparisons show where it belongs and the rest are placed in between by estimate. Those are the "rough spots", and you can settle them later.</p>
+   <p><b>Top artists</b> is worked out from your two rankings, so there's nothing extra to do. Each release and song gives its artist its score. An artist's best ones count most, a release counts as much as three songs, and a single counts as one song. With only a few ranked, an artist is held nearer the middle, so one great single doesn't beat six great albums. Songs where an artist is a guest count half, and compilations by various artists aren't counted. Two artists with exactly the same name count as one.</p>
    <p>This page used to let you score a row by hand. Any scores you gave are still saved, in your backup and in the CSV too. They show in gray until you rank that row, and hint at which feeling to pick. To list them, use Ranking, then Scored by hand.</p>
    <p>With a keyboard: 1 to 6 to pick, the arrow keys to choose one of two, Enter for Next, T for too close, Backspace to undo, and Escape to save and close.</p>
   </details>
@@ -803,7 +806,7 @@ async function unzip(file){
 }
 const isrc=x=>{const c=String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(c)?c:undefined},upc=x=>{const c=String(x||'').replace(/\D/g,'').replace(/^0+/,'');return c.length>7&&c.length<15?c:undefined};
 const uid=(u,kind)=>(String(u||'').match(new RegExp('^spotify:'+kind+':([A-Za-z0-9]+)$'))||[])[1];
-const names=x=>String(x||'').replace(/\\,/g,',');
+const plainNames=x=>String(x||'').replace(/\\,/g,',');
 const listName=n=>n.replace(/\.csv$/i,'').replace(/ ?\(\d+\)$/,'').replace(/_+/g,' ').trim().replace(/^./u,c=>c.toUpperCase())||'Playlist';
 const adder=t=>String(t['Added By']||'').replace(/^spotify:user:/,'').trim();
 // sort what was chosen into liked songs, saved albums, playlists, scores and listening history
@@ -862,10 +865,13 @@ const loose=s=>String(s||'').toLowerCase().replace(/\s*[-–(\[].*(version|remas
 const guess=()=>{for(const r of Object.values(A))r.g=!r.k&&r.c===1&&!r.q&&!r.s&&loose(r.n)===loose(r.t)};
 // part: which parts these files speak for: liked and saved (true or false), lists (a Set of playlist names). Everything else stays as it is.
 function build(likedF,savedF,lists,part){
- const S0=S,NA={},NS={},BACK={},was=ALIAS;for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
+ const S0=S,NA={},NS={},BACK={},was=ALIAS,CN=new Set(meta.commas||[]);
+ // a comma inside one artist's name is written \, in the files
+ const names=x=>{if(/\\, /.test(x||''))for(const p of x.match(/(?:\\.|[^,\\])+/g)||[])if(/\\, /.test(p)&&p.length<200&&CN.size<5000)CN.add(plainNames(p).trim());return plainNames(x)};
+for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
  const album=(id,t)=>{
   const o=A[id]||{};
-  const r=NA[id]||(NA[id]={i:id,n:names(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l,u:o.u});
+  const r=NA[id]||(NA[id]={i:id,n:plainNames(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l,u:o.u});
   const d=t['Album Release Date'];if(/^\d{4}/.test(d||'')&&+d.slice(0,4)>1800){r.rd=d.slice(0,10);r.y=+d.slice(0,4)}
   const im=(String(t['Album Image URL']||'').match(/^https:\/\/i\.scdn\.co\/image\/(\w+)$/)||[])[1];if(im)r.im=im;
   const n=Number(t['Track Number'])||0;if(n>(r.mt||0))r.mt=n; // highest track number seen
@@ -874,7 +880,7 @@ function build(likedF,savedF,lists,part){
  const addedAt=t=>{const at=String(t['Added At']||'').slice(0,10);return /^20\d\d-\d\d-\d\d$/.test(at)?at:undefined};
  const track=(t,idx,list)=>{
   const tid=uid(t['Track URI'],'track'),aid=uid(t['Album URI'],'album');if(!tid)return;
-  const o=S[tid]||{},s=NS[tid]||(NS[tid]={i:tid,n:t['Track Name']||o.n||'',a:names(t['Artist Name(s)'])||o.a||'',al:aid||'',an:names(t['Album Name']),d:Math.round(Number(t['Track Duration (ms)']||0)/1000)||o.d||0,b:Math.round(Number(t.Tempo||0))||o.b||0,o:1e9,q:0,tn:(Number(t['Disc Number'])||1)*1000+(Number(t['Track Number'])||0)});
+  const o=S[tid]||{},s=NS[tid]||(NS[tid]={i:tid,n:t['Track Name']||o.n||'',a:names(t['Artist Name(s)'])||o.a||'',al:aid||'',an:plainNames(t['Album Name']),d:Math.round(Number(t['Track Duration (ms)']||0)/1000)||o.d||0,b:Math.round(Number(t.Tempo||0))||o.b||0,o:1e9,q:0,tn:(Number(t['Disc Number'])||1)*1000+(Number(t['Track Number'])||0)});
   s.ic=isrc(t.ISRC)||s.ic||o.ic;
   if(list==null){s.lk=1;if(s.o===1e9)s.o=idx}else{s.pn=s.pn||[];if(!s.pn.includes(list))s.pn.push(list)}
   s.ad=first(s.ad,addedAt(t));if(aid)album(aid,t);
@@ -909,7 +915,7 @@ function build(likedF,savedF,lists,part){
  A=NA;S=NS;guess();foldDupes();
  // remember which listings were merged even after they leave, so a score is still there when they come back
  const here=new Set(Object.values(A).flatMap(r=>r.ids||[r.i])),gone={};for(const id in was)if(!here.has(id))gone[id]=was[id];
- meta.gone=gone;delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
+ meta.gone=gone;if(CN.size)meta.commas=[...CN];delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
 }
 const first=(a,b)=>!a?b:!b?a:a<b?a:b;
 const listNames=()=>new Set(Object.values(S).flatMap(s=>s.pn||[]));
@@ -1109,7 +1115,7 @@ function readBackup(j){
  b.meta.at.lists=(Array.isArray(at.lists)?at.lists:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&KIND.when(x[1])).map(x=>[x[0].slice(0,600),x[1]]);
  b.meta.gone={};if(isObj(m.gone))for(const [id,to] of Object.entries(m.gone))if(RID(id)&&RID(to))b.meta.gone[id]=to;
  b.meta.codes={};if(isObj(m.codes))for(const [id,c] of Object.entries(m.codes))if(ID.test(id)&&isrc(c))b.meta.codes[id]=isrc(c);
- b.meta.off=KIND.l(m.off)||[];b.meta.lists=new Set(Object.values(b.S).flatMap(s=>s.pn||[])).size;
+ b.meta.off=KIND.l(m.off)||[];if(Array.isArray(m.commas))b.meta.commas=m.commas.filter(x=>typeof x==='string'&&x.includes(', ')&&x.length<200).slice(0,5000);b.meta.lists=new Set(Object.values(b.S).flatMap(s=>s.pn||[])).size;
  return b;
 }
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
@@ -1908,16 +1914,16 @@ $('list').addEventListener('pointerdown',e=>{
  },up=()=>end(true),no=()=>end(false),esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}};
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',no);addEventListener('keydown',esc,true);requestAnimationFrame(roll);
 });
-// ---------- three extras that share one panel: a chart as a picture, something to play next, and a friend's ranking ----------
-const fun={mode:'',chart:{n:5,titles:true,nums:true,sign:true,from:'',title:null},friend:null,skip:new Set(),pick:null,run:0};
-const FUN={chart:'Make a chart',pick:'Pick something for me',friend:'Compare with a friend'};
+// ---------- four extras that share one panel: top artists, a chart as a picture, something to play next, and a friend's ranking ----------
+const fun={mode:'',chart:{n:5,titles:true,nums:true,sign:true,from:'',title:null},friend:null,skip:new Set(),pick:null,run:0,arts:[],artN:10,artOpen:new Set(),artAll:new Set()};
+const FUN={artists:'Top artists',chart:'Make a chart',pick:'Pick something for me',friend:'Compare with a friend'};
 function funPanel(mode){
  if(mode===fun.mode)return;fun.mode=mode;$('fun').classList.toggle('hide',!mode);for(const b of document.querySelectorAll('[data-fun]'))b.setAttribute('aria-expanded',b.dataset.fun===mode);
  fun.run++;$('funBody').innerHTML='';if(!mode){fun.friend=null;return}
- panel(false);handPanel(false);rankPanel(false);$('funH').textContent=FUN[mode];if(mode==='chart')fun.chart.title=null;if(mode==='pick')fun.pick=null;
+ panel(false);handPanel(false);rankPanel(false);$('funH').textContent=FUN[mode];if(mode==='chart')fun.chart.title=null;if(mode==='pick')fun.pick=null;if(mode==='artists'){fun.artN=10;fun.artOpen.clear();fun.artAll.clear()}
  funDraw();$('fun').scrollIntoView({block:'start'});
 }
-const funDraw=()=>fun.mode==='chart'?chartDraw():fun.mode==='pick'?pickDraw():fun.mode==='friend'&&friendDraw();
+const funDraw=()=>fun.mode==='artists'?artistsDraw():fun.mode==='chart'?chartDraw():fun.mode==='pick'?pickDraw():fun.mode==='friend'&&friendDraw();
 
 // ---------- chart ----------
 function chartList(){const k=kindOf(),v=view(),top=v.filter(x=>scoreOf(k,x.i)).sort((a,b)=>scoreOf(k,b.i)-scoreOf(k,a.i)||0);return {k,v,top}}
@@ -2072,7 +2078,10 @@ function showFriend(f){funPanel('friend');fun.friend=f;friendDraw()}
 for(const b of document.querySelectorAll('[data-fun]'))b.onclick=()=>funPanel(fun.mode===b.dataset.fun?'':b.dataset.fun);
 $('funX').onclick=()=>{const b=document.querySelector('[data-fun="'+fun.mode+'"]');funPanel('');if(b)b.focus({preventScroll:true})};
 $('funBody').onclick=e=>{
- const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}
+ const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}if(w==='start'){rankPanel(true);return}
+ if(w==='artnext'){const n=fun.artN;fun.artN+=40;artistsDraw();const d=$('funBody').querySelectorAll('summary')[n];if(d)d.focus({preventScroll:true});return}
+ if(w==='artmore'||w==='artlist'){const d=b.closest('details'),e=fun.arts[+d.dataset.art];if(w==='artmore'){fun.artAll.add(b.dataset.k+e.q);d.querySelector('.ab').innerHTML=artistBody(e);d.querySelector('summary').focus({preventScroll:true});return}
+  funPanel('');set({q:e.n,...none()});$('q').scrollIntoView({block:'start'});$('q').focus({preventScroll:true});return}
  if(w==='skip'){fun.skip.add(fun.pick);fun.pick=null;pickDraw();const n=$('funBody').querySelector('[data-fun-do]');if(n)$('funBody').querySelector('[data-fun-do=skip],[data-fun-do]').focus({preventScroll:true})}
  else if(w==='again'){fun.skip.clear();pickDraw()}
  else if(w==='place'){const id=fun.pick;funPanel('');rankOne(k,id)}
@@ -2087,6 +2096,62 @@ $('funBody').onchange=e=>{
  if(t.name==='cn')c.n=+t.value;else if(t.name==='cfrom')c.from=t.value;else if(id==='cTitles')c.titles=t.checked;else if(id==='cNums')c.nums=t.checked;else if(id==='cSign')c.sign=t.checked;else if(id==='cTitle')c.title=t.value;else return;
  chartDraw();const n=$('funBody').querySelector(sel);if(n&&id!=='cTitle')n.focus({preventScroll:true});
 };
+// ---------- top artists, worked out from the two rankings ----------
+// Nothing here is saved: it's read off the places of the moment, so it follows every change.
+// Artists are told apart by name, because Spotify often gives one artist two pages.
+// Names with a comma in them. The files split a credit by commas too, so without these "Tyler, The Creator" would be two artists.
+// The list is from MusicBrainz (CC0). Whatever the visitor's own files mark that way is added in meta.commas.
+const COMMAS=["A Homeboy, A Hippie & A Funki Dredd","Above, Below","Adults, The Elderly and Children","Ak'chamel, The Giver of Illness","Albert Hammond, Jr.","Alright, Thanks","Anki, Bosse & Robert","Ape, Beck & Brinkmann","Apes, Pigs and Spacemen","Apologies, I Have None","as if to hide my own character, sisters peace.","As Within, So Without","Ashton, Gardner & Dyke","Astronauts, etc.","At Night, Outside","August, Yours Truly","Autumn, Leaves, Scars","Babe, Terror","Balthrop, Alabama","Beach, Please!","Bear Bones, Lay Low","Beck, Bogert & Appice","Bell, Book & Candle","Benedictines of Mary, Queen of Apostles","Bhai Dalbir Singh Ji (Hazuri Ragi Sri Darbar Sahib, Amritsar)","Bicycle, Tricycle","Billy Joe Walker, Jr.","Bixio, Frizzi & Tempera","Black Country, New Road","Blood, Sweat & Tears","blueberry, very blue","Bob Thompson, His Chorus and Orchestra","Bobby Atkins, Mark Atkins & the Countrymen","Bootsy Spankins, P.I.","bright, little stars","Broekhuis, Keller & Schönwälder","Bruno, O FODA","Calvin, Don't Jump!","Captain, We’re Sinking","Car, the Garden","Cerf, Mitiska & Jaren","Chantereau, Dahan & Pezin","Chemita Ramos, Jr.","Cherry Head, Cherry Heart","Chin Up, Kid","Choir of All Saints Church, Margaret Street","Choir of Clare College, Cambridge","Choir of Gonville & Caius College, Cambridge","Choir of Holy Cross, Crediton","Choir of King’s College, Cambridge","Choir of King’s College, London","Choir of Merton College, Oxford","Choir of St John’s College, Cambridge","Choir of St Mary’s, Fishponds","Choir of St. Mary’s Cathedral, Edinburgh","Choir of The Queen's College, Oxford","Choir of Trinity College, Cambridge","Choir of Trinity College, University of Melbourne","Chor der Mönche der Benediktiner-Erzabtei St. Martin, Beuron","Chorus of the Royal Opera House, Covent Garden","Christ Church Cathedral Choir, Oxford","chromo, the dreamer","Chuchito Valdés, Jr.","Chunk! No, Captain Chunk!","Common Eider, King Eider","Crosby, Stills & Nash","Crosby, Stills, Nash & Young","Cánovas, Rodrigo, Adolfo y Guzmán","Da Huawa, da Meier und i","Danger! Captain, Danger!","Daniel G. Amen, M.D.","Daniel, me estás matando","Dave Dee, Dozy, Beaky, Mick & Tich","Dear Diary, This is From My Teenage Angst to My Adult Self","Defiance, Ohio","Die, Emperor! Die!","Dino, Desi & Billy","Does It Offend You, Yeah?","Dolby, Fialkiewicz, Jovet","Donald Byrd and 125th Street, N.Y.C.","Dream, Ivory","Drive, She Said","Drop Dead, Gorgeous","Duck. Little Brother, Duck!","Dwin, The Stoic","Earl Hamner, Jr.","Earth, Wind & Fire","easy, now","Echo Me, Astronaut","Ed Asner, Secretary of Defense","Emerson, Lake & Palmer","Emerson, Lake & Powell","Ernst, Bobbie en de rest","Everything, Now!","Facsimile, Ltd.","Faith, Hope & Charity","Fat, Evil Children","Fats Waller, His Rhythm & His Orchestra","Fear, and Loathing in Las Vegas","Fertig, Los!","Fibes, Oh Fibes!","Fishbaugh, Fishbaugh & Zorn","Flüche, Geister & Dämonen","football, etc.","Francisco, el Hombre","Frank Steiner, Jr.","Friends, Lovers & Family","Fuck Art, Let’s Dance!","Fuck, The Retarded Girl","Gay Men’s Chorus of Washington, D.C.","George Kahumoku, Jr.","Gerald Tyrwhitt‐Wilson, Lord Berners","Giles, Giles & Fripp","Gold, Frankincense, & Myrrh","Good Night, States","good will, get better","Goodbye, Kings","Goodnight, Texas","Gordon Bok, Ann Mayo Muir & Ed Trickett","Grover Washington, Jr.","Guitar Slim, Jr.","Halloween, Alaska","Hamilton, Joe Frank & Reynolds","Hank Williams, Jr.","Harpoon, the Whale","Harry Connick, Jr.","Have Gun, Will Travel","Hey, ily!","hey, lonely planet","hey, nothing","Hi, I'm Chris","Hodges, James & Smith","Holler, Wild Rose!","Hui Buh, das Schlossgespenst","Hurry Up, Snufkin","I, Ced","I, Cursed","I, Ludicrous","I, Parasite","I, the Breather","I, the Mountain","I, Valiance","I-95 Exit-98－ Santee, South Carolina USA","Ice, Sea, Dead People","If, Bwana","Impurity of The Essential Essence Incense Instinct, All Around Yours and Yours Only","Indiana Bible College Choir, Chorale & Praise","Inward, Hanzo & Randie","Ir. Miria T. Kolling, icm","It Lives, It Breathes","Itterassyai, Katochi-kun!","I’ll Lift You Up, We Can Love or Cry (Hey, I’m in Love, I’ll Take You Up Again)","Ja, Panik","John Lee Hooker, Jr.","john, less than three","Jose Jimenez, Jr.","Jump, Little Children","K, Le Maestro","Karate, Guns & Tanning","Keith Jarrett, Gary Peacock, Jack DeJohnette","Kenny Dixon, Jr.","Kenny Drew, Jr.","Kill Baby, Kill!","Kill, The Icon!","Kitty, Daisy & Lewis","Koerner, Ray & Glover","La Dinastía de Tuzantla, Michoacán","La Súper Banda de Chilacachapa, Gro.","Lafayette Harris, Jr.","Lambert, Hendricks & Bavan","Lambert, Hendricks & Ross","Larry Mullen, Jr.","Lena, Felix und die Kita-Kids","Les Baxter, His Chorus and Orchestra","Leslie Odom, Jr.","Lights Out, God Help Me","Lipps, Inc.","Live, Do Nothing","Lo, the Loyal Conscripts","Los Pajaritos de Tacupa, Michoacán","Lost Generation, Last Revolution","Louise, Ferera & Greenus Trio","Louise, Lately","Love, Mary","Luiz, o Visitante","Maggi, Pierce and E.J.","makko, Miksu / Macloud","Mandy, Indiana","Margarita, La Diosa de la Cumbia","Martin Luther King, Jr.","Massed Brass Bands of Fodens Motor Works, Fairey Aviation & Morris Motors","McGuinn, Clark & Hillman","Medeski, Martin & Wood","Meek, Oh Why?","Melodic Torrent, Resonant Pulse","merci, mercy","midwest, post death","Mitch Miller, His Orchestra, & Chorus","Move It, Football Head","Mozart, l’opéra rock","Mé, Pék e Barba","New York, New","Nikita, the Wicked","Not Drowning, Waving","Now, Now","Oak, Ash & Thorn","Oh Geeez, Not Again","Oh, Deer!","Oh, Hush!","Oh, My.","oh, raven girl","Oh, Rose","Oh, Sleeper","Oh, Weatherly","One Day, After School","One Tail, One Head","Orchestra of the Royal Opera House, Covent Garden","our dear friend, the medic","Our Hollow, Our Home","Overhead, the Albatross","Paris, Texas","Parks, Squares and Alleys","Paul Jackson, Jr.","Peace, Love & Pitbulls","Perspective, a lovely hand to hold","Peter, Paul and Mary","Peter, Sue & Marc","Phillips, Craig & Dean","Phineas Newborn, Jr.","Piffaro, The Renaissance Band","Pips, Chips & Videoclips","Point Juncture, WA","quickly, quickly","Quico el Célio, el Noi i el Mut de Ferreries","Quinka, with a Yawn","Ramos, Supreme & Sunset Regime","Ray Conniff, His Orchestra & Chorus","Ray, Goodman & Brown","Raz, Dwa, Trzy","Ready, Set, Fall!","Reginaldo Frazatto, Jr.","Rex Allen, Jr.","Reynolds Wickens, Darcey Iola","Ric Manrique, Jr.","Right Away, Great Captain!","Right On, Kid!","Robert Kimbrough, Sr","Robert Lockwood, Jr.","Rockin’ Dopsie, Jr. & The Zydeco Twisters","Rocky Sullivan, Psy.D.","Rojo, Fama Contrafama","Roy Wood, Jr.","Run Girls, Run!","Ryu, the Runner","S.T.S.I. Ensemble from the Academy of Art and Dance, Surakarta","Sam DeRose, Jr.","Samčo, brat dážďoviek","Santanna, o Cantador","Santiago Jiménez, Jr.","Sarah, the Illstrumentalist","Sasha, Benny y Erik","Saturday, Monday","Se, josta ei puhuta","Sharon, Lois & Bram","She, Sir","Sheep, Dog & Wolf","Shy, Low","Simone Sommerland, Karsten Glück & die Kita-Frösche","Sing, R. Sing!","Sir Reginald Pikedevant, Esquire","Skin, Flesh & Bones","Slaughter Beach, Dog","so long, take care","So Much Hope, Buried.","soce, the elemental wizard","Solistes Européens, Luxembourg","Son, Fire!","Sorry, Heels","Spectre Horsemen, Pale With Dust","Spirit, Flesh & Bone","Stanley Black, His Piano and Latin Rhythms","Starlings, TN","Stock, Hausen & Walkman","Suddenly, Tammy!","Sun, Moon & Talia","Sydän, sydän","Sá, Rodrix & Guarabyra","Talk Less, Say More","Tatham, Mensah, Lord & Ranks","Tesfa, the Twin","Thank You, I'm Sorry","The Army, The Navy","The Cast of RuPaul’s Drag Race, Season 12","The Choir of Magdalen College, Oxford","The Choir of St George’s Chapel, Windsor Castle","The Darker the Shadow, the Brighter the Light","The Eyes, The Mouth","The Flesh, Full of Black Sand","The Good, the Bad & the Queen","The Last Artful, Dodgr","The Odd Man Who Sings About Poop, Puke, and Pee","The Orchestra of St. John’s, Smith Square","The Outfit, TX","The Reds, Pinks & Purples","The Ruby Braff, George Barnes Quartet","The Taverner Choir, Consort & Players","This Program is Brought to You, Bye.","Time, The Valuator","Tito Puente, Jr.","Tito Schipa, Jr.","Triumph, Genus","Trunchell, Etc.","Träd, gräs och stenar","TSR, Inc.","two blinks, i love you","Tyler, The Creator","Ulysses Owens, Jr.","Um, Jennifer?","University of California, Los Angeles Awaken A Cappella","Up, Bustle & Out","Vaginas, What Else?","vera, etc.","Victor Arden, Phil Ohman & Their Orchestra","Wake Up, Girls!","Walter Bishop, Jr.","water, please","West, Bruce & Laing","What Price, Wonderland?","Whatever, Dad","Whatever, Forever","Whether, I","Wigan Pier, UK","Wilbert Roget, II","Willie Moore, Jr.","With Love, Mom","with me, with you","Woe, Is Me","World, Interrupted","Yeah, Juliet was born in the summer of all time But the flood that never came I just hope that Juliet wears a smile as Juliet walks in the room Cause the last couple of months are the only way Juliet will know","yes, mama ok?","You Can’t Win, Charlie Brown","You take over the channel then, if you’re so smart","You, Me, and Everyone We Know","You, You're Awesome","¡Forward, Russia!","Ștefan Bănică, Jr.","забей, лерочка","Здравствуй, песня","Кобыла и Трупоглазые Жабы Искали Цезию, Нашли Поздно Утром Свистящего Хна","Лейся, песня","Невидимки, смотрящие на ботинки","нееет, ты что","Ті, що падають вгору","Убей меня, Эйс!","Хей, Оливер!","حدادي, پژمان","幽霊, T O G E T H E R!"];
+let commaIx=null,commaOf=null;
+function commaNames(){
+ if(commaIx&&commaOf===meta.commas)return commaIx;commaOf=meta.commas;commaIx=new Map();
+ for(const n of [...COMMAS,...(meta.commas||[])]){const w=n.split(', ').map(low),L=commaIx.get(w[0])||commaIx.set(w[0],[]).get(w[0]);if(w.length>1)L.push(w)}
+ for(const L of commaIx.values())L.sort((a,b)=>b.length-a.length);
+ return commaIx;
+}
+function artistsOf(a){
+ const w=String(a||'').split(', '),l=w.map(low),out=[],ix=w.length>1&&commaNames();
+ for(let i=0;i<w.length;){
+  let n=1;if(ix){const m=(ix.get(l[i])||[]).find(c=>c.every((x,j)=>l[i+j]===x));if(m)n=m.length;else while(/^(jr|sr|ii|iii|iv|inc|ltd)\.?$/.test(l[i+n]||''))n++}
+  out.push(w.slice(i,i+n).join(', ').trim());i+=n;
+ }
+ return out.filter(Boolean);
+}
+const VARIOUS=/^(various( artists)?|verschiedene interpreten|varios artistas|artistes variés|artisti vari|vários artistas|unknown artist|original soundtrack)$/i;
+// One artist's figure. Each entry is a score from 1 to 10, which is a place within its own list, and a weight.
+// The best ones count most: each next one counts for 0.8 of the one before, so a long tail can't bury a run of favorites or win by volume.
+// Then it's drawn toward the middle, 5.5, as if one and a half middling releases were in there too. One great single can't beat six great albums that way.
+const ART={song:1/3,guest:.5,next:.8,mid:5.5,pull:1.5};
+function artistFigure(rel,songs){
+ let up=ART.mid*ART.pull,dn=ART.pull;
+ for(const L of [rel,songs])[...L].sort((a,b)=>b.w-a.w||b.v-a.v).forEach((x,i)=>{const w=x.w*ART.next**i;up+=w*x.v;dn+=w});
+ return up/dn;
+}
+function topArtists(){
+ const M=new Map(),add=(n,list,x)=>{const q=plain(n);if(VARIOUS.test(n))return;const e=M.get(q)||M.set(q,{q,n,a:[],s:[]}).get(q);if(!e[list].some(y=>y.id===x.id))e[list].push(x)};
+ // a single is one song, so it counts like one
+ for(const [id,p] of RI.a){const r=item('a',id);if(!r)continue;for(const n of artistsOf(r.a))add(n,'a',{id,no:p.no,v:p.score,w:/^Single/.test(typeOf(r))?ART.song:1})}
+ // whoever comes first on a song, or has the release, counts in full. The others are guests.
+ for(const [id,p] of RI.s){const s=item('s',id);if(!s)continue;const own=new Set(artistsOf(relOf(s).a).map(plain));artistsOf(s.a).forEach((n,i)=>add(n,'s',{id,no:p.no,v:p.score,w:ART.song*(!i||own.has(plain(n))?1:ART.guest)}))}
+ const L=[...M.values()];for(const e of L){e.a.sort((x,y)=>x.no-y.no);e.s.sort((x,y)=>x.no-y.no);e.v=artistFigure(e.a,e.s)}
+ return L.sort((x,y)=>y.v-x.v||y.a.length-x.a.length||y.s.length-x.s.length||coll.compare(x.n,y.n));
+}
+const FEW=30; // fewer ranked than this and the order can still change a lot
+function artistItems(e,k){
+ const L=e[k],all=fun.artAll.has(k+e.q),use=all||L.length<=8?L:L.slice(0,6);if(!L.length)return '';
+ return '<h4>'+(k==='s'?'Songs':'Releases')+'</h4><ol class="ai">'+use.map(x=>{const y=item(k,x.id);return '<li><span class="no">#'+num(x.no)+'</span><span><b>'+esc(y.n)+'</b>'+(k==='a'&&y.y>0?' <small>'+y.y+'</small>':k==='s'&&x.w<ART.song?' <small>as a guest</small>':'')+'</span></li>'}).join('')+'</ol>'+(use.length<L.length?'<button type="button" class="ln" data-fun-do="artmore" data-k="'+k+'">Show all '+num(L.length)+'</button>':'');
+}
+const artistBody=e=>artistItems(e,'a')+artistItems(e,'s')+'<button type="button" class="ln" data-fun-do="artlist">See everything by '+esc(e.n)+' in the list</button>';
+function artistsDraw(){
+ const b=$('funBody'),nA=RI.a.size,nS=RI.s.size,L=fun.arts=topArtists();
+ if(!L.length){b.innerHTML='<p>Your artists line up here by themselves once you\'ve ranked some releases or songs.</p><div class="acts"><button type="button" class="solid" data-fun-do="start">Rank my music</button></div>';return}
+ const n=fun.artN,row=(e,i)=>{const [k,x]=e.a.length?['a',e.a[0]]:['s',e.s[0]],y=item(k,x.id),on=fun.artOpen.has(e.q);
+  return '<li><details data-art="'+i+'"'+(on?' open':'')+'><summary><span class="no">'+num(i+1)+'</span>'+cover(k,y)+'<span class="an"><b>'+esc(e.n)+'</b><small>'+[e.a.length&&many(e.a.length,'release'),e.s.length&&many(e.s.length,'song')].filter(Boolean).join(' and ')+' ranked</small></span></summary><div class="ab">'+(on?artistBody(e):'')+'</div></details></li>'};
+ b.innerHTML='<p>An artist\'s place comes from how high their releases and songs sit in your rankings. The best ones count most, and a release counts as much as three songs.</p>'+
+  (nA+nS<FEW&&!demo?'<p class="small">You\'ve only ranked '+[nA&&many(nA,'release'),nS&&many(nS,'song')].filter(Boolean).join(' and ')+' so far, so expect this to move around.</p>':'')+
+  '<ol class="arts">'+L.slice(0,n).map(row).join('')+'</ol>'+(L.length>n?'<div class="acts"><button type="button" data-fun-do="artnext">Show '+num(Math.min(40,L.length-n))+' more</button></div>':'');
+ for(const d of b.querySelectorAll('details'))d.ontoggle=()=>{const e=fun.arts[+d.dataset.art];if(d.open===fun.artOpen.has(e.q))return;d.open?fun.artOpen.add(e.q):fun.artOpen.delete(e.q);if(d.open)d.querySelector('.ab').innerHTML=artistBody(e)};
+}
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 const INKS=[['#1ed760','#0b5d2a'],['#f4b6c2','#b3202c'],['#f2542d','#ffd9b0'],['#2b4bd8','#a9d3ff'],['#f7d84a','#d8441f'],['#0b5d2a','#f3e7c9'],['#6d3bb8','#f4b6c2'],['#0f8f8a','#f7d84a'],['#e9e4d6','#2b4bd8'],['#a3214f','#f7a13d']];
@@ -2212,7 +2277,7 @@ function render(quiet){
  filters=[some('when',[...state.when].every(v=>v[0]==='d')?'decades':[...state.when].every(v=>v[0]==='y')?'years':'dates'),some('type','types'),some('from','sources'),some('score',''),state.q.trim()&&'“'+state.q.trim().slice(0,24)+'”'].filter(Boolean).join(' / ');$('tape').textContent=filters||'all '+num(songs?T.length:R.length)+(songs?' songs':' of them');const tl=$('tape').textContent.length;$('tape').className='tape'+(tl>44?' longer':tl>24?' long':'');
  $('picks').innerHTML=all1.map(([f,v])=>'<button type="button" data-f="'+f+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(word(f,v))+'">'+esc(word(f,v))+' <span aria-hidden="true">×</span></button>').join('');
  $('facts').textContent=demo?'You\'re looking at a sample. Every artist and album below is invented.':[many(R.length,'release'),many(T.length,'song'),many(R.filter(r=>r.s).length,'saved album'),meta.lists?many(meta.lists,'playlist'):''].filter(Boolean).join(', ')+'.'+(kept==='none'?' Not saved in this browser.':'');
- document.body.classList.toggle('demo',demo);$('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
+ document.body.classList.toggle('demo',demo);$('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick'||fun.mode==='artists')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
  $('tabA').setAttribute('aria-pressed',!songs);$('tabS').setAttribute('aria-pressed',songs);
  menus();songs?opts($('sort'),SS,state.ssort,has.bpm?[]:['fast','slow']):opts($('sort'),AS,state.sort,has.plays?[]:['plays']);
 if($('q').value!==state.q&&!qT)$('q').value=state.q;

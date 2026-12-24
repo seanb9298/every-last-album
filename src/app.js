@@ -291,7 +291,7 @@ async function unzip(file){
 }
 const isrc=x=>{const c=String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(c)?c:undefined},upc=x=>{const c=String(x||'').replace(/\D/g,'').replace(/^0+/,'');return c.length>7&&c.length<15?c:undefined};
 const uid=(u,kind)=>(String(u||'').match(new RegExp('^spotify:'+kind+':([A-Za-z0-9]+)$'))||[])[1];
-const names=x=>String(x||'').replace(/\\,/g,',');
+const plainNames=x=>String(x||'').replace(/\\,/g,',');
 const listName=n=>n.replace(/\.csv$/i,'').replace(/ ?\(\d+\)$/,'').replace(/_+/g,' ').trim().replace(/^./u,c=>c.toUpperCase())||'Playlist';
 const adder=t=>String(t['Added By']||'').replace(/^spotify:user:/,'').trim();
 // sort what was chosen into liked songs, saved albums, playlists, scores and listening history
@@ -350,10 +350,13 @@ const loose=s=>String(s||'').toLowerCase().replace(/\s*[-–(\[].*(version|remas
 const guess=()=>{for(const r of Object.values(A))r.g=!r.k&&r.c===1&&!r.q&&!r.s&&loose(r.n)===loose(r.t)};
 // part: which parts these files speak for: liked and saved (true or false), lists (a Set of playlist names). Everything else stays as it is.
 function build(likedF,savedF,lists,part){
- const S0=S,NA={},NS={},BACK={},was=ALIAS;for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
+ const S0=S,NA={},NS={},BACK={},was=ALIAS,CN=new Set(meta.commas||[]);
+ // a comma inside one artist's name is written \, in the files
+ const names=x=>{if(/\\, /.test(x||''))for(const p of x.match(/(?:\\.|[^,\\])+/g)||[])if(/\\, /.test(p)&&p.length<200&&CN.size<5000)CN.add(plainNames(p).trim());return plainNames(x)};
+for(const id in was)(BACK[was[id]]=BACK[was[id]]||[was[id]]).push(id);
  const album=(id,t)=>{
   const o=A[id]||{};
-  const r=NA[id]||(NA[id]={i:id,n:names(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l,u:o.u});
+  const r=NA[id]||(NA[id]={i:id,n:plainNames(t['Album Name'])||o.n||'',a:names(t['Album Artist Name(s)']||t['Artist Name(s)'])||o.a||'',c:0,q:0,o:1e9,y:o.y,k:o.k,mt:o.mt,ids:o.ids||BACK[id],at:o.at,p:o.p,l:o.l,u:o.u});
   const d=t['Album Release Date'];if(/^\d{4}/.test(d||'')&&+d.slice(0,4)>1800){r.rd=d.slice(0,10);r.y=+d.slice(0,4)}
   const im=(String(t['Album Image URL']||'').match(/^https:\/\/i\.scdn\.co\/image\/(\w+)$/)||[])[1];if(im)r.im=im;
   const n=Number(t['Track Number'])||0;if(n>(r.mt||0))r.mt=n; // highest track number seen
@@ -362,7 +365,7 @@ function build(likedF,savedF,lists,part){
  const addedAt=t=>{const at=String(t['Added At']||'').slice(0,10);return /^20\d\d-\d\d-\d\d$/.test(at)?at:undefined};
  const track=(t,idx,list)=>{
   const tid=uid(t['Track URI'],'track'),aid=uid(t['Album URI'],'album');if(!tid)return;
-  const o=S[tid]||{},s=NS[tid]||(NS[tid]={i:tid,n:t['Track Name']||o.n||'',a:names(t['Artist Name(s)'])||o.a||'',al:aid||'',an:names(t['Album Name']),d:Math.round(Number(t['Track Duration (ms)']||0)/1000)||o.d||0,b:Math.round(Number(t.Tempo||0))||o.b||0,o:1e9,q:0,tn:(Number(t['Disc Number'])||1)*1000+(Number(t['Track Number'])||0)});
+  const o=S[tid]||{},s=NS[tid]||(NS[tid]={i:tid,n:t['Track Name']||o.n||'',a:names(t['Artist Name(s)'])||o.a||'',al:aid||'',an:plainNames(t['Album Name']),d:Math.round(Number(t['Track Duration (ms)']||0)/1000)||o.d||0,b:Math.round(Number(t.Tempo||0))||o.b||0,o:1e9,q:0,tn:(Number(t['Disc Number'])||1)*1000+(Number(t['Track Number'])||0)});
   s.ic=isrc(t.ISRC)||s.ic||o.ic;
   if(list==null){s.lk=1;if(s.o===1e9)s.o=idx}else{s.pn=s.pn||[];if(!s.pn.includes(list))s.pn.push(list)}
   s.ad=first(s.ad,addedAt(t));if(aid)album(aid,t);
@@ -397,7 +400,7 @@ function build(likedF,savedF,lists,part){
  A=NA;S=NS;guess();foldDupes();
  // remember which listings were merged even after they leave, so a score is still there when they come back
  const here=new Set(Object.values(A).flatMap(r=>r.ids||[r.i])),gone={};for(const id in was)if(!here.has(id))gone[id]=was[id];
- meta.gone=gone;delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
+ meta.gone=gone;if(CN.size)meta.commas=[...CN];delete meta.tl;mapAlias();meta.lists=listNames().size;countSongs();keepCodes(S0);meta.fold=2;
 }
 const first=(a,b)=>!a?b:!b?a:a<b?a:b;
 const listNames=()=>new Set(Object.values(S).flatMap(s=>s.pn||[]));
@@ -597,7 +600,7 @@ function readBackup(j){
  b.meta.at.lists=(Array.isArray(at.lists)?at.lists:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&KIND.when(x[1])).map(x=>[x[0].slice(0,600),x[1]]);
  b.meta.gone={};if(isObj(m.gone))for(const [id,to] of Object.entries(m.gone))if(RID(id)&&RID(to))b.meta.gone[id]=to;
  b.meta.codes={};if(isObj(m.codes))for(const [id,c] of Object.entries(m.codes))if(ID.test(id)&&isrc(c))b.meta.codes[id]=isrc(c);
- b.meta.off=KIND.l(m.off)||[];b.meta.lists=new Set(Object.values(b.S).flatMap(s=>s.pn||[])).size;
+ b.meta.off=KIND.l(m.off)||[];if(Array.isArray(m.commas))b.meta.commas=m.commas.filter(x=>typeof x==='string'&&x.includes(', ')&&x.length<200).slice(0,5000);b.meta.lists=new Set(Object.values(b.S).flatMap(s=>s.pn||[])).size;
  return b;
 }
 const scoreCount=x=>Object.keys(x.a).length+Object.keys(x.s).length;
@@ -665,6 +668,7 @@ function handPanel(open){
 //%RANK%
 //%MOVE%
 //%EXTRAS%
+//%ARTISTS%
 // ---------- showing it ----------
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
 const INKS=[['#1ed760','#0b5d2a'],['#f4b6c2','#b3202c'],['#f2542d','#ffd9b0'],['#2b4bd8','#a9d3ff'],['#f7d84a','#d8441f'],['#0b5d2a','#f3e7c9'],['#6d3bb8','#f4b6c2'],['#0f8f8a','#f7d84a'],['#e9e4d6','#2b4bd8'],['#a3214f','#f7a13d']];
@@ -790,7 +794,7 @@ function render(quiet){
  filters=[some('when',[...state.when].every(v=>v[0]==='d')?'decades':[...state.when].every(v=>v[0]==='y')?'years':'dates'),some('type','types'),some('from','sources'),some('score',''),state.q.trim()&&'“'+state.q.trim().slice(0,24)+'”'].filter(Boolean).join(' / ');$('tape').textContent=filters||'all '+num(songs?T.length:R.length)+(songs?' songs':' of them');const tl=$('tape').textContent.length;$('tape').className='tape'+(tl>44?' longer':tl>24?' long':'');
  $('picks').innerHTML=all1.map(([f,v])=>'<button type="button" data-f="'+f+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(word(f,v))+'">'+esc(word(f,v))+' <span aria-hidden="true">×</span></button>').join('');
  $('facts').textContent=demo?'You\'re looking at a sample. Every artist and album below is invented.':[many(R.length,'release'),many(T.length,'song'),many(R.filter(r=>r.s).length,'saved album'),meta.lists?many(meta.lists,'playlist'):''].filter(Boolean).join(', ')+'.'+(kept==='none'?' Not saved in this browser.':'');
- document.body.classList.toggle('demo',demo);$('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
+ document.body.classList.toggle('demo',demo);$('saveBtn').classList.toggle('hide',demo);$('handBtn').classList.toggle('hide',demo);if(rk.open&&!rk.going&&!rk.done)rankDraw();if(fun.mode==='chart'||fun.mode==='pick'||fun.mode==='artists')funDraw();document.querySelector('[data-fun=friend]').classList.toggle('hide',demo);if(demo&&fun.mode==='friend')funPanel('');if(demo)handPanel(false);
  $('tabA').setAttribute('aria-pressed',!songs);$('tabS').setAttribute('aria-pressed',songs);
  menus();songs?opts($('sort'),SS,state.ssort,has.bpm?[]:['fast','slow']):opts($('sort'),AS,state.sort,has.plays?[]:['plays']);
 if($('q').value!==state.q&&!qT)$('q').value=state.q;
