@@ -165,7 +165,7 @@ $('funBody').onclick=e=>{
  const b=e.target.closest('[data-fun-do]');if(!b)return;const w=b.dataset.funDo,k=kindOf();if(w==='rank'){rankThese();return}if(w==='start'){rankPanel(true);return}
  if(w==='artnext'){const n=fun.artN;fun.artN+=40;artistsDraw();const d=$('funBody').querySelectorAll('summary')[n];if(d)d.focus({preventScroll:true});return}
  if(w==='artmore'||w==='artlist'){const d=b.closest('details'),e=fun.arts[+d.dataset.art];if(w==='artmore'){fun.artAll.add(b.dataset.k+e.q);d.querySelector('.ab').innerHTML=artistBody(e);d.querySelector('summary').focus({preventScroll:true});return}
-  funPanel('');set({q:e.n,...none()});$('q').scrollIntoView({block:'start'});$('q').focus({preventScroll:true});return}
+  funPanel('');set({q:e.n,...none()});$('q').scrollIntoView({block:'start'});toSearch();return}
  if(w==='skip'){fun.skip.add(fun.pick);fun.pick=null;pickDraw();const n=$('funBody').querySelector('[data-fun-do]');if(n)$('funBody').querySelector('[data-fun-do=skip],[data-fun-do]').focus({preventScroll:true})}
  else if(w==='again'){fun.skip.clear();pickDraw()}
  else if(w==='place'){const id=fun.pick;funPanel('');rankOne(k,id)}

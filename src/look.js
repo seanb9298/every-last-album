@@ -211,11 +211,14 @@ function lookBar(){
    :(look.trouble?look.trouble+' ':'')+(look.cleared?'Types from Deezer were cleared, because the site can\'t keep those. ':'')+(meta.tl===TDAY&&TDAY?many(lt,'release is','releases are')+' newer than the site\'s list of types, or added by name. MusicBrainz,':many(lt,'release has','releases have')+' no type yet, because Exportify gives one only for saved albums. MusicBrainz,')+' an open music encyclopedia, knows many of them, and what it finds is saved here. It gets the Spotify addresses, titles and artists of those releases. '+(lt>400?'It allows one question a second and is often busy, so this can take an hour or more. You can stop and carry on whenever you like.':'It can take a few minutes.');
   $('lookNo').classList.toggle('hide',on);$('lookFill').style.width=on?part():'0%';$('lookTrack').classList.toggle('hide',!on);
  }
+ // on a phone the notice is one line until it's tapped. While something runs or went wrong, it's open
+ b.classList.toggle('tight',!on&&!look.trouble);$('lookTop').textContent=many(lt,'release has','releases have')+' no type yet';
  const offer=!demo&&!on&&over.length>0&&!noDz&&(!lt||Object.keys(F).length>0);
  $('dz').classList.toggle('hide',!(dz||offer||got>0||look.dzTrouble));
  $('dzText').textContent=dz?num(look.total-look.left)+' of '+num(look.total)+' checked, '+many(look.types,'type')+' found on Deezer.'
   :(look.dzTrouble?look.dzTrouble+' ':'')+(got?many(got,'type')+' from Deezer '+(got===1?'is':'are')+' shown until you close this page. Deezer doesn\'t let the site save them, so they\'re not in your backup or CSV.'+(over.length?' ':''):'')+(offer||got&&over.length?many(over.length,'release still has','releases still have')+' no type. Deezer may know more. It gets those titles and artists, and its answers last until you close this page.':'');
  $('dzGo').textContent=dz?'Stop':'Ask Deezer';$('dzGo').classList.toggle('hide',!dz&&!over.length);$('dzNo').classList.toggle('hide',dz||!!got||!offer);
+ $('dz').classList.toggle('tight',!dz&&!look.dzTrouble);$('dzTop').textContent=over.length?many(over.length,'release still has','releases still have')+' no type':many(got,'type')+' from Deezer, for now';
  $('dzFill').style.width=dz?part():'0%';$('dzTrack').classList.toggle('hide',!dz);
 }
 

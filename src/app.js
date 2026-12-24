@@ -734,17 +734,17 @@ function view(L=undated()){
 }
 const scoreBox=(k,id,name)=>{const v=(SC[k][id])||'',r=RI[k].get(id);if(r)return '<button type="button" class="sc on rs" data-k="'+k+'" data-rs="'+esc(id)+'" title="Number '+num(r.no)+' of '+num(RI[k].size)+' in your ranking. Press to place it again." aria-label="'+esc(name)+' is number '+num(r.no)+' of '+num(RI[k].size)+', '+r.score.toFixed(1)+'. Place it again">'+r.score.toFixed(1)+'</button>';return '<button type="button" class="sc'+(v?' by':'')+'" data-k="'+k+'" data-rs="'+esc(id)+'"'+(v?' title="You gave this '+v+' out of 10 by hand. Press to rank it."':'')+' aria-label="Rank '+esc(name)+(v?', which you gave '+v+' by hand':'')+'">'+(v||'Rank')+'</button>'};
 const link=(u,n)=>demo?esc(n):'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';
-const tag=(t,title)=>'<span class="tag"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
+const tag=(t,title,big)=>'<span class="tag'+(big?' big-only':'')+'"'+(title?' title="'+esc(title)+'"':'')+'>'+t+'</span>';
 const listenTag=(k,x)=>UN[k].has(x.i)?'<button type="button" class="tag un" data-un="'+esc(x.i)+'" title="You marked this Haven\'t heard it. Press to take it off the list." aria-label="Take '+esc(x.n)+' off your To listen list">To listen <span aria-hidden="true">×</span></button>':'';
 const vers=r=>(r.ids||[]).filter(x=>!x.startsWith('z:')).length;
 const placeCell=(id,name,no,of)=>'<div class="pc">'+(no?'<span class="grip" aria-hidden="true" title="Drag to move"></span><input class="pn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="6" data-id="'+esc(id)+'" value="'+no+'" aria-label="Place of '+esc(name)+', '+no+' of '+of+'. Type another number to move it">':'')+'</div>';
 const relRow=(r,pc)=>'<li class="row rel'+(has.plays?' plays':'')+'">'+pc+sleeve(r)+
- '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved'):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+listenTag('a',r)+'</div><div class="by">'+esc(r.a)+'</div></div>'+
- '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
+ '<div class="m"><div class="nm">'+link(noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n)+(r.s?tag('Saved','',1):'')+(vers(r)>1?tag(vers(r)+' versions','Spotify lists this release '+vers(r)+' times. They\'re one row here.'):'')+(r.h?tag('From history'):'')+(byHand(r)?tag('Added by name'):'')+listenTag('a',r)+'</div><div class="by">'+esc(r.a)+'</div></div>'+
+ '<div class="d"><span class="yr">'+(r.y>0?r.y:'')+(dayTxt(r)?'<small>'+dayTxt(r)+'</small>':'')+'</span><span class="ty">'+typeCell(r)+'</span><span class="ct">'+(r.c?num(r.c)+' liked':'')+(r.q?'<small title="'+esc((r.pn||[]).join(', '))+'">'+num(r.q)+' in playlists</small>':'')+(byHand(r)?'<button type="button" class="rm" data-rm="'+esc(r.i)+'" aria-label="Remove '+esc(r.n)+'">Remove</button>':'')+'</span>'+(has.plays?'<span class="pl">'+(r.p?num(r.p)+'<small>'+(r.p===1?'play':'plays')+'</small>':'')+'</span>':'')+(r.s?'<span class="small-only">Saved</span>':'')+'</div>'+scoreBox('a',r.i,r.n)+'</li>';
 // the other releases a joined song is on
 const alsoOn=s=>(s.als||[]).filter(i=>i!==s.al&&A[i]).map(i=>A[i]);
 const onRel=s=>{const r=relOf(s),L=alsoOn(s),to=r=>!r.n?'':link(!r.i||noPage(r)?'https://open.spotify.com/search/'+encodeURIComponent(r.n+' '+r.a):'https://open.spotify.com/album/'+r.i,r.n);return (to(r)||esc(s.an))+(L.length?'<small>also on '+L.slice(0,2).map(to).join(', ')+(L.length>2?' <span title="'+esc(L.slice(2).map(r=>r.n).join(', '))+'">and '+(L.length-2)+' more</span>':'')+'</small>':'')};
-const songRow=(s,pc)=>{const r=relOf(s);return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+'<div class="m"><div class="nm">'+link(noPage(s)?'https://open.spotify.com/search/'+encodeURIComponent(s.n+' '+s.a):'https://open.spotify.com/track/'+s.i,s.n)+(songByHand(s)?tag('Added by name')+'<button type="button" class="rm" data-rm="'+esc(s.i)+'" aria-label="Remove '+esc(s.n)+'">Remove</button>':s.lk?'':tag('Playlist',(s.pn||[]).join(', ')))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
+const songRow=(s,pc)=>{const r=relOf(s);return '<li class="row song'+(has.bpm?' bpm':'')+'">'+pc+cover('s',s,0)+'<div class="m"><div class="nm">'+link(noPage(s)?'https://open.spotify.com/search/'+encodeURIComponent(s.n+' '+s.a):'https://open.spotify.com/track/'+s.i,s.n)+(songByHand(s)?tag('Added by name')+'<button type="button" class="rm" data-rm="'+esc(s.i)+'" aria-label="Remove '+esc(s.n)+'">Remove</button>':s.lk?'':tag('Playlist',(s.pn||[]).join(', '),1))+listenTag('s',s)+'</div><div class="by">'+esc(s.a)+'</div></div><div class="by on2">'+onRel(s)+'</div><div class="d"><span class="yr">'+(r.y>0?r.y:'')+'</span><span class="du">'+mmss(s.d)+'</span>'+(has.bpm?'<span class="bp">'+(s.b||'')+'</span>':'')+(s.lk||songByHand(s)?'':'<span class="small-only">Playlist</span>')+'</div>'+scoreBox('s',s.i,s.n)+'</li>'};
 const opts=(el,M,cur,skip)=>{el.innerHTML=Object.entries(M).filter(([k])=>!skip.includes(k)).map(([k,[n]])=>'<option value="'+k+'">'+n+'</option>').join('');el.value=cur};
 function headings(songs,placing){
  const cur=songs?state.ssort:state.sort,on=k=>cur===k||FLIP[k]===cur,b=(k,n)=>'<button type="button" data-s="'+k+'" aria-pressed="'+on(k)+'">'+n+(on(k)&&FLIP[k]?cur===k?' ↓':' ↑':'')+'</button>';
@@ -807,6 +807,8 @@ if($('q').value!==state.q&&!qT)$('q').value=state.q;
  $('list').innerHTML=v.slice(0,state.shown).map(x=>(songs?songRow:relRow)(x,of?placeCell(x.i,x.n,RI[k0].has(x.i)?++no:0,of):'')).join('')||'<li class="empty">'+(all?'Nothing matches those filters.':'Nothing here yet.')+'</li>';
  const more=v.length-state.shown;$('more').classList.toggle('hide',more<=0);$('more').textContent='Show '+num(Math.min(PAGE,more))+' more';
 }
+// back to the search box, but not on a touch screen, where that opens the keyboard over the list
+const toSearch=()=>{if(!matchMedia('(pointer:coarse)').matches)$('q').focus({preventScroll:true})};
 const set=o=>{say('');Object.assign(state,o,{shown:PAGE});render()};
 
 // ---------- controls ----------
@@ -848,7 +850,7 @@ $('ddOut').onclick=async e=>{
  catch(x){console.warn(x);$('outNote').textContent='Your browser blocked copying. Use the CSV instead.'}
 };
 $('picks').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=[...$('picks').children].indexOf(b);flip(b.dataset.f,b.dataset.v,false);($('picks').children[n]||$('picks').lastElementChild||$('q')).focus({preventScroll:true})};
-$('reset').onclick=()=>{clearTimeout(qT);qT=0;set({q:'',...none()});$('q').focus({preventScroll:true})};
+$('reset').onclick=()=>{clearTimeout(qT);qT=0;set({q:'',...none()});toSearch()};
 $('moveHint').onclick=e=>{if(e.target.id==='rankThese')rankThese()};
 $('head').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,f=state.tab==='s'?'ssort':'sort';set({[f]:state[f]===k&&FLIP[k]?FLIP[k]:k});$('head').querySelector('[data-s="'+k+'"]').focus()};
 // a decade tab adds or removes the whole decade; picking years inside it narrows it to those years
@@ -870,9 +872,10 @@ let noLook=false;try{noLook=localStorage.getItem('every-last-album.lookup')==='n
 const setNoLook=v=>{noLook=v;try{localStorage.setItem('every-last-album.lookup',v?'no':'')}catch(e){}};
 $('lookGo').onclick=()=>{if(look.on){look.stop=true;$('lookText').textContent='Stopping…'}else{look.trouble='';look.all=false;findTypes()}};
 $('dzGo').onclick=()=>{if(look.on==='dz'){look.stop=true;$('dzText').textContent='Stopping…'}else askDeezer()};
-$('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();$('q').focus({preventScroll:true})};
+$('dzNo').onclick=()=>{noDz=true;try{localStorage.setItem('every-last-album.deezer','no')}catch(e){}look.dzTrouble='';lookBar();toSearch()};
 $('againDz').onclick=()=>{noDz=false;try{localStorage.removeItem('every-last-album.deezer')}catch(e){}lookBar();$('dz').scrollIntoView({block:'center'});askDeezer()};
-$('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();$('q').focus({preventScroll:true})};
+for(const [t,b] of [['lookTop','look'],['dzTop','dz']])$(t).onclick=()=>$(t).setAttribute('aria-expanded',$(b).classList.toggle('open'));
+$('lookNo').onclick=()=>{look.trouble='';setNoLook(true);lookBar();toSearch()};
 // from "Good to know": start, carry on, or check the unknown ones again
 $('again').onclick=async()=>{setNoLook(false);look.trouble='';if(!todo().some(needsType)){for(const id of Object.keys(F))if(!F[id].t)delete F[id];await tx(['finds'],'readwrite',t=>{const o=t.objectStore('finds');o.clear();for(const id in F)o.put(F[id],id)}).catch(()=>{})}look.all=true;render();$('look').scrollIntoView({block:'center'});findTypes()};
 $('wipe').onclick=async()=>{

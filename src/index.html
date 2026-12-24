@@ -28,11 +28,11 @@
      <button type="button" id="saveBtn" class="hide">Save a backup</button>
     </div>
     <div class="play" role="group" aria-label="Things to do">
-     <button type="button" id="rankBtn" aria-haspopup="dialog">Rank my music</button>
-     <button type="button" data-fun="artists" aria-expanded="false" aria-controls="fun">Top artists</button>
-     <button type="button" data-fun="chart" aria-expanded="false" aria-controls="fun">Make a chart</button>
-     <button type="button" data-fun="pick" aria-expanded="false" aria-controls="fun">Pick something for me</button>
-     <button type="button" data-fun="friend" aria-expanded="false" aria-controls="fun">Compare with a friend</button>
+     <button type="button" id="rankBtn" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg><span>Rank my music</span></button>
+     <button type="button" data-fun="artists" aria-expanded="false" aria-controls="fun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7h6M9 20V6h6v14M15 11h6v9M2 20h20"/></svg><span>Top artists</span></button>
+     <button type="button" data-fun="chart" aria-expanded="false" aria-controls="fun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg><span>Make a chart</span></button>
+     <button type="button" data-fun="pick" aria-expanded="false" aria-controls="fun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span>Pick <span class="big-only">something </span>for me</span></button>
+     <button type="button" data-fun="friend" aria-expanded="false" aria-controls="fun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="12" r="6.2"/><circle cx="15.5" cy="12" r="6.2"/></svg><span>Compare<span class="big-only"> with a friend</span></span></button>
     </div>
    </div>
   </div>
@@ -60,10 +60,10 @@
    <div class="drop" id="drop">
     <label class="solid btn" for="files">Choose files</label>
     <input type="file" id="files" multiple accept=".zip,.csv,.json,application/zip,text/csv,application/json">
-    <span id="dropHint">or drop them anywhere on this page</span>
+    <span id="dropHint" class="big-only">or drop them anywhere on this page</span>
    </div>
    <p class="small">Your files are read by your own browser. They aren't uploaded, and nobody else can see your list.</p>
-   <p class="small">If your Mac opened the zip into a folder, drop the folder, or choose the CSV files inside it. A backup from this page goes here too.</p>
+   <p class="small"><span class="big-only">If your Mac opened the zip into a folder, drop the folder, or choose the CSV files inside it. </span>A backup from this page goes here too.</p>
   </div>
  </div>
  <div id="review" class="review hide" tabindex="-1" aria-live="polite"></div>
@@ -101,8 +101,8 @@
 </div></div>
 
 <main class="wrap">
- <div class="look hide" id="look"><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
- <div class="look dz hide" id="dz"><div class="dzt"><img src="%DEEZER%" alt="Deezer" width="48" height="48"><p id="dzText"></p></div><div class="track hide" id="dzTrack"><i id="dzFill"></i></div><div class="lb"><button type="button" class="solid" id="dzGo">Ask Deezer</button><button type="button" id="dzNo">No thanks</button></div></div>
+ <div class="look hide" id="look"><button type="button" class="lt" id="lookTop" aria-expanded="false"></button><p id="lookText"></p><div class="track hide" id="lookTrack"><i id="lookFill"></i></div><div class="lb"><button type="button" class="solid" id="lookGo">Find missing types</button><button type="button" id="lookNo">No thanks</button></div></div>
+ <div class="look dz hide" id="dz"><button type="button" class="lt" id="dzTop" aria-expanded="false"></button><div class="dzt"><img src="%DEEZER%" alt="Deezer" width="48" height="48"><p id="dzText"></p></div><div class="track hide" id="dzTrack"><i id="dzFill"></i></div><div class="lb"><button type="button" class="solid" id="dzGo">Ask Deezer</button><button type="button" id="dzNo">No thanks</button></div></div>
  <div class="count"><p id="count" role="status"></p><div id="picks" class="picks"></div><button type="button" id="reset" class="hide">Clear all</button><div class="out"><span id="outNote" role="status"></span><details class="dd" id="ddOut"><summary>Export this list</summary><div class="menu"><button type="button" data-out="csv">Download for a spreadsheet (CSV)</button><button type="button" data-out="text">Copy as text</button></div></details></div></div>
  <div class="head" id="head" role="group" aria-label="Sort by column"></div>
  <p id="moveHint" class="small" role="status"></p>

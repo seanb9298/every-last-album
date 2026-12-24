@@ -412,6 +412,21 @@ const F=f=>path.join(process.argv[2],f),SHOT=process.argv[3],PAGE='https://someo
   await p.fill('#cTitle','Best of "me" & <you>');await p.press('#cTitle','Tab');await ready();const [d]=await Promise.all([p.waitForEvent('download'),p.click('#cSave')]);assert.equal(d.suggestedFilename(),'every-last-album-best-of-me-you.jpg');const f=fs.readFileSync(await d.path());assert.equal(f.subarray(0,3).toString('hex'),'ffd8ff');if(SHOT)fs.writeFileSync(SHOT+'/chart.jpg',f);
   await p.uncheck('#cTitles');await ready();assert.equal(await p.evaluate(()=>cv.width),1500+36+96);await p.check('[name=cn][value="10"]',{force:true});await ready();if(SHOT)await p.screenshot({path:SHOT+'/chart.png'});
   await p.click('#funX');await p.click('#tabS');await p.click('[data-fun=chart]');await ready();assert.equal(await p.inputValue('#cTitle'),'Songs of 2026');assert.deepEqual([...p.out],['i.scdn.co']);assert.deepEqual(p.errs,[])});
+ await T('phone layout',async()=>{const p=await open({viewport:{width:393,height:740},hasTouch:true,isMobile:true}),top=async(q,s)=>q.evaluate(s=>document.querySelector(s).getBoundingClientRect().top+scrollY,s);const few=rels(40).map(x=>[...x.slice(0,6),2]);await put(p,songs('liked.csv',few),albums('saved_albums.csv',[[1,'Rel 1','Band','album',9,'2020-01-02']]));await go(p);
+  // the music starts on the first screen or just under it, and nothing sticks out sideways
+  assert.ok(await top(p,'#list')<760,String(await top(p,'#list')));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);assert.ok(await p.isHidden('#lede'));
+  // the notice is one line until it's tapped, and says all of it before anything is sent
+  assert.equal(await p.textContent('#lookTop'),'39 releases have no type yet');assert.ok(await p.isHidden('#lookGo'));assert.ok(await p.isHidden('#lookText'));mbLog.length=0;await p.click('#lookTop');assert.equal(await p.getAttribute('#lookTop','aria-expanded'),'true');assert.ok(await p.isVisible('#lookText'));assert.match(await p.textContent('#lookText'),/gets the Spotify addresses, titles and artists/);assert.equal(mbLog.length,0);
+  // turning it down doesn't open the keyboard
+  await p.click('#lookNo');assert.ok(await p.isHidden('#look'));assert.notEqual(await p.evaluate(()=>document.activeElement.id),'q');
+  // Saved is said once, with the other facts, and songs have covers
+  const one=row(p,/^Rel 1(?!\d)/).first();assert.ok(await one.locator('.nm .tag').isHidden());assert.ok(await one.locator('.d .small-only').isVisible());await p.click('#tabS');assert.ok(await p.locator('#list .sl').first().isVisible());
+  // nothing to type in is small enough for an iPhone to zoom in on
+  assert.deepEqual(await p.$$eval('input:not([type=checkbox]):not([type=radio]):not([type=file]),select',L=>L.filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.className)),[]);
+  // the chart comes before its settings
+  await p.click('[data-fun=chart]');assert.ok(await top(p,'#cv')<await top(p,'#cTitle'));assert.ok(await top(p,'#cSave')<await top(p,'#cTitle'));
+  // on a computer the same page has the full notice, no icons and no covers on songs
+  const q=await open();await put(q,songs('liked.csv',few));await go(q);assert.ok(await q.isVisible('#lookText')&&await q.isHidden('#lookTop')&&await q.isVisible('#lede'));assert.ok(await q.locator('.play .ic').first().isHidden());await q.click('#tabS');assert.ok(await q.locator('#list .sl').first().isHidden());assert.deepEqual([...p.errs,...q.errs],[])});
  await T('top artists',async()=>{const p=await open();await p.click('[data-fun=artists]');assert.ok(await p.locator('.arts>li').count()>3);await p.click('#funX');
   const by={1:'Tyler\\, The Creator',2:'Tyler\\, The Creator',3:'Zed\\, Of Nowhere',4:'Various Artists',5:'Moss, Fern',6:'Moss',7:'One Hit',8:'tyler\\, the creator',9:'Harry Reed, Jr.'},on={1:'Tyler\\, The Creator, Moss',4:'Kelp'};
   const lk=songs('liked.csv',Object.keys(by).map(n=>[+n,'Song '+n,+n,'Rel '+n,on[n]||by[n],'2020-03-04',8]));let tx=lk.buffer.toString();for(const n in on){const c='"'+on[n]+'"',at=tx.lastIndexOf(c);tx=tx.slice(0,at)+'"'+by[n]+'"'+tx.slice(at+c.length)} // the release is by somebody else than the song

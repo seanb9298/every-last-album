@@ -260,7 +260,7 @@ function notHeard(id){const k=ses.k,was=UN[k].has(id);if(!was&&!RI[k].has(id))li
 // taken off the list by hand, so a sitting that's under way may ask about it again
 function heardIt(k,id){
  const fix=s=>s&&{...s,prev:fix(s.prev),ev:s.k===k?s.ev.filter(e=>!(e[0]==='h'&&same(k,e[1])===id)):s.ev};ses=fix(ses);listen(k,id,false);saveRanks(['now']);render(true);
- $('outNote').textContent=item(k,id).n+' is off your To listen list.';$('q').focus({preventScroll:true});
+ $('outNote').textContent=item(k,id).n+' is off your To listen list.';toSearch();
 }
 function say2(e){ses.ev.push(e);rk.tapped=[];rk.mark=false;rankDraw();if(ses)saveRanks(['now'])}
 function rankDo(what,b){
