@@ -276,7 +276,7 @@ button.sc:not(.rs){width:62px;min-height:44px;padding:0;border:0;border-radius:4
  html{background:#0b0b0b}body{min-height:100vh;min-height:100dvh}
  .big-only{display:none}
  /* the top: the name as wide as the screen, one green button, and a quiet row of the rest */
- header .wrap{padding-top:22px}h1{font-size:min((100vw - 32px)*.1745,96px)}.tape{font-size:.42em}.line{min-height:0;margin-top:.14em}
+ header .wrap{padding-top:22px}h1{font-size:min((100vw - 32px)*.167,96px)}.h1a{white-space:nowrap}.tape{font-size:.42em}.line{min-height:0;margin-top:.14em}
  .intro{margin-top:12px}#lede{font-size:17px}body:not(.demo) #lede{display:none}.facts{margin:0;font-size:15px}.demo .facts{margin-top:4px}
  .ctl{margin-bottom:4px}.keep{gap:0 18px}
  .play,.demo .play{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}

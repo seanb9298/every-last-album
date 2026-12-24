@@ -415,6 +415,8 @@ const F=f=>path.join(process.argv[2],f),SHOT=process.argv[3],PAGE='https://someo
  await T('phone layout',async()=>{const p=await open({viewport:{width:393,height:740},hasTouch:true,isMobile:true}),top=async(q,s)=>q.evaluate(s=>document.querySelector(s).getBoundingClientRect().top+scrollY,s);const few=rels(40).map(x=>[...x.slice(0,6),2]);await put(p,songs('liked.csv',few),albums('saved_albums.csv',[[1,'Rel 1','Band','album',9,'2020-01-02']]));await go(p);
   // the music starts on the first screen or just under it, and nothing sticks out sideways
   assert.ok(await top(p,'#list')<760,String(await top(p,'#list')));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);assert.ok(await p.isHidden('#lede'));
+  // the name stays on one line, with room to spare for a browser that draws letters a little wider
+  assert.ok(await p.evaluate(()=>{const e=document.querySelector('.h1a'),r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1&&r.getBoundingClientRect().width<(innerWidth-32)*.97}));
   // the notice is one line until it's tapped, and says all of it before anything is sent
   assert.equal(await p.textContent('#lookTop'),'39 releases have no type yet');assert.ok(await p.isHidden('#lookGo'));assert.ok(await p.isHidden('#lookText'));mbLog.length=0;await p.click('#lookTop');assert.equal(await p.getAttribute('#lookTop','aria-expanded'),'true');assert.ok(await p.isVisible('#lookText'));assert.match(await p.textContent('#lookText'),/gets the Spotify addresses, titles and artists/);assert.equal(mbLog.length,0);
   // turning it down doesn't open the keyboard
